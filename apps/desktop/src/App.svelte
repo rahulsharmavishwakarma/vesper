@@ -711,8 +711,9 @@
         class="brand"
         aria-label="Vesper — dictate"
         onclick={() => navigate('dictate')}
-        ><BrandLogo decorative mark={activeView === 'settings'} /></button
       >
+        <BrandLogo decorative mark={activeView === 'settings'} />
+      </button>
       <nav aria-label="Application">
         {#each views as view (view.id)}
           <button
@@ -720,12 +721,13 @@
             aria-current={activeView === view.id ? 'page' : undefined}
             title={view.label}
             onclick={() => navigate(view.id)}
-            ><Icon
+          >
+            <Icon
               name={view.icon}
               active={activeView === view.id}
               motionKey={activeView === view.id ? navigationRevision : 0}
-            /><span class:visually-hidden={activeView === 'settings'}>{view.label}</span></button
-          >
+            /><span class:visually-hidden={activeView === 'settings'}>{view.label}</span>
+          </button>
         {/each}
       </nav>
       <div class="sidebar-foot">
@@ -736,22 +738,26 @@
             title={activityText}
             aria-label={`${activityText}. Open ${activity.view === 'models' ? 'Models' : 'Dictate'}`}
             onclick={() => navigate(activity.view)}
-            ><span class="activity-row"
-              ><span class="status-dot"></span><span
+          >
+            <span class="activity-row">
+              <span class="status-dot"></span><span
                 class="activity-label"
-                class:visually-hidden={activeView === 'settings'}>{activity.label}</span
-              >{#if activity.percent !== null}<span
+                class:visually-hidden={activeView === 'settings'}
+              >
+                {activity.label}
+              </span>{#if activity.percent !== null}<span
                   class="activity-percent"
                   class:visually-hidden={activeView === 'settings'}
-                  >{Math.floor(activity.percent)}%</span
-                >{/if}</span
-            >{#if activity.percent !== null}<span class="activity-bar" aria-hidden="true"
-                ><i style:transform={`scaleX(${activity.percent / 100})`}></i></span
-              >{/if}</button
-          >{/if}
-        <span class="environment-tag" hidden={activeView === 'settings'}
-          >{environment === 'browser-preview' ? 'Browser preview' : 'On your device'}</span
-        >
+                >
+                  {Math.floor(activity.percent)}%
+                </span>{/if}
+            </span>{#if activity.percent !== null}<span class="activity-bar" aria-hidden="true">
+                <i style:transform={`scaleX(${activity.percent / 100})`}></i>
+              </span>{/if}
+          </button>{/if}
+        <span class="environment-tag" hidden={activeView === 'settings'}>
+          {environment === 'browser-preview' ? 'Browser preview' : 'On your device'}
+        </span>
         {#if pillVisible}<p
             class="save-status"
             role="status"
@@ -761,15 +767,19 @@
           >
             {#if saveInFlight}
               <span class="spinning" aria-hidden="true"><Icon name="refresh" /></span><span
-                class="save-status-text">Saving…</span
+                class="save-status-text"
               >
+                Saving…
+              </span>
             {:else}
-              <Icon name="check" /><span class="save-status-text"
-                >Saved {#if savedClockTime}<span class="save-time">{savedClockTime}</span><span
+              <Icon name="check" /><span class="save-status-text">
+                Saved {#if savedClockTime}<span class="save-time">{savedClockTime}</span><span
                     class="save-time-short"
-                    aria-hidden="true">{savedShortTime}</span
-                  >{/if}</span
-              >
+                    aria-hidden="true"
+                  >
+                    {savedShortTime}
+                  </span>{/if}
+              </span>
             {/if}
           </p>{/if}
       </div>
@@ -799,8 +809,9 @@
               type="button"
               onclick={retryShortcut}
               disabled={pending !== null || pipelineBusy}
-              >{pending === 'retrying' ? 'Retrying…' : 'Retry saved shortcut'}</button
             >
+              {pending === 'retrying' ? 'Retrying…' : 'Retry saved shortcut'}
+            </button>
             <button type="button" onclick={() => navigate('settings')}>Open Settings</button>
           </div>
         </div>
@@ -834,8 +845,10 @@
                 disabled={downloads.cancelling}
                 onclick={() => {
                   void transcriptionPanel?.cancelDownload();
-                }}>{downloads.cancelling ? 'Cancelling…' : 'Cancel download'}</button
+                }}
               >
+                {downloads.cancelling ? 'Cancelling…' : 'Cancel download'}
+              </button>
             </div>
             <p class="note">{downloadLockNote}</p>{/if}
           {#if error}<p class="error" role="alert">{error}</p>{/if}
@@ -860,8 +873,10 @@
               type="button"
               aria-current={settingsSection === section.id ? 'page' : undefined}
               aria-controls={`settings-${section.id}-panel`}
-              onclick={() => showSettingsSection(section.id)}>{section.label}</button
+              onclick={() => showSettingsSection(section.id)}
             >
+              {section.label}
+            </button>
           {/each}
         </nav>
         <div class:settings-content={activeView === 'settings'}>
@@ -915,14 +930,14 @@
                           </p>{/if}
                       </div>
                       <div class="setting-toggle">
-                        <label class="checkbox-field" for="notifications"
-                          ><input
+                        <label class="checkbox-field" for="notifications">
+                          <input
                             id="notifications"
                             type="checkbox"
                             bind:checked={draft.notificationsEnabled}
                             aria-describedby="notifications-help"
-                          /><span>Notify when transcription finishes or fails</span></label
-                        >
+                          /><span>Notify when transcription finishes or fails</span>
+                        </label>
                         <p id="notifications-help" class="note checkbox-help">
                           Never shows your text.
                         </p>
@@ -952,14 +967,14 @@
                     <h3>Writing model</h3>
                     <div class="group-box">
                       <div class="setting-toggle">
-                        <label class="checkbox-field" for="cleanup-enabled"
-                          ><input
+                        <label class="checkbox-field" for="cleanup-enabled">
+                          <input
                             id="cleanup-enabled"
                             type="checkbox"
                             bind:checked={draft.cleanupEnabled}
                             aria-describedby="cleanup-enabled-help"
-                          /><span>Use the writing model to polish transcripts</span></label
-                        >
+                          /><span>Use the writing model to polish transcripts</span>
+                        </label>
                         <p id="cleanup-enabled-help" class="note checkbox-help">
                           Off: your vocabulary still applies.
                         </p>
@@ -1026,9 +1041,9 @@
                     </div>
                   </div>
                   <div class="field">
-                    <label class="visually-hidden" for="models-asr-model"
-                      >{MODEL_ROLE_LABELS.asr}</label
-                    >
+                    <label class="visually-hidden" for="models-asr-model">
+                      {MODEL_ROLE_LABELS.asr}
+                    </label>
                     <Select
                       id="models-asr-model"
                       identity
@@ -1058,8 +1073,10 @@
                         <button
                           type="button"
                           class="inline-link"
-                          onclick={() => navigate('dictate')}>Change transcription language</button
+                          onclick={() => navigate('dictate')}
                         >
+                          Change transcription language
+                        </button>
                       </p>{/if}
                   </div>
                   <ModelDownload
@@ -1099,9 +1116,9 @@
                     </div>
                   </div>
                   <div class="field">
-                    <label class="visually-hidden" for="models-cleanup-model"
-                      >{MODEL_ROLE_LABELS.rewriter}</label
-                    >
+                    <label class="visually-hidden" for="models-cleanup-model">
+                      {MODEL_ROLE_LABELS.rewriter}
+                    </label>
                     <Select
                       id="models-cleanup-model"
                       identity
@@ -1158,9 +1175,9 @@
                   />
                   <p class="note">
                     The writing model is {draft.cleanupEnabled ? 'enabled' : 'off'}.
-                    <button type="button" class="inline-link" onclick={() => navigate('settings')}
-                      >Adjust writing preferences <Icon name="arrow" /></button
-                    >
+                    <button type="button" class="inline-link" onclick={() => navigate('settings')}>
+                      Adjust writing preferences <Icon name="arrow" />
+                    </button>
                   </p>
                 </section>
                 <section
@@ -1182,23 +1199,26 @@
                     <div id="compute-device-help" class="note device-capabilities" role="status">
                       {#if environment !== 'desktop'}Device detection is available in the desktop
                         app.
-                      {:else if capabilities}<span>{deviceLabel(capabilities)}</span><span
-                          >{[
+                      {:else if capabilities}<span>{deviceLabel(capabilities)}</span><span>
+                          {[
                             ...new Set(capabilities.backends.flatMap((entry) => entry.devices)),
-                          ].join(' · ') || 'No supported GPU detected.'}</span
-                        >
+                          ].join(' · ') || 'No supported GPU detected.'}
+                        </span>
                       {:else if detectingDevice}<span>Detecting devices…</span>{/if}
-                      {#if deviceDetectionError}<span>{deviceDetectionError}</span
-                        >{#if !detectingDevice}<button
+                      {#if deviceDetectionError}<span>
+                          {deviceDetectionError}
+                        </span>{#if !detectingDevice}<button
                             type="button"
                             class="quiet"
                             onclick={() => {
                               void detectDevice();
-                            }}>Retry device detection</button
-                          >{/if}{/if}
-                      {#if backendError}<span class="error"
-                          >{backendError} Your saved choice has not been changed.</span
-                        >{/if}
+                            }}
+                          >
+                            Retry device detection
+                          </button>{/if}{/if}
+                      {#if backendError}<span class="error">
+                          {backendError} Your saved choice has not been changed.
+                        </span>{/if}
                     </div>
                     <p id="compute-backend-help" class="note">
                       Automatic chooses a supported device and can fall back to CPU. {#if draft.models.customAsr}Speech
@@ -1220,14 +1240,14 @@
                     <h3>Storage</h3>
                     <div class="group-box">
                       <div class="setting-toggle">
-                        <label class="checkbox-field" for="collect-training"
-                          ><input
+                        <label class="checkbox-field" for="collect-training">
+                          <input
                             id="collect-training"
                             type="checkbox"
                             bind:checked={draft.collectTrainingData}
                             aria-describedby="collect-training-help"
-                          /><span>Save recordings and transcripts</span></label
-                        >
+                          /><span>Save recordings and transcripts</span>
+                        </label>
                         <p id="collect-training-help" class="note checkbox-help">
                           Kept for History and export.
                         </p>
@@ -1276,14 +1296,14 @@
               <h3>Floating capture</h3>
               <fieldset class="group-box" disabled={!loaded || pending !== null || pipelineBusy}>
                 <div class="setting-toggle">
-                  <label class="checkbox-field" for="floating-bar"
-                    ><input
+                  <label class="checkbox-field" for="floating-bar">
+                    <input
                       id="floating-bar"
                       type="checkbox"
                       bind:checked={draft.floatingBarEnabled}
                       aria-describedby="floating-bar-help"
-                    /><span>Show the floating capture</span></label
-                  >
+                    /><span>Show the floating capture</span>
+                  </label>
                   <p id="floating-bar-help" class="note checkbox-help">
                     Shortcuts work even when it is hidden.
                   </p>
@@ -1332,8 +1352,10 @@
                 <button
                   type="button"
                   onclick={loadSettings}
-                  disabled={pending !== null || pipelineBusy}>Try loading again</button
+                  disabled={pending !== null || pipelineBusy}
                 >
+                  Try loading again
+                </button>
                 <button type="button" onclick={reset} disabled={pending !== null || pipelineBusy}>
                   {pending === 'resetting' ? 'Restoring…' : 'Restore defaults'}
                 </button>

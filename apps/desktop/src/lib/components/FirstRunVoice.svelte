@@ -139,9 +139,9 @@
 
 <div class="card">
   <section class="sec">
-    <label class="field-label" for="setup-language"
-      ><Icon name="globe" />Transcription language</label
-    >
+    <label class="field-label" for="setup-language">
+      <Icon name="globe" />Transcription language
+    </label>
     <Select
       id="setup-language"
       value={language}
@@ -152,9 +152,9 @@
     <p id="setup-language-help" class="field-hint">{languageHint}</p>
   </section>
   <section class="sec">
-    {#if access === 'allowed'}<label class="field-label" for="setup-microphone"
-        ><Icon name="mic" />Microphone</label
-      >
+    {#if access === 'allowed'}<label class="field-label" for="setup-microphone">
+        <Icon name="mic" />Microphone
+      </label>
     {:else}<p class="lab"><Icon name="mic" />Microphone</p>{/if}
     {#if access === 'checking'}
       <p class="hint">Checking microphone access…</p>
@@ -164,9 +164,9 @@
         <div>
           <b>Vesper needs your microphone.</b> macOS will ask once. Choose <b>Allow</b>.
           <div class="acts">
-            <button type="button" class="primary" onclick={allow} disabled={access === 'asking'}
-              >{access === 'asking' ? 'Waiting for macOS…' : 'Allow microphone'}</button
-            >
+            <button type="button" class="primary" onclick={allow} disabled={access === 'asking'}>
+              {access === 'asking' ? 'Waiting for macOS…' : 'Allow microphone'}
+            </button>
           </div>
         </div>
       </div>
@@ -185,8 +185,10 @@
                 onclick={() => {
                   void openPrivacySettings('microphone').catch(() => {});
                   void watchSettings();
-                }}>Open System Settings</button
+                }}
               >
+                Open System Settings
+              </button>
             </div>{/if}
         </div>
       </div>

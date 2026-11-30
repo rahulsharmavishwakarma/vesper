@@ -150,8 +150,8 @@
   <div class="preview-controls">
     <p id="capture-design-help" class="note">
       Simulated preview · microphone off.{#if reducedMotion}<span>
-          Animation is off with Reduce Motion.</span
-        >{/if}
+          Animation is off with Reduce Motion.
+        </span>{/if}
     </p>
     <button
       type="button"
@@ -170,22 +170,21 @@
           viewBox="0 0 20 20"
           fill="none"
           aria-hidden="true"
-          ><path
+        >
+          <path
             d={paused ? 'm7 4 8 6-8 6Z' : 'M7 4v12M13 4v12'}
             stroke="currentColor"
             stroke-width="1.6"
             stroke-linecap="round"
             stroke-linejoin="round"
-          /></svg
-        >{/if}
+          />
+        </svg>{/if}
       {reducedMotion ? 'Motion reduced' : finished ? 'Replay' : paused ? 'Resume' : 'Pause'}
     </button>
   </div>
-  <span class="visually-hidden" role="status"
-    >{visible && inView
-      ? `Preview: ${heading}${paused || reducedMotion ? ', paused' : ''}`
-      : ''}</span
-  >
+  <span class="visually-hidden" role="status">
+    {visible && inView ? `Preview: ${heading}${paused || reducedMotion ? ', paused' : ''}` : ''}
+  </span>
 </div>
 
 {#snippet waveform()}
@@ -194,8 +193,10 @@
     class="preview-wave"
     viewBox="0 0 320 100"
     preserveAspectRatio="none"
-    aria-hidden="true"><path d={sample} style:stroke-width={fittedStroke} /></svg
+    aria-hidden="true"
   >
+    <path d={sample} style:stroke-width={fittedStroke} />
+  </svg>
 {/snippet}
 {#snippet actions(labeled: boolean)}
   <button type="button" tabindex="-1" aria-label="Dismiss preview"><Icon name="close" /></button>
@@ -208,12 +209,13 @@
       : stage === 'processing'
         ? 'Processing preview'
         : 'Completed preview'}
-    >{#if stage === 'complete'}<Icon name="check" />{:else}<CaptureGlyph
-        recording={stage === 'listening'}
-      />{/if}{#if labeled}<span
-        >{stage === 'listening' ? 'Stop' : stage === 'processing' ? 'Working' : 'Ready'}</span
-      >{/if}</button
   >
+    {#if stage === 'complete'}<Icon name="check" />{:else}<CaptureGlyph
+        recording={stage === 'listening'}
+      />{/if}{#if labeled}<span>
+        {stage === 'listening' ? 'Stop' : stage === 'processing' ? 'Working' : 'Ready'}
+      </span>{/if}
+  </button>
 {/snippet}
 
 <style>

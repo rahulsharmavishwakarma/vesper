@@ -115,17 +115,14 @@
         class="status-radio"
         data-state={checking ? 'checking' : ready ? 'ready' : 'denied'}
         aria-hidden="true"
-        >{#if ready}<Icon name="check" />{:else if checking}<span class="spinning"
-            ><Icon name="refresh" /></span
-          >{:else}<Icon name="warning" />{/if}</span
       >
-      <strong
-        >{checking
-          ? 'Checking paste access…'
-          : ready
-            ? 'Ready to paste'
-            : 'Allow access to paste'}</strong
-      >
+        {#if ready}<Icon name="check" />{:else if checking}<span class="spinning">
+            <Icon name="refresh" />
+          </span>{:else}<Icon name="warning" />{/if}
+      </span>
+      <strong>
+        {checking ? 'Checking paste access…' : ready ? 'Ready to paste' : 'Allow access to paste'}
+      </strong>
       <p class="note">
         {ready
           ? 'Your clipboard is put back after pasting.'
@@ -138,16 +135,20 @@
       {#if !ready}<button
           type="button"
           onclick={() => refresh(true)}
-          disabled={disabled || checking}><Icon name="check" />Allow access</button
-        >{/if}
+          disabled={disabled || checking}
+        >
+          <Icon name="check" />Allow access
+        </button>{/if}
       {#if !ready}<button
           type="button"
           class="quiet"
           onclick={() => refresh()}
           disabled={disabled || checking}
-          ><span class:spinning={checking} aria-hidden="true"><Icon name="refresh" /></span
-          >{checking ? 'Checking…' : 'Check access'}</button
-        >{/if}
+        >
+          <span class:spinning={checking} aria-hidden="true"><Icon name="refresh" /></span>{checking
+            ? 'Checking…'
+            : 'Check access'}
+        </button>{/if}
     </div>
     {#if checked && permissions && !permissions.accessibility}<p class="note restart-hint">
         Just turned it on? Then quit and reopen Vesper and check again.

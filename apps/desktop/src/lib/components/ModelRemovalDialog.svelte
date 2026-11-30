@@ -92,15 +92,17 @@
       </p>{/if}
     {#if error}<p class="error" role="alert">{error}</p>{/if}
     <div class="remove-actions">
-      <button type="button" bind:this={cancelButton} disabled={removing} onclick={close}
-        >Keep model</button
-      ><button
+      <button type="button" bind:this={cancelButton} disabled={removing} onclick={close}>
+        Keep model
+      </button><button
         type="button"
         class="remove-confirm"
         disabled={locked}
         aria-busy={removing}
-        onclick={remove}><Icon name="trash" />{removing ? 'Removing…' : 'Remove download'}</button
+        onclick={remove}
       >
+        <Icon name="trash" />{removing ? 'Removing…' : 'Remove download'}
+      </button>
     </div>
   {/if}
 </dialog>

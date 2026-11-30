@@ -381,9 +381,9 @@
       onclick={togglePlay}
       aria-label={playing ? 'Pause recording' : 'Play recording'}
     >
-      {#if playing}<svg viewBox="0 0 24 24" aria-hidden="true"
-          ><path d={PAUSE} stroke-width="3.2" stroke-linecap="round" /></svg
-        >{:else}<svg viewBox="0 0 24 24" aria-hidden="true"><path d={PLAY} /></svg>{/if}
+      {#if playing}<svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d={PAUSE} stroke-width="3.2" stroke-linecap="round" />
+        </svg>{:else}<svg viewBox="0 0 24 24" aria-hidden="true"><path d={PLAY} /></svg>{/if}
     </button>
     <div
       class="wf"
@@ -411,8 +411,10 @@
       onclick={cycleSpeed}
       disabled={busy}
       aria-label="Playback speed"
-      title="Playback speed">{speed}×</button
+      title="Playback speed"
     >
+      {speed}×
+    </button>
   </div>
 
   {#if !hasTranscript}
@@ -427,8 +429,8 @@
         aria-label="Copy transcript"
         title="Copy transcript"
       >
-        <CopyGlyph copied={false} />Copy text</button
-      >
+        <CopyGlyph copied={false} />Copy text
+      </button>
     </div>
     <div class="cols">
       <div class="col">
@@ -443,15 +445,19 @@
                 class:said={part.index < saidThrough}
                 class:now={playing && part.index === saidThrough}
                 role="presentation"
-                onclick={() => seekWord(part.index)}><mark>{part.text}</mark></span
-              >{:else if part.index >= 0}<span
+                onclick={() => seekWord(part.index)}
+              >
+                <mark>{part.text}</mark>
+              </span>{:else if part.index >= 0}<span
                 class="w"
                 data-i={part.index}
                 class:said={part.index < saidThrough}
                 class:now={playing && part.index === saidThrough}
                 role="presentation"
-                onclick={() => seekWord(part.index)}>{part.text}</span
-              >{:else}{part.text}{/if}{/each}
+                onclick={() => seekWord(part.index)}
+              >
+                {part.text}
+              </span>{:else}{part.text}{/if}{/each}
         </p>
       </div>
       <div class="col">
@@ -491,9 +497,9 @@
         </div>
       {:else if label}
         <div class="lft">
-          <span class="state"
-            ><svg viewBox="0 0 24 24" aria-hidden="true"><path d={CHECK} /></svg>{label}</span
-          ><button class="ln" type="button" onclick={undoReview} disabled={busy}>Undo</button>
+          <span class="state">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d={CHECK} /></svg>{label}
+          </span><button class="ln" type="button" onclick={undoReview} disabled={busy}>Undo</button>
         </div>
       {:else}
         <div class="lft">
@@ -506,8 +512,9 @@
               aria-label="Looks right"
               aria-pressed={record.transcriptFeedback === 'like'}
               title="Looks right"
-              ><svg viewBox="0 0 24 24" aria-hidden="true"><path d={THUMB} /></svg></button
             >
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d={THUMB} /></svg>
+            </button>
             <button
               class="vb dn"
               type="button"
@@ -516,8 +523,9 @@
               aria-label="Needs a fix"
               aria-pressed={record.transcriptFeedback === 'dislike'}
               title="Needs a fix"
-              ><svg viewBox="0 0 24 24" aria-hidden="true"><path d={THUMB} /></svg></button
             >
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d={THUMB} /></svg>
+            </button>
           </div>
           <span class="q">Is the polished text right?</span>
         </div>
@@ -532,9 +540,9 @@
       onclick={() => (detailsOpen = !detailsOpen)}
       aria-expanded={detailsOpen}
       aria-controls={`tc-details-${record.id}`}
-      >Details<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg
-      ></button
     >
+      Details<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
+    </button>
     {#if detailsOpen}
       <div class="dd" id={`tc-details-${record.id}`}>
         <div class="dl">
@@ -560,12 +568,11 @@
             <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
             <div class="spk" role="region" tabindex="0" aria-label="Estimated speaker activity">
               <table>
-                <thead
-                  ><tr
-                    ><th scope="col">Speaker</th><th scope="col">Start</th><th scope="col">End</th
-                    ></tr
-                  ></thead
-                >
+                <thead>
+                  <tr>
+                    <th scope="col">Speaker</th><th scope="col">Start</th><th scope="col">End</th>
+                  </tr>
+                </thead>
                 <tbody>
                   {#each speakerRows as segment, index (index)}<tr>
                       <td>Speaker {segment.speaker}</td>

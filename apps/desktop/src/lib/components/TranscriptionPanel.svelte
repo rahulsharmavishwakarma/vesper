@@ -894,9 +894,9 @@
     >
       <div class="dictate-device">
         <div class="device-field">
-          <label class="field-label" for="dictate-language"
-            ><Icon name="globe" />Transcription language</label
-          >
+          <label class="field-label" for="dictate-language">
+            <Icon name="globe" />Transcription language
+          </label>
           <Select
             id="dictate-language"
             value={transcriptionLanguage}
@@ -982,14 +982,18 @@
               class="quiet transcribe-file"
               type="button"
               onclick={transcribe}
-              disabled={blocked || !ready}><Icon name="upload" />Transcribe audio file</button
+              disabled={blocked || !ready}
             >
+              <Icon name="upload" />Transcribe audio file
+            </button>
             {#if busy && action !== 'choosing'}<button
                 class="quiet"
                 type="button"
                 onclick={cancel}
-                disabled={cancelling}>{cancelling ? 'Cancelling…' : 'Cancel operation'}</button
-              >{/if}
+                disabled={cancelling}
+              >
+                {cancelling ? 'Cancelling…' : 'Cancel operation'}
+              </button>{/if}
           </div>
           {#if downloading}<p class="note" role="status">
               A model is downloading. Recording is back when it finishes.
@@ -997,12 +1001,12 @@
         </div>
         <div class="dictate-stage">
           <div class="stage-header">
-            <span class="recording-timer" class:live={recording} aria-label="Recording duration"
-              >{formatElapsed(recordingElapsedMs)}</span
-            >
-            {#if maxRecordingSeconds > 0}<span
-                >{`Up to ${maxRecordingSeconds} seconds with this model`}</span
-              >{/if}
+            <span class="recording-timer" class:live={recording} aria-label="Recording duration">
+              {formatElapsed(recordingElapsedMs)}
+            </span>
+            {#if maxRecordingSeconds > 0}<span>
+                {`Up to ${maxRecordingSeconds} seconds with this model`}
+              </span>{/if}
           </div>
           <div class="recorder-signal">
             <AudioIndicator
@@ -1028,8 +1032,10 @@
       {#if desktop && settingsLoaded && !ready && !settingsDirty && !busy}<button
           class="quiet setup-link"
           type="button"
-          onclick={() => onNavigate('models')}>Set up models <Icon name="arrow" /></button
-        >{/if}
+          onclick={() => onNavigate('models')}
+        >
+          Set up models <Icon name="arrow" />
+        </button>{/if}
       <div class="dictate-models">
         <ConfiguredModels settings={modelSettings} onManage={() => onNavigate('models')} />
       </div>
@@ -1043,9 +1049,9 @@
       </p>
       <p class="note">{runtime.message}</p>{/if}
     {#if view === 'models' && busy && action !== 'choosing' && !runtime?.download && !installingModelKey}
-      <button type="button" onclick={cancel} disabled={cancelling}
-        >{cancelling ? 'Cancelling…' : 'Cancel operation'}</button
-      >
+      <button type="button" onclick={cancel} disabled={cancelling}>
+        {cancelling ? 'Cancelling…' : 'Cancel operation'}
+      </button>
     {/if}
     {#if modelError}<p class="error" role="alert">{modelError}</p>{/if}
     {#if deviceError}<p class="error" role="alert">{deviceError}</p>{/if}
@@ -1068,9 +1074,9 @@
         <span class="note">{liveTranscript.isFinal || !recording ? 'Finalizing' : 'Draft'}</span>
       </div>
       <p class:provisional={!recording && !liveTranscript.isFinal}>
-        <span>{liveTranscript.committedText}</span><span class="provisional"
-          >{liveTranscript.provisionalText}</span
-        >
+        <span>{liveTranscript.committedText}</span><span class="provisional">
+          {liveTranscript.provisionalText}
+        </span>
       </p>
     </div>
   {/if}
@@ -1083,9 +1089,9 @@
       <div class="section-heading">
         <div>
           <h2>Your latest transcription</h2>
-          {#if Number.isFinite(result.durationSeconds)}<span class="note"
-              >{result.durationSeconds.toFixed(1)} seconds</span
-            >{/if}
+          {#if Number.isFinite(result.durationSeconds)}<span class="note">
+              {result.durationSeconds.toFixed(1)} seconds
+            </span>{/if}
         </div>
         <button
           class="quiet"
@@ -1094,8 +1100,9 @@
           onclick={copyResult}
           disabled={copying || working || !draft.trim()}
           aria-busy={copying}
-          ><CopyGlyph {copied} />{copying ? 'Copying…' : copied ? 'Copied' : 'Copy text'}</button
         >
+          <CopyGlyph {copied} />{copying ? 'Copying…' : copied ? 'Copied' : 'Copy text'}
+        </button>
       </div>
       <div class="field">
         <SpeakerTimeline timeline={result.speakerTimeline} />
@@ -1127,8 +1134,10 @@
           disabled={working || savingDraft}
           onclick={() => {
             void commitDraft();
-          }}>Retry saving edit</button
-        >{/if}
+          }}
+        >
+          Retry saving edit
+        </button>{/if}
       {#if recoveredDraft}<details open>
           <summary>Unsaved text from the previous result</summary><textarea
             aria-label="Recovered unsaved draft"
@@ -1142,8 +1151,10 @@
             type="button"
             onclick={() => {
               recoveredDraft = '';
-            }}>Dismiss recovered text</button
+            }}
           >
+            Dismiss recovered text
+          </button>
         </details>{/if}
       <ProjectScope selection={result.projectSelection} />
       {#if result.learningOutcome}<p class="note" aria-live="polite">
@@ -1153,8 +1164,10 @@
               type="button"
               class="quiet"
               disabled={working || savingDraft || undoing}
-              onclick={undoLearned}>Undo learning</button
-            >{/if}
+              onclick={undoLearned}
+            >
+              Undo learning
+            </button>{/if}
         </p>{/if}
       {#if result.session}
         {#key result.session.id}
@@ -1173,8 +1186,10 @@
             class="quiet"
             type="button"
             disabled={undoing || working || savingDraft || draft !== savedDraft}
-            onclick={undoRemembered}>Undo remembered edits</button
+            onclick={undoRemembered}
           >
+            Undo remembered edits
+          </button>
         </div>{/if}
       <!-- A result without warnings (an older backend or a fixture) shows none rather than failing (#393). -->
       {#if result.warnings?.length}<ul class="pipeline-warnings">

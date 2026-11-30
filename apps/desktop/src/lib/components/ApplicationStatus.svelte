@@ -187,16 +187,18 @@
       class="engine-state"
       class:working={engineActivity?.busy}
       class:has-error={Boolean(readError || statusError || engineActivity?.stage === 'error')}
-      ><span class="engine-dot" aria-hidden="true"></span>{label}</span
-    ><button
+    >
+      <span class="engine-dot" aria-hidden="true"></span>{label}
+    </span><button
       class="quiet icon-button"
       type="button"
       onclick={refresh}
       disabled={refreshBusy}
       aria-label={refreshBusy ? 'Checking application status' : 'Refresh application status'}
       title={refreshBusy ? 'Checking application status' : 'Refresh application status'}
-      ><span class:spinning={refreshBusy}><Icon name="refresh" /></span></button
     >
+      <span class:spinning={refreshBusy}><Icon name="refresh" /></span>
+    </button>
   </header>
   <div class="engine-body">
     {#if charted}
@@ -241,8 +243,10 @@
       </p>
     {:else}<p class="engine-measuring" role="status">
         <span class="measure-dot" aria-hidden="true"></span>{pendingText}{#if memoryNow}<span
-            class="measure-memory">Memory in use <b>{memoryNow}</b> GiB</span
-          >{/if}
+            class="measure-memory"
+          >
+            Memory in use <b>{memoryNow}</b> GiB
+          </span>{/if}
       </p>{/if}
     <div class="engine-operation">
       <div class="operation-heading">
@@ -251,8 +255,8 @@
             ? 'Current operation'
             : 'Last operation'}
         </h3>
-        <span
-          >{timings
+        <span>
+          {timings
             ? {
                 running:
                   engineActivity?.stage === 'recording'
@@ -262,8 +266,8 @@
                 cancelled: 'Cancelled · partial timings',
                 error: 'Failed · partial timings',
               }[timings.outcome]
-            : 'No recent activity'}</span
-        >
+            : 'No recent activity'}
+        </span>
       </div>
       {#if timings}<p class="operation-model">
           {timings.asrModel}{timings.cleanupModel
@@ -274,20 +278,23 @@
         </p>{/if}
       {#if timings}<div class="engine-steps">
           {#each rows as row (row.key)}<div class="engine-step" class:current={active === row.key}>
-              <span>{row.label}</span><span class="step-duration"
-                >{row.key === 'cleanup' && timings && timings.cleanupModel === null
+              <span>{row.label}</span><span class="step-duration">
+                {row.key === 'cleanup' && timings && timings.cleanupModel === null
                   ? 'Off'
-                  : durationLabel(row.value)}</span
-              >{#if row.chip}<span
+                  : durationLabel(row.value)}
+              </span>{#if row.chip}<span
                   class="hardware"
                   class:fallback={row.chip.fallback}
                   title={row.chip.description}
                   role="img"
                   aria-label={row.chip.description}
-                  ><Icon name={row.chip.fallback ? 'warning' : row.chip.kind} /><span
-                    aria-hidden="true">{row.chip.label}</span
-                  ></span
-                >{/if}
+                >
+                  <Icon name={row.chip.fallback ? 'warning' : row.chip.kind} /><span
+                    aria-hidden="true"
+                  >
+                    {row.chip.label}
+                  </span>
+                </span>{/if}
             </div>{/each}
         </div>{/if}
     </div>

@@ -293,9 +293,9 @@
         </p>{/if}
     </div>
     {#if view === 'recent'}
-      <button class="quiet" type="button" onclick={onOpenHistory}
-        >View all <Icon name="arrow" /></button
-      >
+      <button class="quiet" type="button" onclick={onOpenHistory}>
+        View all <Icon name="arrow" />
+      </button>
     {:else}
       <div class="history-actions">
         <button
@@ -305,15 +305,16 @@
           disabled={!desktop || controlsBusy}
           aria-label={pending === 'loading' ? 'Loading recordings' : 'Refresh recordings'}
           title="Refresh recordings"
-          ><span class:history-refreshing={pending === 'loading'}><Icon name="refresh" /></span
-          ></button
         >
+          <span class:history-refreshing={pending === 'loading'}><Icon name="refresh" /></span>
+        </button>
         <button
           type="button"
           onclick={importAudio}
           disabled={!desktop || controlsBusy || !collectionEnabled || !settingsLoaded}
-          ><Icon name="upload" />{pending === 'importing' ? 'Importing…' : 'Import audio'}</button
         >
+          <Icon name="upload" />{pending === 'importing' ? 'Importing…' : 'Import audio'}
+        </button>
       </div>
     {/if}
   </div>
@@ -326,9 +327,9 @@
       </p>{/if}
     <div class="history-toolbar">
       <div class="history-search">
-        <Icon name="search" /><label for="history-search" class="visually-hidden"
-          >Search recordings</label
-        ><input
+        <Icon name="search" /><label for="history-search" class="visually-hidden">
+          Search recordings
+        </label><input
           id="history-search"
           type="search"
           placeholder="Search words or filenames…"
@@ -346,8 +347,10 @@
             onclick={() => {
               query = '';
               page = 1;
-            }}><Icon name="close" /></button
-          >{/if}
+            }}
+          >
+            <Icon name="close" />
+          </button>{/if}
       </div>
       <div
         class="history-filters"
@@ -365,8 +368,10 @@
                 if (filter !== choice.value) page = 1;
                 filter = choice.value as HistoryFilter;
               });
-            }}>{choice.label}<span>{choice.count}</span></button
+            }}
           >
+            {choice.label}<span>{choice.count}</span>
+          </button>
         {/each}
       </div>
     </div>
@@ -380,11 +385,11 @@
       <Icon name="history" />
       <div>
         <p>No saved recordings</p>
-        <span class="note"
-          >{desktop
+        <span class="note">
+          {desktop
             ? 'Record in Dictate or import an audio file.'
-            : 'Record audio in the desktop app.'}</span
-        >
+            : 'Record audio in the desktop app.'}
+        </span>
       </div>
     </div>
   {:else if hasLoaded}
@@ -398,9 +403,9 @@
             aria-live="polite"
             aria-atomic="true"
           >
-            {#if pagination.total}Showing <span
-                >{pagination.from.toLocaleString()}–{pagination.to.toLocaleString()}</span
-              >
+            {#if pagination.total}Showing <span>
+                {pagination.from.toLocaleString()}–{pagination.to.toLocaleString()}
+              </span>
               of {pagination.total.toLocaleString()}
               {pagination.total === 1 ? 'recording' : 'recordings'}{query ||
               filter !== 'all' ||
@@ -439,16 +444,17 @@
                 >
                   <span class="session-copy">
                     <span class="session-preview">{recordingTitle(record)}</span>
-                    <span class="session-meta"
-                      ><time datetime={record.createdAt}>{recordingDate(record.createdAt)}</time
-                      >{#if state === 'Reviewed'}<span class="review-ok"
-                          ><Icon name="check" />Reviewed</span
-                        >
-                      {:else if state === 'Needs review'}<span class="review-todo"
-                          ><i class="review-dot"></i>Needs review</span
-                        >
-                      {:else}<span>{state}</span>{/if}</span
-                    >
+                    <span class="session-meta">
+                      <time datetime={record.createdAt}>
+                        {recordingDate(record.createdAt)}
+                      </time>{#if state === 'Reviewed'}<span class="review-ok">
+                          <Icon name="check" />Reviewed
+                        </span>
+                      {:else if state === 'Needs review'}<span class="review-todo">
+                          <i class="review-dot"></i>Needs review
+                        </span>
+                      {:else}<span>{state}</span>{/if}
+                    </span>
                   </span>
                   <Icon
                     name={view === 'recent' ? 'arrow' : 'chevron'}
@@ -486,13 +492,16 @@
                   aria-controls="history-recordings"
                   disabled={controlsBusy || pagination.page === 1}
                   onclick={() => changePage(pagination.page - 1)}
-                  ><span class="history-page-back"><Icon name="arrow" /></span><span
-                    class="history-page-button-label">Previous</span
-                  ></button
                 >
-                <span class="history-page-position"
-                  >Page <strong>{pagination.page.toLocaleString()}</strong> of {pagination.pageCount.toLocaleString()}</span
-                >
+                  <span class="history-page-back"><Icon name="arrow" /></span><span
+                    class="history-page-button-label"
+                  >
+                    Previous
+                  </span>
+                </button>
+                <span class="history-page-position">
+                  Page <strong>{pagination.page.toLocaleString()}</strong> of {pagination.pageCount.toLocaleString()}
+                </span>
                 <button
                   class="quiet"
                   type="button"
@@ -500,8 +509,9 @@
                   aria-controls="history-recordings"
                   disabled={controlsBusy || pagination.page === pagination.pageCount}
                   onclick={() => changePage(pagination.page + 1)}
-                  ><span class="history-page-button-label">Next</span><Icon name="arrow" /></button
                 >
+                  <span class="history-page-button-label">Next</span><Icon name="arrow" />
+                </button>
               </div>
             </nav>
           {/if}
@@ -511,35 +521,36 @@
   {/if}
   {#if view !== 'recent'}
     <details class="export-options">
-      <summary
-        ><span class="export-summary"
-          ><span><Icon name="download" />Export training data</span><span class="note"
-            >{records.length} saved</span
-          ></span
-        ></summary
-      >
+      <summary>
+        <span class="export-summary">
+          <span><Icon name="download" />Export training data</span><span class="note">
+            {records.length} saved
+          </span>
+        </span>
+      </summary>
       <p class="note">
         Exports include original audio and saved labels. Pages, search, date and review filters do
         not change the export. Unsaved edits are excluded.
       </p>
-      <label class="checkbox-field" for="approved-only"
-        ><input
+      <label class="checkbox-field" for="approved-only">
+        <input
           id="approved-only"
           type="checkbox"
           bind:checked={approvedOnly}
           disabled={!desktop || controlsBusy}
-        /><span>Reviewed examples only</span></label
-      >
+        /><span>Reviewed examples only</span>
+      </label>
       <p class="note checkbox-help">Recommended for training. Turn off to archive every example.</p>
       <div class="dataset-actions">
         <button
           type="button"
           onclick={exportDataset}
           disabled={!desktop || controlsBusy || !exportCount}
-          ><Icon name="download" />{pending === 'exporting'
-            ? 'Exporting…'
-            : `Export ${exportCount} ${exportCount === 1 ? 'example' : 'examples'}`}</button
         >
+          <Icon name="download" />{pending === 'exporting'
+            ? 'Exporting…'
+            : `Export ${exportCount} ${exportCount === 1 ? 'example' : 'examples'}`}
+        </button>
       </div>
       {#if feedbackTarget === 'export'}{@render statusMessage()}{/if}
       <p class="note">

@@ -51,8 +51,9 @@
         aria-pressed={choice === 'like'}
         disabled={disabled || saving}
         onclick={() => save(choice === 'like' ? null : 'like')}
-        ><Icon name="like" active={choice === 'like'} /></button
       >
+        <Icon name="like" active={choice === 'like'} />
+      </button>
       <button
         type="button"
         aria-label="Dislike transcript"
@@ -60,24 +61,27 @@
         aria-pressed={choice === 'dislike'}
         disabled={disabled || saving}
         onclick={() => save(choice === 'dislike' ? null : 'dislike')}
-        ><Icon name="dislike" active={choice === 'dislike'} /></button
       >
+        <Icon name="dislike" active={choice === 'dislike'} />
+      </button>
     </div>
-    <span class="feedback-label" role="status"
-      >{saving
+    <span class="feedback-label" role="status">
+      {saving
         ? 'Saving feedback…'
         : choice === 'like'
           ? 'Helpful'
           : choice === 'dislike'
             ? 'Needs work'
-            : 'Was this helpful?'}</span
-    >
+            : 'Was this helpful?'}
+    </span>
     {#if canUndo}<button
         class="quiet feedback-undo"
         type="button"
         disabled={disabled || saving}
-        onclick={() => save(previous, true)}>Undo</button
-      >{/if}
+        onclick={() => save(previous, true)}
+      >
+        Undo
+      </button>{/if}
   </div>
   {#if error}<p class="error" role="alert">{error}</p>{/if}
 </div>

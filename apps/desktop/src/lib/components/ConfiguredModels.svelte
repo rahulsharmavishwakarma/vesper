@@ -22,8 +22,8 @@
           ]}{#if role === 'rewriter' && settings && !settings.cleanupEnabled}<span
               class="writing-off"
             >
-              · Off</span
-            >{/if}
+              · Off
+            </span>{/if}
         </dt>
         <dd>
           {settings
@@ -35,7 +35,7 @@
       </div>
     {/each}
   </dl>
-  <button type="button" class="quiet manage-models" disabled={!settings} onclick={onManage}
-    >Manage models <Icon name="arrow" /></button
-  >
+  <button type="button" class="quiet manage-models" disabled={!settings} onclick={onManage}>
+    Manage models <Icon name="arrow" />
+  </button>
 </div>

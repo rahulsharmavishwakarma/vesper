@@ -354,14 +354,14 @@
             <h3>Recognition</h3>
             <div class="group-box">
               <div class="setting-toggle">
-                <label class="checkbox-field" for="personal-speech-hints"
-                  ><input
+                <label class="checkbox-field" for="personal-speech-hints">
+                  <input
                     id="personal-speech-hints"
                     type="checkbox"
                     bind:checked={profile.speechBiasEnabled}
                     aria-describedby="personal-speech-hints-help"
-                  /><span>Request extra speech hints when supported</span></label
-                >
+                  /><span>Request extra speech hints when supported</span>
+                </label>
                 <p id="personal-speech-hints-help" class="note checkbox-help">
                   Some speech models only. Can slow dictation.
                 </p>
@@ -381,35 +381,35 @@
                 />
               </div>
               <div class="setting-toggle">
-                <label class="checkbox-field" for="personal-format"
-                  ><input
+                <label class="checkbox-field" for="personal-format">
+                  <input
                     id="personal-format"
                     type="checkbox"
                     bind:checked={profile.formatDictation}
                     aria-describedby="personal-format-help"
-                  /><span>Format numbers, times, emails and links</span></label
-                >
+                  /><span>Format numbers, times, emails and links</span>
+                </label>
                 <p id="personal-format-help" class="note checkbox-help">
                   “two thousand dollars” → $2,000, “ten thirty a m” → 10:30 AM. English only.
                 </p>
               </div>
               <div class="setting-toggle">
-                <label class="checkbox-field" for="personal-fillers"
-                  ><input
+                <label class="checkbox-field" for="personal-fillers">
+                  <input
                     id="personal-fillers"
                     type="checkbox"
                     bind:checked={profile.preserveFillers}
-                  /><span>Keep fillers and repetition</span></label
-                >
+                  /><span>Keep fillers and repetition</span>
+                </label>
               </div>
               <div class="setting-toggle">
-                <label class="checkbox-field" for="personal-remember-intent"
-                  ><input
+                <label class="checkbox-field" for="personal-remember-intent">
+                  <input
                     id="personal-remember-intent"
                     type="checkbox"
                     bind:checked={profile.useRememberedIntent}
-                  /><span>Match the style of similar reviewed examples</span></label
-                >
+                  /><span>Match the style of similar reviewed examples</span>
+                </label>
               </div>
             </div>
           </div>
@@ -428,12 +428,10 @@
                     />
                   </div>
                   <div class="field">
-                    <label for="personal-project"
-                      >{profile.projectMode === 'automatic'
-                        ? 'Project override'
-                        : 'Current project'}
-                      <span class="optional">(optional)</span></label
-                    >
+                    <label for="personal-project">
+                      {profile.projectMode === 'automatic' ? 'Project override' : 'Current project'}
+                      <span class="optional">(optional)</span>
+                    </label>
                     <input
                       id="personal-project"
                       bind:value={profile.activeProject}
@@ -453,15 +451,15 @@
                       <p class="note">Name a project for each app.</p>
                       {#each profile.projectRules as rule (rule.id)}
                         <div class="project-rule">
-                          <label class="checkbox-field"
-                            ><input
+                          <label class="checkbox-field">
+                            <input
                               type="checkbox"
                               bind:checked={rule.enabled}
-                            />{rule.applicationName}</label
-                          >
-                          <label for={`project-${rule.id}`}
-                            >Project for {rule.applicationName}</label
-                          >
+                            />{rule.applicationName}
+                          </label>
+                          <label for={`project-${rule.id}`}>
+                            Project for {rule.applicationName}
+                          </label>
                           <input
                             id={`project-${rule.id}`}
                             bind:value={rule.project}
@@ -478,16 +476,19 @@
                                 type="button"
                                 class="secondary"
                                 onclick={() => setProjectFolder(rule)}
-                                >{rule.folder ? 'Change folder' : 'Choose folder'}</button
                               >
+                                {rule.folder ? 'Change folder' : 'Choose folder'}
+                              </button>
                             {/if}
                             {#if rule.folder}<button
                                 type="button"
                                 class="secondary"
                                 onclick={() => {
                                   rule.folder = null;
-                                }}>Use entire app</button
-                              >{/if}
+                                }}
+                              >
+                                Use entire app
+                              </button>{/if}
                             <button
                               type="button"
                               class="secondary"
@@ -497,8 +498,10 @@
                                   profile.projectRules = profile.projectRules.filter(
                                     (item) => item.id !== rule.id,
                                   );
-                              }}>Remove rule</button
+                              }}
                             >
+                              Remove rule
+                            </button>
                           </div>
                         </div>
                       {/each}
@@ -506,8 +509,10 @@
                         type="button"
                         class="secondary"
                         disabled={controlsDisabled || profile.projectRules.length >= 32}
-                        onclick={addProjectRule}>Add application rule</button
+                        onclick={addProjectRule}
                       >
+                        Add application rule
+                      </button>
                     </div>
                   {/if}
                 </div>
@@ -519,9 +524,9 @@
             <div class="settings-group" id="vocabulary">
               <div class="group-heading">
                 <h3>Your words</h3>
-                {#if profile.vocabulary.length}<span class="entry-count"
-                    >{profile.vocabulary.length} / 128</span
-                  >{/if}
+                {#if profile.vocabulary.length}<span class="entry-count">
+                    {profile.vocabulary.length} / 128
+                  </span>{/if}
               </div>
               <div class="group-box words-box">
                 <div class="add-bar">
@@ -546,8 +551,10 @@
                     onclick={() => {
                       void addWord();
                     }}
-                    disabled={controlsDisabled || profile.vocabulary.length >= 128}>Add</button
+                    disabled={controlsDisabled || profile.vocabulary.length >= 128}
                   >
+                    Add
+                  </button>
                 </div>
                 {#if addError}<p class="error" role="alert">{addError}</p>{/if}
                 {#if profile.vocabulary.length || learningRows.length}<div
@@ -558,21 +565,26 @@
                     <button
                       type="button"
                       aria-pressed={vocabFilter === 'all'}
-                      onclick={() => (vocabFilter = 'all')}>All</button
+                      onclick={() => (vocabFilter = 'all')}
                     >
+                      All
+                    </button>
                     <button
                       type="button"
                       aria-pressed={vocabFilter === 'mine'}
-                      onclick={() => (vocabFilter = 'mine')}>Yours</button
+                      onclick={() => (vocabFilter = 'mine')}
                     >
+                      Yours
+                    </button>
                     <button
                       type="button"
                       aria-pressed={vocabFilter === 'learned'}
                       onclick={() => (vocabFilter = 'learned')}
-                      >Learned{#if learningRows.length}<span class="count-badge"
-                          >{learningRows.length}</span
-                        >{/if}</button
                     >
+                      Learned{#if learningRows.length}<span class="count-badge">
+                          {learningRows.length}
+                        </span>{/if}
+                    </button>
                   </div>{/if}
                 {#if showLearning && learningRows.length}
                   <ul class="term-list" aria-label="Learning words">
@@ -588,19 +600,24 @@
                             onclick={() => {
                               void approveCandidate(candidate.id);
                             }}
-                            ><svg
+                          >
+                            <svg
                               viewBox="0 0 16 16"
                               fill="none"
                               stroke="currentColor"
                               stroke-width="1.8"
-                              aria-hidden="true"><path d="M3 8.5l3.5 3.5L13 4.5" /></svg
-                            ></button
-                          >
-                          <span class="term-static"
-                            >{#if candidate.alias}<span class="pair-from">{candidate.alias}</span
-                              ><span class="pair-arrow" aria-hidden="true">→</span
-                              >{/if}{candidate.phrase}</span
-                          >
+                              aria-hidden="true"
+                            >
+                              <path d="M3 8.5l3.5 3.5L13 4.5" />
+                            </svg>
+                          </button>
+                          <span class="term-static">
+                            {#if candidate.alias}<span class="pair-from">
+                                {candidate.alias}
+                              </span><span class="pair-arrow" aria-hidden="true">
+                                →
+                              </span>{/if}{candidate.phrase}
+                          </span>
                           <span class="row-badge">Learning</span>
                           <button
                             type="button"
@@ -611,14 +628,17 @@
                             onclick={() => {
                               void dismissCandidate(candidate.id);
                             }}
-                            ><svg
+                          >
+                            <svg
                               viewBox="0 0 16 16"
                               fill="none"
                               stroke="currentColor"
                               stroke-width="1.8"
-                              aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" /></svg
-                            ></button
-                          >
+                              aria-hidden="true"
+                            >
+                              <path d="M4 4l8 8M12 4l-8 8" />
+                            </svg>
+                          </button>
                         </div>
                       </li>
                     {/each}
@@ -641,14 +661,17 @@
                             title="Words you add are always confirmed"
                             aria-label={`${word.phrase || 'Word'} confirmed`}
                             role="img"
-                            ><svg
+                          >
+                            <svg
                               viewBox="0 0 16 16"
                               fill="none"
                               stroke="currentColor"
                               stroke-width="1.8"
-                              aria-hidden="true"><path d="M3 8.5l3.5 3.5L13 4.5" /></svg
-                            ></span
-                          >
+                              aria-hidden="true"
+                            >
+                              <path d="M3 8.5l3.5 3.5L13 4.5" />
+                            </svg>
+                          </span>
                         {:else}
                           <button
                             type="button"
@@ -662,19 +685,24 @@
                               : 'Confirm this spelling'}
                             disabled={controlsDisabled}
                             onclick={() => toggleConfirmed(word.id)}
-                            ><svg
+                          >
+                            <svg
                               viewBox="0 0 16 16"
                               fill="none"
                               stroke="currentColor"
                               stroke-width="1.8"
-                              aria-hidden="true"><path d="M3 8.5l3.5 3.5L13 4.5" /></svg
-                            ></button
-                          >
+                              aria-hidden="true"
+                            >
+                              <path d="M3 8.5l3.5 3.5L13 4.5" />
+                            </svg>
+                          </button>
                         {/if}
                         {#if word.aliases[0]}<span class="pair-from">{word.aliases[0]}</span><span
                             class="pair-arrow"
-                            aria-hidden="true">→</span
-                          >{/if}
+                            aria-hidden="true"
+                          >
+                            →
+                          </span>{/if}
                         <input
                           id={`word-${word.id}`}
                           class="term-input"
@@ -688,8 +716,8 @@
                           maxlength="128"
                           required
                         />
-                        <span class="lang-select"
-                          ><Select
+                        <span class="lang-select">
+                          <Select
                             id={`word-language-${word.id}`}
                             bind:value={word.language}
                             options={languageOptions}
@@ -698,8 +726,8 @@
                               word.sources = [];
                               word.automaticSource = null;
                             }}
-                          /></span
-                        >
+                          />
+                        </span>
                         <button
                           type="button"
                           class="icon-btn"
@@ -707,14 +735,17 @@
                           onclick={() => {
                             void removeWord(word.id);
                           }}
-                          ><svg
+                        >
+                          <svg
                             viewBox="0 0 16 16"
                             fill="none"
                             stroke="currentColor"
                             stroke-width="1.8"
-                            aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" /></svg
-                          ></button
-                        >
+                            aria-hidden="true"
+                          >
+                            <path d="M4 4l8 8M12 4l-8 8" />
+                          </svg>
+                        </button>
                       </div>
                     </li>
                   {/each}
@@ -738,8 +769,10 @@
                       disabled={controlsDisabled}
                       onclick={() => {
                         void resumeSpellings();
-                      }}>Resume learned spellings</button
+                      }}
                     >
+                      Resume learned spellings
+                    </button>
                   </div>
                 {/if}
               </div>
@@ -748,49 +781,49 @@
               <h3>Learning</h3>
               <div class="group-box">
                 <div class="setting-toggle">
-                  <label class="checkbox-field" for="personal-corrections"
-                    ><input
+                  <label class="checkbox-field" for="personal-corrections">
+                    <input
                       id="personal-corrections"
                       type="checkbox"
                       bind:checked={profile.applyCorrections}
                       aria-describedby="personal-corrections-help"
-                    /><span>Apply my saved corrections</span></label
-                  >
+                    /><span>Apply my saved corrections</span>
+                  </label>
                   <p id="personal-corrections-help" class="note checkbox-help">
                     Fixes words you taught Vesper.
                   </p>
                 </div>
                 <div class="setting-toggle">
-                  <label class="checkbox-field" for="learn-from-edits"
-                    ><input
+                  <label class="checkbox-field" for="learn-from-edits">
+                    <input
                       id="learn-from-edits"
                       type="checkbox"
                       bind:checked={profile.automaticLearning}
-                    /><span>Learn from my edits</span></label
-                  >
+                    /><span>Learn from my edits</span>
+                  </label>
                 </div>
                 <div class="setting-toggle">
-                  <label class="checkbox-field" for="learn-from-app-edits"
-                    ><input
+                  <label class="checkbox-field" for="learn-from-app-edits">
+                    <input
                       id="learn-from-app-edits"
                       type="checkbox"
                       bind:checked={profile.learnFromAppEdits}
                       aria-describedby="learn-from-app-edits-help"
-                    /><span>Learn from fixes in other apps</span></label
-                  >
+                    /><span>Learn from fixes in other apps</span>
+                  </label>
                   <p id="learn-from-app-edits-help" class="note checkbox-help">
                     Reads back only what Vesper pasted, to learn the words you fix.
                   </p>
                 </div>
                 <div class="setting-toggle">
-                  <label class="checkbox-field" for="app-field-words"
-                    ><input
+                  <label class="checkbox-field" for="app-field-words">
+                    <input
                       id="app-field-words"
                       type="checkbox"
                       bind:checked={profile.appFieldWords}
                       aria-describedby="app-field-words-help"
-                    /><span>Use words already in the field</span></label
-                  >
+                    /><span>Use words already in the field</span>
+                  </label>
                   <p id="app-field-words-help" class="note checkbox-help">
                     Reads names in the text before the cursor. Nothing is saved.
                   </p>
@@ -801,8 +834,10 @@
                     type="button"
                     class="quiet"
                     disabled={controlsDisabled}
-                    onclick={forgetLearning}>Forget automatic learning</button
+                    onclick={forgetLearning}
                   >
+                    Forget automatic learning
+                  </button>
                 </div>
               </div>
             </div>
@@ -830,8 +865,10 @@
                         onclick={() => {
                           if (profile)
                             profile.examples = profile.examples.filter((e) => e.id !== example.id);
-                        }}>Remove</button
+                        }}
                       >
+                        Remove
+                      </button>
                     </div>
                     <dl class="example-text">
                       <dt>Original</dt>
@@ -841,9 +878,9 @@
                     </dl>
                     <div class="preference-fields">
                       <div class="field">
-                        <label for={`example-project-${example.id}`}
-                          >Project <span class="optional">(optional)</span></label
-                        ><input
+                        <label for={`example-project-${example.id}`}>
+                          Project <span class="optional">(optional)</span>
+                        </label><input
                           id={`example-project-${example.id}`}
                           bind:value={example.project}
                           maxlength="64"
@@ -858,13 +895,13 @@
                         />
                       </div>
                     </div>
-                    <label class="checkbox-field" for={`example-enabled-${example.id}`}
-                      ><input
+                    <label class="checkbox-field" for={`example-enabled-${example.id}`}>
+                      <input
                         id={`example-enabled-${example.id}`}
                         type="checkbox"
                         bind:checked={example.enabled}
-                      /><span>Use this example</span></label
-                    >
+                      /><span>Use this example</span>
+                    </label>
                   </div>
                 {/each}
               </div>
@@ -882,12 +919,12 @@
         </div>
         <div class="form-actions">
           {#if profile}
-            {#if error && !dirty}<button type="button" onclick={load} disabled={controlsDisabled}
-                >Reload saved preferences</button
-              >{/if}
-          {:else if error}<button type="button" onclick={load} disabled={controlsDisabled}
-              >Try again</button
-            >{/if}
+            {#if error && !dirty}<button type="button" onclick={load} disabled={controlsDisabled}>
+                Reload saved preferences
+              </button>{/if}
+          {:else if error}<button type="button" onclick={load} disabled={controlsDisabled}>
+              Try again
+            </button>{/if}
         </div>
       </div>
     </form>

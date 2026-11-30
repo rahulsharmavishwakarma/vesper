@@ -217,15 +217,14 @@
     </div>
     <div class="spec" style="--i:2">
       <span class="glyph"><Icon name="disk" /></span>
-      <b>{device?.freeBytes != null ? `${shown.free} GB` : '—'}</b><small
-        >Free{#if device?.freeBytes != null && bytes > 0}<span class="after"
-            >· {formatBytes(Math.max(0, device.freeBytes - bytes))} after setup</span
-          >{/if}</small
-      >
-      {#if device?.freeBytes != null}<span class="disk" aria-hidden="true"
-          ><i style:width={`${Math.min(100, Math.max(1.5, (bytes / device.freeBytes) * 600))}%`}
-          ></i></span
-        >{/if}
+      <b>{device?.freeBytes != null ? `${shown.free} GB` : '—'}</b><small>
+        Free{#if device?.freeBytes != null && bytes > 0}<span class="after">
+            · {formatBytes(Math.max(0, device.freeBytes - bytes))} after setup
+          </span>{/if}
+      </small>
+      {#if device?.freeBytes != null}<span class="disk" aria-hidden="true">
+          <i style:width={`${Math.min(100, Math.max(1.5, (bytes / device.freeBytes) * 600))}%`}></i>
+        </span>{/if}
     </div>
   </div>
 
@@ -250,27 +249,29 @@
         <div class="metrics">
           {#each gauges as gauge (gauge.kind)}
             <div class="metric" class:none={gauge.score === null} title={gauge.title}>
-              <b
-                >{gauge.score === null
+              <b>
+                {gauge.score === null
                   ? 'Not measured'
                   : gauge.kind === 'accuracy'
                     ? `${gauge.text} right`
-                    : gauge.text}</b
-              >
-              <span
-                >{gauge.kind === 'accuracy'
+                    : gauge.text}
+              </b>
+              <span>
+                {gauge.kind === 'accuracy'
                   ? `accuracy in ${name}`
                   : gauge.kind === 'speed'
                     ? 'to write a recording'
                     : ram
                       ? `memory of your ${ram} GB`
-                      : 'memory'}</span
-              >
+                      : 'memory'}
+              </span>
               {#if gauge.score !== null}<span
                   class="meter"
                   class:low={gauge.tone === 'low'}
-                  class:bad={gauge.tone === 'bad'}><i style:--w={`${gauge.score}%`}></i></span
-                >{/if}
+                  class:bad={gauge.tone === 'bad'}
+                >
+                  <i style:--w={`${gauge.score}%`}></i>
+                </span>{/if}
             </div>
           {/each}
         </div>
@@ -282,9 +283,9 @@
       <div class="writer-head">
         <Icon name="spark" />
         <div>
-          <b>Tidy my text</b><span
-            >Adds punctuation and tidies the words, using a writing model.</span
-          >
+          <b>Tidy my text</b><span>
+            Adds punctuation and tidies the words, using a writing model.
+          </span>
         </div>
         <input
           type="checkbox"
@@ -297,9 +298,9 @@
       </div>
       {#if tidy}
         <div class="for">
-          <span class="pill {writerIsRecommended ? 'accent' : 'quiet'}"
-            >{writerIsRecommended ? `Best writing model for ${name}` : 'Your choice'}</span
-          >
+          <span class="pill {writerIsRecommended ? 'accent' : 'quiet'}">
+            {writerIsRecommended ? `Best writing model for ${name}` : 'Your choice'}
+          </span>
         </div>
         <Select
           id="setup-writer-model"
@@ -313,10 +314,10 @@
           onChange={(value) => (writerChoice = value)}
         />
         <p class="evidence">
-          <Icon name="shield" /><span
-            >{writerOption?.evidence ?? ''}
-            {formatBytes(bytesFor(writerTarget))} to download.</span
-          >
+          <Icon name="shield" /><span>
+            {writerOption?.evidence ?? ''}
+            {formatBytes(bytesFor(writerTarget))} to download.
+          </span>
         </p>
       {/if}
     </section>
@@ -324,10 +325,10 @@
     <p class="total">
       {#if bytes === 0}<span>Already on this Mac. Nothing to download.</span>
       {:else}<span>Download <b>{formatBytes(bytes)}</b></span>
-        {#if device?.freeBytes != null}<span
-            >Needs <b>{formatBytes(need)}</b> free · you have
-            <b>{formatBytes(device.freeBytes)}</b></span
-          >{/if}
+        {#if device?.freeBytes != null}<span>
+            Needs <b>{formatBytes(need)}</b> free · you have
+            <b>{formatBytes(device.freeBytes)}</b>
+          </span>{/if}
       {/if}
     </p>
     {#if lowDisk && !started}

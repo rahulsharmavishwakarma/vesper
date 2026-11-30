@@ -309,19 +309,20 @@
   onkeydown={keydown}
   onblur={close}
 >
-  <span class="selected-copy"
-    >{#if identity && selected?.creator}<span class="creator-name">{selected.creator}</span
-      >{/if}<span class="selected-label">{selected?.label ?? value}</span></span
-  >
-  <svg class="caret" viewBox="0 0 16 16" fill="none" aria-hidden="true"
-    ><path
+  <span class="selected-copy">
+    {#if identity && selected?.creator}<span class="creator-name">
+        {selected.creator}
+      </span>{/if}<span class="selected-label">{selected?.label ?? value}</span>
+  </span>
+  <svg class="caret" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+    <path
       d="m4 6 4 4 4-4"
       stroke="currentColor"
       stroke-width="1.5"
       stroke-linecap="round"
       stroke-linejoin="round"
-    /></svg
-  >
+    />
+  </svg>
 </button>
 {#if open}
   <div
@@ -349,8 +350,10 @@
           onpointerdown={(event) => event.preventDefault()}
           onclick={() => {
             langFilter = 'all';
-          }}>Any language</button
+          }}
         >
+          Any language
+        </button>
         {#each languageFilters as filter (filter.value)}
           <button
             type="button"
@@ -358,8 +361,10 @@
             onpointerdown={(event) => event.preventDefault()}
             onclick={() => {
               langFilter = filter.value;
-            }}>{filter.label}</button
+            }}
           >
+            {filter.label}
+          </button>
         {/each}
       </div>
     {/if}
@@ -395,24 +400,30 @@
         }}
         onclick={() => choose(index)}
       >
-        <span class="option-copy"
-          ><span class="option-label">{option.label}</span
-          >{#if option.creator || option.description}<span class="option-meta"
-              >{#if option.creator}<span class="creator-name">{option.creator}</span
-                >{/if}{#if option.creator && option.description}<span aria-hidden="true">·</span
-                >{/if}{#if option.description}<small>{option.description}</small>{/if}</span
-            >{/if}{#if option.unrestrictedLanguages}<span
+        <span class="option-copy">
+          <span class="option-label">
+            {option.label}
+          </span>{#if option.creator || option.description}<span class="option-meta">
+              {#if option.creator}<span class="creator-name">
+                  {option.creator}
+                </span>{/if}{#if option.creator && option.description}<span aria-hidden="true">
+                  ·
+                </span>{/if}{#if option.description}<small>{option.description}</small>{/if}
+            </span>{/if}{#if option.unrestrictedLanguages}<span
               class="lang-chip"
-              class:hit={langFilter !== 'all'}><Icon name="globe" />Many languages</span
+              class:hit={langFilter !== 'all'}
             >
+              <Icon name="globe" />Many languages
+            </span>
           {:else if option.languages && option.languages.length > 0}
             {#if option.languages.length <= EXPANDABLE_LANGUAGE_COUNT}<span
                 class="lang-chip"
                 class:hit={langFilter !== 'all'}
-                ><Icon name="globe" />{option.languages
-                  .map((language) => language.label)
-                  .join(' · ')}</span
               >
+                <Icon name="globe" />{option.languages
+                  .map((language) => language.label)
+                  .join(' · ')}
+              </span>
             {:else}
               {@const panelOpen = expandedLanguages.has(option.value)}
               <span
@@ -424,37 +435,39 @@
                 aria-label={`${option.languages.length} languages supported by ${option.label}. Activate to ${panelOpen ? 'hide' : 'show'} the list.`}
                 onclick={(event) => toggleLanguages(option.value, event)}
                 onkeydown={(event) => chipKeydown(option.value, event)}
-                ><Icon name="globe" />{option.languages.length} languages<Icon
-                  name="chevron"
-                /></span
               >
+                <Icon name="globe" />{option.languages.length} languages<Icon name="chevron" />
+              </span>
               {#if panelOpen}<span
                   class="lang-panel"
                   role="group"
                   aria-label={`${option.label} languages`}
-                  ><span class="lang-panel-head"
-                    ><span>{option.languages.length} languages</span><span>Scroll for more</span
-                    ></span
-                  ><span class="lang-list"
-                    >{#each option.languages as language (language.value)}<span
+                >
+                  <span class="lang-panel-head">
+                    <span>{option.languages.length} languages</span><span>Scroll for more</span>
+                  </span><span class="lang-list">
+                    {#each option.languages as language (language.value)}<span
                         class="lang-item"
-                        class:hit={language.value === langFilter}>{language.label}</span
-                      >{/each}</span
-                  ></span
-                >{/if}
+                        class:hit={language.value === langFilter}
+                      >
+                        {language.label}
+                      </span>{/each}
+                  </span>
+                </span>{/if}
             {/if}
-          {/if}</span
-        >
-        {#if option.gauges?.length}<span class="option-gauges"
-            >{#each option.gauges as gauge (gauge.kind)}<span
+          {/if}
+        </span>
+        {#if option.gauges?.length}<span class="option-gauges">
+            {#each option.gauges as gauge (gauge.kind)}<span
                 class="gauge"
                 class:low={gauge.tone === 'low'}
                 class:bad={gauge.tone === 'bad'}
                 class:none={gauge.score === null}
                 title={gauge.title}
-                ><span class="gauge-ring"
-                  ><svg viewBox="0 0 30 30" aria-hidden="true"
-                    ><circle
+              >
+                <span class="gauge-ring">
+                  <svg viewBox="0 0 30 30" aria-hidden="true">
+                    <circle
                       class="gauge-track"
                       cx="15"
                       cy="15"
@@ -468,16 +481,17 @@
                         pathLength="100"
                         style:--gauge-off={100 - Math.max(6, Math.min(100, gauge.score))}
                         style:--gauge-delay={`${index * 45 + 80}ms`}
-                      />{/if}</svg
-                  ><Icon name={gauge.icon} /></span
-                ><span class="gauge-text">{gauge.text}</span></span
-              >{/each}</span
-          >{/if}
-        {#if option.status}<span class="option-status"><ModelStatus status={option.status} /></span
-          >{/if}
-        <span class="selected-check" aria-hidden="true"
-          >{#if option.value === value}<Icon name="check" />{/if}</span
-        >
+                      />{/if}
+                  </svg><Icon name={gauge.icon} />
+                </span><span class="gauge-text">{gauge.text}</span>
+              </span>{/each}
+          </span>{/if}
+        {#if option.status}<span class="option-status">
+            <ModelStatus status={option.status} />
+          </span>{/if}
+        <span class="selected-check" aria-hidden="true">
+          {#if option.value === value}<Icon name="check" />{/if}
+        </span>
       </button>
     {/each}
     {#if visibleOptions.length === 0}

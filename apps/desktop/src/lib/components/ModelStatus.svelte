@@ -29,8 +29,10 @@
     class="status-glyph"
     class:busy={status.kind === 'busy'}
     role="img"
-    aria-label={status.label}><Icon name={glyph} /></span
+    aria-label={status.label}
   >
+    <Icon name={glyph} />
+  </span>
   {#if showLabel}<span class="status-label" aria-hidden="true">{status.label}</span>{/if}
 </span>
 

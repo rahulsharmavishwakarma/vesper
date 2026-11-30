@@ -126,8 +126,9 @@
       applied.
     </p>
     {#if record.personalizedTranscript && !record.personalizationRejected}
-      <button type="button" onclick={undo} disabled={busy || disabled}>Undo remembered edits</button
-      >
+      <button type="button" onclick={undo} disabled={busy || disabled}>
+        Undo remembered edits
+      </button>
     {:else if record.personalizationRejected}<p class="note">
         Remembered edits were undone for this recording.
       </p>{/if}
@@ -157,9 +158,9 @@
         record.personalizationEvidence.suggestedIntent.intent,
       )}.
     </p>
-    <button type="button" onclick={useIntent} disabled={!profile || busy || disabled}
-      >Use this output form next time</button
-    >
+    <button type="button" onclick={useIntent} disabled={!profile || busy || disabled}>
+      Use this output form next time
+    </button>
   {/if}
   {#if suggestions.length}
     <h4>Remember a correction</h4>
@@ -169,36 +170,39 @@
     </p>
     <fieldset disabled={busy || disabled}>
       <label>Project (optional)<input bind:value={project} maxlength="64" /></label>
-      <label
-        >Context words (optional)<input
+      <label>
+        Context words (optional)<input
           bind:value={context}
           maxlength="256"
           placeholder="Kubernetes deployment"
-        /></label
-      >
-      <label class="checkbox-field"
-        ><input type="checkbox" bind:checked={pronunciation} />Recurring pronunciation confusion</label
-      >
+        />
+      </label>
+      <label class="checkbox-field">
+        <input type="checkbox" bind:checked={pronunciation} />Recurring pronunciation confusion
+      </label>
       {#each suggestions as suggestion (suggestion)}
         <div class="correction-pair">
           <p><span>{suggestion.pair.heard}</span> → <strong>{suggestion.pair.intended}</strong></p>
-          <button type="button" onclick={() => remember(suggestion)}
-            >Remember this correction</button
-          >
+          <button type="button" onclick={() => remember(suggestion)}>
+            Remember this correction
+          </button>
           <button
             class="quiet"
             type="button"
             onclick={() => {
               suggestions = suggestions.filter((s) => s !== suggestion);
-            }}>This instance only</button
+            }}
           >
+            This instance only
+          </button>
         </div>
       {/each}
     </fieldset>
   {/if}
   {#if error}<p role="alert">{error}</p>
-    <button type="button" onclick={load} disabled={busy || disabled}>Reload suggestions</button
-    >{/if}
+    <button type="button" onclick={load} disabled={busy || disabled}>
+      Reload suggestions
+    </button>{/if}
   {#if message}<p role="status">{message}</p>{/if}
 </div>
 
