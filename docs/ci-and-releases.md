@@ -386,17 +386,19 @@ base-image bump failed on 26 November 2026 because RUSTSEC-2026-0592 (`url`
 ([#437](https://github.com/rahulsharmavishwakarma/vesper/pull/437) moved them to
 2.5.9 and 0.18.3). Pull requests now run the npm, Python contributor and RustSec
 audits only when they change that audit's inputs (see
-[change-based job selection](#change-based-job-selection)). A change that leaves a
-lock alone cannot add a vulnerable package, so nothing is lost: pushes to `main`,
-release runs and the Monday 03:17 UTC (08:47 IST) scheduled run still audit every lock.
+[change-based job selection](#change-based-job-selection)). A change that
+leaves every lock alone cannot add a vulnerable package. Every push to `main`,
+every release run and the Monday 03:17 UTC (08:47 IST) scheduled run still audit
+every lock, so a new advisory shows up on `main` at the next merge or within a
+week.
 
-The scheduled run on `main` is where a new advisory now surfaces first. The
-[`Security alert`](../.github/workflows/security-alert.yml) workflow watches it:
-a failed or timed-out scheduled run opens the issue **Weekly security audit is
-failing on main** (labels `security`, `ci`), or comments on it when it is
-already open, and the next passing scheduled run closes it. It reads only the
-run's metadata and checks out no code. Fix it with a pull request that moves the
-affected lock, as below; the pull request runs the audit because it changes the lock.
+The [`Security alert`](../.github/workflows/security-alert.yml) workflow watches
+those runs on `main`: a failed or timed-out push or scheduled run opens the
+issue **Security audit is failing on main** (labels `security`, `ci`), or
+comments on it when it is already open, and the next passing run closes it. It
+reads only the run's metadata and checks out no code. Fix it with a pull request
+that moves the affected lock, as below; that pull request runs the audit because
+it changes the lock.
 
 On 20 October 2026 it
 happened twice: `pillow` 12.3.0 (eight CVEs, fixed in 13.0.0, VibeVoice lock) and

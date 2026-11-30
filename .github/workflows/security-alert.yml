@@ -1,9 +1,10 @@
 name: Security alert
 
 # Pull requests audit only the locks they change, so a newly published advisory
-# first shows up in the weekly scheduled Security run on main. Keep that failure
-# visible in one issue instead of a red run nobody opens, and close the issue
-# when a later scheduled run passes. Checks out and runs no repository code.
+# first shows up in a Security run on main: after a merge, or in the weekly
+# schedule. Keep that failure visible in one issue instead of a red run nobody
+# opens, and close the issue when a later run on main passes. Checks out and
+# runs no repository code.
 on:
   workflow_run: # zizmor: ignore[dangerous-triggers] reads only the run's metadata
     workflows: [Security]
@@ -17,9 +18,9 @@ concurrency:
 
 jobs:
   report:
-    name: Report the weekly audit result
+    name: Report the audit result on main
     if: >-
-      github.event.workflow_run.event == 'schedule' &&
+      contains(fromJSON('["push","schedule"]'), github.event.workflow_run.event) &&
       github.event.workflow_run.head_branch == 'main' &&
       contains(fromJSON('["success","failure","timed_out"]'), github.event.workflow_run.conclusion)
     runs-on: ubuntu-24.04
@@ -31,7 +32,7 @@ jobs:
       GH_REPO: ${{ github.repository }}
       CONCLUSION: ${{ github.event.workflow_run.conclusion }}
       RUN_URL: ${{ github.event.workflow_run.html_url }}
-      TITLE: Weekly security audit is failing on main
+      TITLE: Security audit is failing on main
     steps:
       - name: Open, update or close the tracking issue
         run: |
@@ -42,11 +43,11 @@ jobs:
             --json number,title --jq 'map(select(.title == $ENV.TITLE)) | first | .number // empty')
           if [ "$CONCLUSION" = success ]; then
             if [ -n "$number" ]; then
-              gh issue close "$number" --comment "The scheduled Security run passed: $RUN_URL"
+              gh issue close "$number" --comment "The Security run on \`main\` passed: $RUN_URL"
             fi
             exit 0
           fi
-          body="The scheduled Security run on \`main\` ended with \`$CONCLUSION\`: $RUN_URL
+          body="The Security run on \`main\` ended with \`$CONCLUSION\`: $RUN_URL
 
           A newly published advisory usually causes this. Pull requests audit only the
           locks they change, so they stay green until a fix updates the affected lock.
