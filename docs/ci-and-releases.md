@@ -360,7 +360,12 @@ change rather than a grouped bump. Cargo updates also skip `llama-cpp-2` and
 bundled llama.cpp revision are recorded in `vesper-core` and the docs, which a
 test checks against `Cargo.lock`, so a maintainer moves it together with those
 records ([#431](https://github.com/rahulsharmavishwakarma/vesper/pull/431) was a
-grouped update that failed that test). The
+grouped update that failed that test). The same holds for `sherpa-onnx` and
+`sherpa-onnx-sys`: the speech runtime is a patched build whose version and
+revision are recorded in `vesper-inference`, `vesper-models` and
+`scripts/audit-rust.py`, so moving it is a runtime change with its own
+qualification ([#442](https://github.com/rahulsharmavishwakarma/vesper/pull/442)
+proposed 2.0.3 in a grouped update and was held at 2.0.1). The
 optional manually dispatched container job scans the
 final runnable image and fails for high or critical vulnerabilities, including
 findings that do not yet have an upstream fix. A temporary exception therefore
