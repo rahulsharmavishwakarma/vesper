@@ -21,9 +21,9 @@
 
 <div class="download-meter">
   <div class="meter-heading">
-    <span role="status">{phase}</span><strong
-      >{percent === null ? 'Please wait' : `${percent}%`}</strong
-    >
+    <span role="status">{phase}</span><strong>
+      {percent === null ? 'Please wait' : `${percent}%`}
+    </strong>
   </div>
   <div
     class="meter-track"
@@ -43,9 +43,11 @@
   </div>
   {#if progress}
     <div class="meter-detail">
-      <span class="meter-file"
-        >File {progress.fileIndex} of {progress.fileCount} · {progress.fileName}</span
-      ><span>{downloadBytes(progress.completedBytes)} / {downloadBytes(progress.totalBytes)}</span>
+      <span class="meter-file">
+        File {progress.fileIndex} of {progress.fileCount} · {progress.fileName}
+      </span><span>
+        {downloadBytes(progress.completedBytes)} / {downloadBytes(progress.totalBytes)}
+      </span>
     </div>
   {/if}
 </div>

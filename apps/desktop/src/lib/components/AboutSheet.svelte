@@ -210,13 +210,14 @@
 {#snippet pillBody(item: Pill)}
   <span class="ico rest" class:spin={item.spin}><Icon name={item.icon} /></span>
   <span class="lab-wrap">
-    <span class="lab rest" role="status"
-      >{item.label}{#if item.progress != null}<span class="pct">{item.progress}%</span>{/if}</span
-    >
+    <span class="lab rest" role="status">
+      {item.label}{#if item.progress != null}<span class="pct">{item.progress}%</span>{/if}
+    </span>
     {#if item.hoverLabel}<span class="lab hov" aria-hidden="true">{item.hoverLabel}</span>{/if}
   </span>
-  {#if item.hoverIcon}<span class="ico hov" aria-hidden="true"><Icon name={item.hoverIcon} /></span
-    >{/if}
+  {#if item.hoverIcon}<span class="ico hov" aria-hidden="true">
+      <Icon name={item.hoverIcon} />
+    </span>{/if}
 {/snippet}
 
 {#snippet aboutContent()}
@@ -226,8 +227,10 @@
         type="button"
         class="quiet icon-button close"
         aria-label="Close About"
-        onclick={close}><Icon name="close" /></button
+        onclick={close}
       >
+        <Icon name="close" />
+      </button>
     {/if}
   </header>
   <div class="top">
@@ -253,8 +256,10 @@
               disabled={pill.kind === 'busy'}
               title={pill.title}
               onclick={pill.action}
-              use:armHover>{@render pillBody(pill)}</button
+              use:armHover
             >
+              {@render pillBody(pill)}
+            </button>
           {/if}
         {/key}
       </div>
@@ -278,40 +283,40 @@
   {#if info && updateBackend.enabled}
     <div class="switches">
       <div class="setting-toggle">
-        <label class="checkbox-field" for="{prefId}-auto-check"
-          ><input
+        <label class="checkbox-field" for="{prefId}-auto-check">
+          <input
             id="{prefId}-auto-check"
             type="checkbox"
             checked={updates.autoCheck}
             onchange={(event) =>
               updateManager.setPreferences({ autoCheck: event.currentTarget.checked })}
-          /><span><Icon name="refresh" />Check for updates automatically</span></label
-        >
+          /><span><Icon name="refresh" />Check for updates automatically</span>
+        </label>
       </div>
       <div class="setting-toggle">
-        <label class="checkbox-field" for="{prefId}-auto-install"
-          ><input
+        <label class="checkbox-field" for="{prefId}-auto-install">
+          <input
             id="{prefId}-auto-install"
             type="checkbox"
             checked={updates.autoInstall}
             disabled={!updates.autoCheck}
             onchange={(event) =>
               updateManager.setPreferences({ autoInstall: event.currentTarget.checked })}
-          /><span><Icon name="download" />Download and install automatically</span></label
-        >
+          /><span><Icon name="download" />Download and install automatically</span>
+        </label>
       </div>
       {#if !info.version.includes('-nightly.')}
         <div class="setting-toggle">
-          <label class="checkbox-field" for="{prefId}-prereleases"
-            ><input
+          <label class="checkbox-field" for="{prefId}-prereleases">
+            <input
               id="{prefId}-prereleases"
               type="checkbox"
               checked={updates.includePrereleases}
               aria-describedby="{prefId}-prereleases-note"
               onchange={(event) =>
                 updateManager.setPreferences({ includePrereleases: event.currentTarget.checked })}
-            /><span><Icon name="spark" />Include beta and pre-release builds</span></label
-          >
+            /><span><Icon name="spark" />Include beta and pre-release builds</span>
+          </label>
           <p class="note" id="{prefId}-prereleases-note">
             Off shows only the latest stable release. On also offers release candidates, which may
             be less stable.

@@ -532,9 +532,9 @@
                   onclick={() => go(index)}
                   aria-label={`Go back to ${label}`}
                 ></button>{/if}
-              <span class="ind"
-                >{#if done}<Icon name="check" />{:else}{index + 1}{/if}</span
-              >
+              <span class="ind">
+                {#if done}<Icon name="check" />{:else}{index + 1}{/if}
+              </span>
               <span class="label">{label}</span>
             </li>
           {/each}
@@ -569,8 +569,10 @@
             {#if install.status === 'error'}<button
                 type="button"
                 class="quiet"
-                onclick={() => void startInstall(lastPlan)}>Try again</button
-              >{/if}
+                onclick={() => void startInstall(lastPlan)}
+              >
+                Try again
+              </button>{/if}
           </div>
         {/if}
       </aside>
@@ -674,14 +676,16 @@
           {#if step >= 1 && step < READY_STEP}<button
               type="button"
               class="quiet"
-              onclick={() => go(step - 1)}>Back</button
-            >{/if}
+              onclick={() => go(step - 1)}
+            >
+              Back
+            </button>{/if}
           {#if error}<p class="error" role="alert">{error}</p>
           {:else if waiting}<p class="why" role="status">{waiting}</p>{/if}
           {#if step === READY_STEP}
-            <button type="button" class="primary go" onclick={finish} disabled={finishing}
-              >{finishing ? 'Finishing…' : 'Start dictating'}</button
-            >
+            <button type="button" class="primary go" onclick={finish} disabled={finishing}>
+              {finishing ? 'Finishing…' : 'Start dictating'}
+            </button>
           {:else if step === 2 && install.status === 'idle'}
             <button
               type="button"
@@ -690,15 +694,19 @@
               onclick={async () => {
                 await startInstall();
                 if (install.status !== 'idle' && !error) go(3);
-              }}>Download and set up</button
+              }}
             >
+              Download and set up
+            </button>
           {:else}
             <button
               type="button"
               class="primary go"
               disabled={Boolean(waiting)}
-              onclick={() => go(step + 1)}>{step === 6 ? 'Finish' : 'Continue'}</button
+              onclick={() => go(step + 1)}
             >
+              {step === 6 ? 'Finish' : 'Continue'}
+            </button>
           {/if}
         </footer>
       </div>
@@ -726,9 +734,9 @@
     >
       <canvas class="hello-dots" bind:this={dotCanvas} aria-hidden="true"></canvas>
       <div class="hello-mark">
-        <svg class="reed" viewBox="0 0 320 100" preserveAspectRatio="none" aria-hidden="true"
-          ><path bind:this={reedPath} d="" /></svg
-        >
+        <svg class="reed" viewBox="0 0 320 100" preserveAspectRatio="none" aria-hidden="true">
+          <path bind:this={reedPath} d="" />
+        </svg>
         <button
           type="button"
           class="hello-bird"
@@ -752,8 +760,10 @@
         class="primary get-started fx"
         class:in={textIn}
         style="--d:180ms"
-        onclick={leaveWelcome}>Get started</button
+        onclick={leaveWelcome}
       >
+        Get started
+      </button>
     </section>
   {/if}
 </div>

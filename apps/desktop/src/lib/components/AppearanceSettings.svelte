@@ -54,15 +54,17 @@
         class:mini-light={choice.value === 'light'}
         class:mini-dark={choice.value === 'dark'}
         class:mini-system={choice.value === 'system'}
-        aria-hidden="true"><i></i><b></b><b></b></span
+        aria-hidden="true"
       >
+        <i></i><b></b><b></b>
+      </span>
       <span>{choice.label}</span><Icon name="check" />
     </button>
   {/each}
 </div>
 {#if error}<p class="error" role="alert">{error}</p>{/if}
 <div class="appearance-motion">
-  <span>Reduce motion</span><span class="note"
-    >{reducedMotion ? 'On · follows system' : 'Off · follows system'}</span
-  >
+  <span>Reduce motion</span><span class="note">
+    {reducedMotion ? 'On · follows system' : 'Off · follows system'}
+  </span>
 </div>

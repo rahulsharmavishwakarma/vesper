@@ -158,13 +158,13 @@
     }}
     onblur={() => stop()}
   >
-    <span class="binding"
-      >{editing && !captured
+    <span class="binding">
+      {editing && !captured
         ? preparing
           ? 'Getting ready…'
           : 'Press your shortcut…'
-        : shortcutLabel(value)}</span
-    >
+        : shortcutLabel(value)}
+    </span>
     <span class="binding-hint" aria-hidden="true">{hint}</span>
   </button>
   <!-- One line under the field: the status (error or recording prompt) takes the

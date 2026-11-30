@@ -77,15 +77,17 @@
     class="capture-bird"
     onclick={onOpen}
     aria-label="Open Vesper"
-    title="Open Vesper"><BrandLogo mark decorative /></button
+    title="Open Vesper"
   >
+    <BrandLogo mark decorative />
+  </button>
 {/snippet}
 {#snippet stateMorph()}
   <span class="capture-morph" aria-hidden="true">
     {#if state === 'proc'}<span class="morph-dots"><b></b><b></b><b></b></span>
-    {:else if state === 'done'}<svg class="morph-check" viewBox="0 0 24 24"
-        ><path d="M5 12.5l4.5 4.5L19 7" /></svg
-      >
+    {:else if state === 'done'}<svg class="morph-check" viewBox="0 0 24 24">
+        <path d="M5 12.5l4.5 4.5L19 7" />
+      </svg>
     {:else}<span class="morph-live"></span>{/if}
   </span>
 {/snippet}
@@ -97,8 +99,10 @@
     class="capture-status"
     class:warning={failed || attention}
     aria-live="polite"
-    title={status || heading}>{heading}</span
+    title={status || heading}
   >
+    {heading}
+  </span>
 {/snippet}
 
 <div

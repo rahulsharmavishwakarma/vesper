@@ -79,25 +79,31 @@
             range = days as 7 | 30;
             onSelectDay('');
             inspectedDay = '';
-          }}>{days} days</button
-        >{/each}
+          }}
+        >
+          {days} days
+        </button>{/each}
     </div>
   </div>
   {#key range}<dl class="history-metrics">
       <div>
         <dt>Time saved</dt>
         <dd>
-          {#each durationParts(activity.savedMs) as [value, unit] (unit)}<span class="duration-part"
-              >{value}<span class="unit">{unit}</span></span
-            >{/each}
+          {#each durationParts(activity.savedMs) as [value, unit] (unit)}<span
+              class="duration-part"
+            >
+              {value}<span class="unit">{unit}</span>
+            </span>{/each}
         </dd>
       </div>
       <div>
         <dt>Time recorded</dt>
         <dd>
           {#each durationParts(activity.recordedMs) as [value, unit] (unit)}<span
-              class="duration-part">{value}<span class="unit">{unit}</span></span
-            >{/each}
+              class="duration-part"
+            >
+              {value}<span class="unit">{unit}</span>
+            </span>{/each}
         </dd>
       </div>
       <div>
@@ -110,11 +116,11 @@
       </div>
     </dl>{/key}
   <div class="activity-chart-heading">
-    <span>Recordings per day</span><span class="activity-readout"
-      >{#if inspected}{inspected.label} · {inspected.count}
+    <span>Recordings per day</span><span class="activity-readout">
+      {#if inspected}{inspected.label} · {inspected.count}
         {inspected.count === 1 ? 'recording' : 'recordings'} · {formatDuration(inspected.savedMs)} saved{:else}Last
-        {range} days{/if}</span
-    >
+        {range} days{/if}
+    </span>
   </div>
   <div class="activity-plot">
     <div class="activity-scale" aria-hidden="true"><span>{peak}</span><span>0</span></div>
@@ -162,15 +168,17 @@
           }}
           style:left={`${(index / range) * 100}%`}
           style:width={`${100 / range}%`}
-          style:--point-y={`${points[index].y}%`}><span class="activity-point"></span></button
+          style:--point-y={`${points[index].y}%`}
         >
+          <span class="activity-point"></span>
+        </button>
       {/each}
     </div>
   </div>
   <div class="activity-axis" aria-hidden="true">
-    <span>{activity.days[0].label}</span><span
-      >{activity.days[Math.floor((range - 1) / 2)].label}</span
-    ><span>{activity.days[range - 1].label}</span>
+    <span>{activity.days[0].label}</span><span>
+      {activity.days[Math.floor((range - 1) / 2)].label}
+    </span><span>{activity.days[range - 1].label}</span>
   </div>
   <dl class="history-insights">
     <div>
@@ -180,9 +188,9 @@
     <div>
       <dt>Speaking pace</dt>
       <dd>
-        {#if activity.pace}{Math.round(activity.pace).toLocaleString()}<span class="unit"
-            >words a minute</span
-          >{:else}—{/if}
+        {#if activity.pace}{Math.round(activity.pace).toLocaleString()}<span class="unit">
+            words a minute
+          </span>{:else}—{/if}
       </dd>
     </div>
     <div>
@@ -195,9 +203,9 @@
   <p class="note activity-explanation" aria-live="polite">
     {#if highlighted}{highlighted.label} · {highlighted.count}
       {highlighted.count === 1 ? 'recording' : 'recordings'}.
-      <button type="button" class="inline-link" onclick={() => onSelectDay('')}
-        >Show all dates</button
-      >{:else if activity.recordings}Time saved compares typing at {TYPING_WPM} words a minute. Select
-      a day to filter recordings.{:else}No recordings in the last {range} days.{/if}
+      <button type="button" class="inline-link" onclick={() => onSelectDay('')}>
+        Show all dates
+      </button>{:else if activity.recordings}Time saved compares typing at {TYPING_WPM} words a minute.
+      Select a day to filter recordings.{:else}No recordings in the last {range} days.{/if}
   </p>
 </section>

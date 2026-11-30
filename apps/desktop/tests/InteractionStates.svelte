@@ -83,9 +83,9 @@
     </section>
     <section>
       <h2>Disabled</h2>
-      <label class="checkbox-field"
-        ><input type="checkbox" disabled /><span>Unavailable preference</span></label
-      ><button disabled>Download model</button>
+      <label class="checkbox-field">
+        <input type="checkbox" disabled /><span>Unavailable preference</span>
+      </label><button disabled>Download model</button>
     </section>
     <section>
       <h2>Loading</h2>
@@ -112,11 +112,11 @@
     </section>
     <section>
       <h2>Success</h2>
-      <button class="quiet" onclick={() => (copied = !copied)}
-        ><CopyGlyph {copied} />{copied ? 'Copied' : 'Preview copy feedback'}</button
-      ><label class="checkbox-field"
-        ><input type="checkbox" bind:checked={enabled} /><span>Use this preference</span></label
-      >
+      <button class="quiet" onclick={() => (copied = !copied)}>
+        <CopyGlyph {copied} />{copied ? 'Copied' : 'Preview copy feedback'}
+      </button><label class="checkbox-field">
+        <input type="checkbox" bind:checked={enabled} /><span>Use this preference</span>
+      </label>
     </section>
   </div>
   <h2>Model status icons</h2>
@@ -145,17 +145,19 @@
           aria-pressed={segment === choice.value}
           onclick={() => {
             segment = choice.value;
-          }}>{choice.label}</button
-        >{/each}
+          }}
+        >
+          {choice.label}
+        </button>{/each}
     </div>
   </section>
   <details>
     <summary>Disclosure details</summary>
     <p>The arrow changes direction and the content stays keyboard accessible.</p>
   </details>
-  <button onclick={() => removal.confirmRemoval(model)}
-    ><Icon name="trash" />Preview removal dialog</button
-  >
+  <button onclick={() => removal.confirmRemoval(model)}>
+    <Icon name="trash" />Preview removal dialog
+  </button>
   <ModelRemovalDialog
     bind:this={removal}
     disabled={false}

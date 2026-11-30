@@ -225,9 +225,9 @@
       <p class="written" class:swap={swapping}>
         {#if !tidy}{SAMPLE_HEARD}{:else}
           {#each parts as part, index (index)}
-            {#if part.taught}<mark data-word={part.word} class:wait={landing === part.word}
-                >{part.word}</mark
-              >{part.tail}{:else}{part.word + part.tail}{/if}
+            {#if part.taught}<mark data-word={part.word} class:wait={landing === part.word}>
+                {part.word}
+              </mark>{part.tail}{:else}{part.word + part.tail}{/if}
           {/each}
         {/if}
       </p>
@@ -244,8 +244,9 @@
           aria-checked={style === option.value}
           aria-disabled={!tidy}
           onclick={() => void chooseStyle(option.value)}
-          ><b>{option.title}</b><span>{option.detail}</span></button
         >
+          <b>{option.title}</b><span>{option.detail}</span>
+        </button>
       {/each}
     </div>
     {#if !tidy}<p class="hint">
@@ -275,20 +276,24 @@
     </form>
     <div class="chips">
       {#each words as word (word)}
-        <span class="chip"
-          >{word}<button
+        <span class="chip">
+          {word}<button
             type="button"
             aria-label={`Remove ${word}`}
-            onclick={() => void remove(word)}><Icon name="close" /></button
-          ></span
-        >
+            onclick={() => void remove(word)}
+          >
+            <Icon name="close" />
+          </button>
+        </span>
       {/each}
       {#if !words.some((word) => word.toLowerCase() === 'arclight')}
         <button
           type="button"
           class="chip try"
-          onclick={(event) => void add('Arclight', event.currentTarget)}>Try “Arclight”</button
+          onclick={(event) => void add('Arclight', event.currentTarget)}
         >
+          Try “Arclight”
+        </button>
       {/if}
     </div>
     <p

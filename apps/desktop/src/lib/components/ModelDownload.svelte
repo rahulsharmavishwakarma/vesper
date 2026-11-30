@@ -130,11 +130,11 @@
           tone:
             statusKind === 'downloaded' ? 'ready' : statusKind === 'warning' ? 'warning' : 'muted',
         }}
-      /><span class="note"
-        >{localFiles
+      /><span class="note">
+        {localFiles
           ? `${downloadBytes(entry!.downloadedBytes)} on device · ${packageLabel}`
-          : sizeLabel + packageLabel}</span
-      >
+          : sizeLabel + packageLabel}
+      </span>
     </div>
     <div class="model-download-actions">
       {#if localFiles && entry}
@@ -147,8 +147,10 @@
             state.checking ||
             state.installing ||
             Boolean(entry.removalError)}
-          aria-label={`Remove ${target.name}`}><Icon name="trash" />Remove</button
+          aria-label={`Remove ${target.name}`}
         >
+          <Icon name="trash" />Remove
+        </button>
       {/if}
       <button
         type="button"
@@ -179,9 +181,9 @@
       <DownloadProgress
         progress={state.details}
         cancelling={state.cancelling}
-      />{#if onCancel}<button type="button" disabled={state.cancelling} onclick={onCancel}
-          >{state.cancelling ? 'Cancelling…' : 'Cancel download'}</button
-        >{/if}
+      />{#if onCancel}<button type="button" disabled={state.cancelling} onclick={onCancel}>
+          {state.cancelling ? 'Cancelling…' : 'Cancel download'}
+        </button>{/if}
     </div>
     {#if lockNote}<p class="note">{lockNote}</p>{/if}
   {:else if onCancel && state.resultKey === downloadKey(target)}

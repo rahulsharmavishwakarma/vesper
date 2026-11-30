@@ -263,7 +263,8 @@
               release();
             }
           }}
-          ><Icon name="record" />{phase === 'listening'
+        >
+          <Icon name="record" />{phase === 'listening'
             ? external
               ? 'Recording from your shortcut'
               : latched
@@ -271,8 +272,8 @@
                 : 'Release to finish'
             : phase === 'transcribing'
               ? 'Finishing…'
-              : 'Record'}</button
-        >
+              : 'Record'}
+        </button>
       </div>
     </div>
     <div class="dictate-stage">
@@ -280,8 +281,10 @@
         <span
           class="recording-timer"
           class:live={phase === 'listening'}
-          aria-label="Recording duration">{timer}</span
+          aria-label="Recording duration"
         >
+          {timer}
+        </span>
         <span>Practice</span>
       </div>
       <div class="recorder-signal">
@@ -301,8 +304,10 @@
       <div class="box live-box" aria-live="polite" aria-label="Practice text, live">
         {#if text.trim()}<span>{text.trim()} </span>{/if}{#each words as word (word.key)}<span
             class="word"
-            class:provisional={word.provisional}>{`${word.text} `}</span
-          >{/each}<span class="caret" aria-hidden="true"></span>
+            class:provisional={word.provisional}
+          >
+            {`${word.text} `}
+          </span>{/each}<span class="caret" aria-hidden="true"></span>
       </div>
     {:else}
       <textarea
@@ -342,8 +347,9 @@
 <p class="hint">
   {settings.dictationOutput === 'paste'
     ? 'In other apps, hold '
-    : 'Your words stay in Vesper, ready to copy. Anywhere, hold '}<kbd>{hold}</kbd
-  >{settings.dictationOutput === 'paste'
+    : 'Your words stay in Vesper, ready to copy. Anywhere, hold '}<kbd>
+    {hold}
+  </kbd>{settings.dictationOutput === 'paste'
     ? ' and your words go where you’re typing.'
     : ' to dictate.'}
 </p>

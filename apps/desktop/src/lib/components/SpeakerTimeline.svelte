@@ -18,19 +18,18 @@
       <div class="speaker-intervals">
         <table>
           <caption class="note">Estimated speaker activity</caption>
-          <thead
-            ><tr><th scope="col">Speaker</th><th scope="col">Start</th><th scope="col">End</th></tr
-            ></thead
-          >
-          <tbody
-            >{#each timeline.segments.slice(0, 200) as segment, index (index)}
-              <tr
-                ><td>Speaker {segment.speaker}</td><td>{stamp(segment.startMs)}</td><td
-                  >{stamp(segment.endMs)}</td
-                ></tr
-              >
-            {/each}</tbody
-          >
+          <thead>
+            <tr><th scope="col">Speaker</th><th scope="col">Start</th><th scope="col">End</th></tr>
+          </thead>
+          <tbody>
+            {#each timeline.segments.slice(0, 200) as segment, index (index)}
+              <tr>
+                <td>Speaker {segment.speaker}</td><td>{stamp(segment.startMs)}</td><td>
+                  {stamp(segment.endMs)}
+                </td>
+              </tr>
+            {/each}
+          </tbody>
         </table>
       </div>
       {#if timeline.segments.length > 200}<p class="note">

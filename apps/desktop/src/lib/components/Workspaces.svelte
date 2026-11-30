@@ -164,15 +164,15 @@
   </div>
   <div class="group-box">
     <div class="setting-toggle">
-      <label class="checkbox-field" for="automatic-workspaces"
-        ><input
+      <label class="checkbox-field" for="automatic-workspaces">
+        <input
           id="automatic-workspaces"
           type="checkbox"
           bind:checked={profile.automaticWorkspaces}
           {disabled}
           aria-describedby="automatic-workspaces-help"
-        /><span>Detect workspaces automatically</span></label
-      >
+        /><span>Detect workspaces automatically</span>
+      </label>
       <p id="automatic-workspaces-help" class="note checkbox-help">
         Notes the folder or website you dictate in, never its contents. Each keeps its own words.
       </p>
@@ -198,14 +198,18 @@
               type="button"
               class="primary"
               disabled={locked}
-              onclick={() => saveRename(workspace)}>Save</button
+              onclick={() => saveRename(workspace)}
             >
+              Save
+            </button>
             <button
               type="button"
               class="quiet"
               disabled={locked}
-              onclick={() => stopRename(workspace.key)}>Cancel</button
+              onclick={() => stopRename(workspace.key)}
             >
+              Cancel
+            </button>
           </div>
           {#if renameError}<p
               id={`workspace-name-error-${workspace.key}`}
@@ -217,10 +221,10 @@
         {:else}
           <div class="workspace-heading">
             <span class="workspace-label">{workspace.label}</span>
-            <span class="entry-count"
-              >{workspaceKindLabel(workspace)} · {workspace.dictations}
-              {workspace.dictations === 1 ? 'dictation' : 'dictations'}</span
-            >
+            <span class="entry-count">
+              {workspaceKindLabel(workspace)} · {workspace.dictations}
+              {workspace.dictations === 1 ? 'dictation' : 'dictations'}
+            </span>
           </div>
         {/if}
         {#if merging === workspace.key}
@@ -239,11 +243,13 @@
                 type="button"
                 class="primary"
                 disabled={locked || !mergeTarget}
-                onclick={() => confirmMerge(workspace)}>Merge</button
+                onclick={() => confirmMerge(workspace)}
               >
-              <button type="button" class="quiet" disabled={locked} onclick={() => (merging = '')}
-                >Cancel</button
-              >
+                Merge
+              </button>
+              <button type="button" class="quiet" disabled={locked} onclick={() => (merging = '')}>
+                Cancel
+              </button>
             </div>
           </div>
         {:else if removing === workspace.key}
@@ -262,15 +268,19 @@
                 type="button"
                 class="remove-confirm"
                 disabled={locked}
-                onclick={() => confirmRemove(workspace)}><Icon name="trash" />Remove</button
+                onclick={() => confirmRemove(workspace)}
               >
+                <Icon name="trash" />Remove
+              </button>
               <button
                 id={`workspace-remove-cancel-${workspace.key}`}
                 type="button"
                 class="quiet"
                 disabled={locked}
-                onclick={() => stopRemove(workspace.key)}>Cancel</button
+                onclick={() => stopRemove(workspace.key)}
               >
+                Cancel
+              </button>
             </div>
           </div>
         {:else if renaming !== workspace.key}
@@ -280,15 +290,19 @@
               type="button"
               class="quiet"
               disabled={locked}
-              onclick={() => startRename(workspace)}>Rename</button
+              onclick={() => startRename(workspace)}
             >
+              Rename
+            </button>
             {#if workspaces.length > 1}
               <button
                 type="button"
                 class="quiet"
                 disabled={locked}
-                onclick={() => startMerge(workspace)}>Merge…</button
+                onclick={() => startMerge(workspace)}
               >
+                Merge…
+              </button>
             {/if}
             <button
               id={`workspace-remove-${workspace.key}`}
@@ -296,8 +310,10 @@
               class="quiet danger"
               aria-label={`Remove workspace ${workspace.label}…`}
               disabled={locked}
-              onclick={() => startRemove(workspace)}>Remove…</button
+              onclick={() => startRemove(workspace)}
             >
+              Remove…
+            </button>
           </div>
         {/if}
       </div>

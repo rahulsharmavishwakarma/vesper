@@ -119,9 +119,9 @@
   <div class="perm">
     <span class="ic"><Icon name="mic" /></span>
     <div><b>Microphone</b><span>Hear you when you speak.</span></div>
-    <span class="pill" class:ok={mic === 'allowed'}
-      >{#if mic === 'allowed'}<Icon name="check" />Allowed{:else}Not allowed{/if}</span
-    >
+    <span class="pill" class:ok={mic === 'allowed'}>
+      {#if mic === 'allowed'}<Icon name="check" />Allowed{:else}Not allowed{/if}
+    </span>
   </div>
   <div class="perm">
     <span class="ic"><Icon name="arrow" /></span>
@@ -129,14 +129,14 @@
     <div class="right">
       {#if allowed}<span class="pill ok"><Icon name="check" />Allowed</span>
       {:else if keepInApp}<span class="pill">Kept in Vesper</span>
-      {:else if partial}<button type="button" class="primary" onclick={finishAccess}
-          >Finish access</button
-        >
+      {:else if partial}<button type="button" class="primary" onclick={finishAccess}>
+          Finish access
+        </button>
       {:else}
         <span class="pill warn">{waiting ? 'Waiting' : 'Not allowed'}</span>
-        <button type="button" class={waiting ? '' : 'primary'} onclick={openSettings}
-          >{waiting ? 'Open again' : 'Open System Settings'}</button
-        >
+        <button type="button" class={waiting ? '' : 'primary'} onclick={openSettings}>
+          {waiting ? 'Open again' : 'Open System Settings'}
+        </button>
       {/if}
     </div>
   </div>
@@ -154,12 +154,12 @@
             setup comes back to this step. You can also keep your text in Vesper and copy it from
             there.
             <div class="acts">
-              {#if !preview}<button type="button" onclick={() => void relaunch()}
-                  >Restart Vesper</button
-                >{/if}
-              <button type="button" class="quiet" onclick={() => (keepInApp = true)}
-                >Keep text in Vesper</button
-              >
+              {#if !preview}<button type="button" onclick={() => void relaunch()}>
+                  Restart Vesper
+                </button>{/if}
+              <button type="button" class="quiet" onclick={() => (keepInApp = true)}>
+                Keep text in Vesper
+              </button>
             </div>
           </div>
         </div>

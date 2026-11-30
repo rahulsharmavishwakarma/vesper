@@ -49,26 +49,30 @@
         {#each summary.sources as source (source.source)}
           <li>
             <span class="source-name">{label(source.source)}</span>
-            <span class="entry-count"
-              >{source.paused
+            <span class="entry-count">
+              {source.paused
                 ? 'Paused'
-                : `${source.terms} ${source.terms === 1 ? 'word' : 'words'}`}</span
-            >
+                : `${source.terms} ${source.terms === 1 ? 'word' : 'words'}`}
+            </span>
             {#if source.paused}
               <button
                 type="button"
                 class="quiet"
                 disabled={disabled || busy}
-                onclick={() => run(() => resumeTermSource(source.source))}>Resume</button
+                onclick={() => run(() => resumeTermSource(source.source))}
               >
+                Resume
+              </button>
             {:else}
               <button
                 type="button"
                 class="quiet"
                 title="Remove these words and stop reading this source"
                 disabled={disabled || busy || source.terms === 0}
-                onclick={() => run(() => forgetTermSource(source.source))}>Forget</button
+                onclick={() => run(() => forgetTermSource(source.source))}
               >
+                Forget
+              </button>
             {/if}
           </li>
         {/each}
@@ -88,8 +92,9 @@
             <span class="found-term">{row.surface}</span>
             <span class="chips">
               {#each row.sources as source (source)}<span class="chip">{label(source)}</span>{/each}
-              {#each row.workspaces as workspace (workspace)}<span class="chip">{workspace}</span
-                >{/each}
+              {#each row.workspaces as workspace (workspace)}<span class="chip">
+                  {workspace}
+                </span>{/each}
             </span>
             <button
               type="button"
@@ -98,21 +103,24 @@
               title="Remove; it will not be added again"
               disabled={disabled || busy}
               onclick={() => run(() => removeInventoryTerm(row.id))}
-              ><svg
+            >
+              <svg
                 viewBox="0 0 16 16"
                 fill="none"
                 stroke="currentColor"
                 stroke-width="1.8"
-                aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" /></svg
-              ></button
-            >
+                aria-hidden="true"
+              >
+                <path d="M4 4l8 8M12 4l-8 8" />
+              </svg>
+            </button>
           </li>
         {/each}
       </ul>
       {#if !showAll && summary.rows.length > PAGE}
-        <button type="button" class="quiet" onclick={() => (showAll = true)}
-          >Show {summary.rows.length - PAGE} more</button
-        >
+        <button type="button" class="quiet" onclick={() => (showAll = true)}>
+          Show {summary.rows.length - PAGE} more
+        </button>
       {/if}
     {:else}
       <p class="note">No words found yet. Vesper checks about once an hour when the Mac is idle.</p>

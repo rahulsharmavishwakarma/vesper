@@ -385,8 +385,10 @@
     type="button"
     onclick={dismiss}
     aria-label={busy ? 'Cancel recording' : 'Hide quick capture'}
-    title={busy ? 'Cancel recording' : 'Hide quick capture'}><Icon name="close" /></button
+    title={busy ? 'Cancel recording' : 'Hide quick capture'}
   >
+    <Icon name="close" />
+  </button>
   <button
     class="record-toggle"
     type="button"
@@ -416,8 +418,8 @@
             : 'Start recording'}
   >
     {#if complete}<CopyGlyph {copied} />{:else}<CaptureGlyph {recording} />{/if}
-    {#if labeled}<span
-        >{complete
+    {#if labeled}<span>
+        {complete
           ? copied
             ? 'Copied'
             : 'Copy'
@@ -427,8 +429,8 @@
               ? 'Wait'
               : failed
                 ? 'Retry'
-                : 'Record'}</span
-      >{/if}
+                : 'Record'}
+      </span>{/if}
   </button>
 {/snippet}
 
