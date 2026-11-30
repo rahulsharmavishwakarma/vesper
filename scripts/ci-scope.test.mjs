@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { ciScope } from './ci-scope.mjs';
+import { auditScope, ciScope } from './ci-scope.mjs';
 
 const all = { rust: true, browser: true, python: true, glib: true };
 
@@ -184,4 +184,36 @@ test('only GLib, Cargo and audit-script changes run the GLib backport test', () 
     assert.equal(ciScope([file]).glib, true, file);
   for (const file of ['crates/vesper-core/src/lib.rs', 'apps/desktop/src/App.svelte', 'docs/a.md'])
     assert.equal(ciScope([file]).glib, false, file);
+});
+
+const noAudits = { npm_audit: false, python_audit: false, rust_audit: false };
+
+test('pull requests run only the dependency audits whose inputs they change', () => {
+  for (const file of [
+    'Dockerfile',
+    'docs/a.md',
+    'apps/desktop/src/App.svelte',
+    'crates/x/src/lib.rs',
+  ])
+    assert.deepEqual(auditScope([file]), noAudits, file);
+  for (const [file, audit] of [
+    ['package-lock.json', 'npm_audit'],
+    ['apps/desktop/package.json', 'npm_audit'],
+    ['.nvmrc', 'npm_audit'],
+    ['uv.lock', 'python_audit'],
+    ['pyproject.toml', 'python_audit'],
+    ['Cargo.lock', 'rust_audit'],
+    ['crates/vesper-core/Cargo.toml', 'rust_audit'],
+    ['vendor/glib/src/value.rs', 'rust_audit'],
+    ['scripts/audit-rust.py', 'rust_audit'],
+  ])
+    assert.deepEqual(auditScope([file]), { ...noAudits, [audit]: true }, file);
+  assert.deepEqual(auditScope(['Makefile']), { ...noAudits, python_audit: true, rust_audit: true });
+});
+
+test('pushes, schedules, unlisted changes and scope edits run every audit', () => {
+  const every = { npm_audit: true, python_audit: true, rust_audit: true };
+  assert.deepEqual(auditScope(['docs/a.md'], { pullRequest: false }), every);
+  assert.deepEqual(auditScope([' ']), every);
+  assert.deepEqual(auditScope(['docs/a.md', '.github/workflows/security.yml']), every);
 });

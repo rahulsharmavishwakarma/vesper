@@ -29,6 +29,11 @@ updates:
       # Move deliberately, after measuring 0.11's hashing speed on Apple silicon.
       - dependency-name: sha2
         update-types: ["version-update:semver-major", "version-update:semver-minor"]
+      # The writer runtime is pinned exactly and its bundled llama.cpp revision is
+      # recorded in vesper-core and the docs, which a test checks against
+      # Cargo.lock. Move it deliberately with those records (#431).
+      - dependency-name: llama-cpp-2
+      - dependency-name: llama-cpp-sys-2
 
   - package-ecosystem: github-actions
     directory: /

@@ -100,6 +100,25 @@ const everything = [
   /^scripts\/ci-scope(\.test)?\.mjs$/,
 ];
 
+// Each dependency audit reads only its own lock and tooling. A pull request that
+// changes none of them cannot add a vulnerable package, and auditing it anyway
+// would fail every unrelated change on an advisory published since the lock last
+// moved. Pushes, the weekly schedule and release runs still audit everything.
+const auditInputs = {
+  npm_audit: [/^(apps\/desktop\/)?package\.json$/, /^package-lock\.json$/, /^\.n(pm|vm)rc$/],
+  python_audit: [/^pyproject\.toml$/, /^uv\.lock$/, /^Makefile$/],
+  rust_audit: [...glibInputs, /(^|\/)Cargo\.toml$/, /^\.cargo\//],
+};
+
+const normalize = (files) => files.map((file) => file.trim()).filter(Boolean);
+
+// Pushes, tags, merge queues, schedules and manual runs always check everything,
+// as does a pull request whose changed paths could not be listed.
+const checksEverything = (changed, pullRequest) =>
+  !pullRequest ||
+  !changed.length ||
+  changed.some((file) => everything.some((pattern) => pattern.test(file)));
+
 const needs = (files, irrelevant) =>
   files.some((file) => !irrelevant.some((pattern) => pattern.test(file)));
 
@@ -163,14 +182,8 @@ function needsRust(files, readFile) {
 // `readFile(revision, path)` returns a file at 'base' or 'head', or null when it
 // does not exist there. Without it, npm manifest changes always run Rust.
 export function ciScope(files, { pullRequest = true, readFile } = {}) {
-  const changed = files.map((file) => file.trim()).filter(Boolean);
-  // Pushes, tags, merge queues, schedules and manual runs always check everything,
-  // as does a pull request whose changed paths could not be listed.
-  if (
-    !pullRequest ||
-    !changed.length ||
-    changed.some((file) => everything.some((pattern) => pattern.test(file)))
-  )
+  const changed = normalize(files);
+  if (checksEverything(changed, pullRequest))
     return { rust: true, browser: true, python: true, glib: true };
   return {
     rust: needsRust(changed, readFile),
@@ -178,6 +191,18 @@ export function ciScope(files, { pullRequest = true, readFile } = {}) {
     python: changed.some((file) => pythonAuditInputs.some((pattern) => pattern.test(file))),
     glib: changed.some((file) => glibInputs.some((pattern) => pattern.test(file))),
   };
+}
+
+// Which steps of the always-required `Dependencies` job a change needs.
+export function auditScope(files, { pullRequest = true } = {}) {
+  const changed = normalize(files);
+  const all = checksEverything(changed, pullRequest);
+  return Object.fromEntries(
+    Object.entries(auditInputs).map(([audit, inputs]) => [
+      audit,
+      all || changed.some((file) => inputs.some((pattern) => pattern.test(file))),
+    ]),
+  );
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
@@ -196,6 +221,9 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
       return null;
     }
   };
-  for (const [job, run] of Object.entries(ciScope(files, { pullRequest, readFile })))
-    console.log(`${job}=${run}`);
+  const scope = {
+    ...ciScope(files, { pullRequest, readFile }),
+    ...auditScope(files, { pullRequest }),
+  };
+  for (const [job, run] of Object.entries(scope)) console.log(`${job}=${run}`);
 }
