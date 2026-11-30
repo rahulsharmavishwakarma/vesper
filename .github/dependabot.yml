@@ -34,6 +34,11 @@ updates:
       # Cargo.lock. Move it deliberately with those records (#431).
       - dependency-name: llama-cpp-2
       - dependency-name: llama-cpp-sys-2
+      # The speech runtime is built from a patched, pinned sherpa-onnx whose
+      # version and revision are recorded in code and the audit script; moving
+      # it is a runtime change that needs the patched build and qualification.
+      - dependency-name: sherpa-onnx
+      - dependency-name: sherpa-onnx-sys
 
   - package-ecosystem: github-actions
     directory: /
