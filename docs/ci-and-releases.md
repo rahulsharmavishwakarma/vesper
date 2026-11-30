@@ -355,7 +355,12 @@ update failed with `tool_version_not_supported`, so the projects and CI moved to
 0.13.5 ([issue #338](https://github.com/rahulsharmavishwakarma/vesper/issues/338)).
 Cargo updates skip `sha2` 0.11: `vesper-models` enables 0.10's `asm` feature for
 hardware SHA-256 on aarch64, which 0.11 removed, so moving needs a measured
-change rather than a grouped bump. The
+change rather than a grouped bump. Cargo updates also skip `llama-cpp-2` and
+`llama-cpp-sys-2`: the writer runtime is pinned exactly, and its version and
+bundled llama.cpp revision are recorded in `vesper-core` and the docs, which a
+test checks against `Cargo.lock`, so a maintainer moves it together with those
+records ([#431](https://github.com/rahulsharmavishwakarma/vesper/pull/431) was a
+grouped update that failed that test). The
 optional manually dispatched container job scans the
 final runnable image and fails for high or critical vulnerabilities, including
 findings that do not yet have an upstream fix. A temporary exception therefore
