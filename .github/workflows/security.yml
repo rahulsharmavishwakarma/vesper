@@ -25,6 +25,9 @@ jobs:
     outputs:
       python: ${{ steps.decide.outputs.python }}
       glib: ${{ steps.decide.outputs.glib }}
+      npm_audit: ${{ steps.decide.outputs.npm_audit }}
+      python_audit: ${{ steps.decide.outputs.python_audit }}
+      rust_audit: ${{ steps.decide.outputs.rust_audit }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -73,7 +76,11 @@ jobs:
   dependencies:
     name: Dependencies
     needs: scope
-    # Required check: always runs (even if scope fails); only the GLib step is scoped.
+    # Required check: always runs (even if scope fails). On pull requests each
+    # audit runs only when its lock or tooling changes, so an advisory published
+    # since the lock last moved does not fail unrelated changes; pushes, the
+    # weekly schedule and release runs audit everything (security-alert.yml
+    # reports a failed weekly run).
     if: ${{ !cancelled() }}
     env:
       UV_CACHE_DIR: ${{ github.workspace }}/.cache/uv
@@ -92,6 +99,7 @@ jobs:
       - name: Refuse private signing keys in the tree
         run: node scripts/check-no-private-keys.mjs
       - name: Audit locked npm dependencies including build tools
+        if: needs.scope.outputs.npm_audit != 'false'
         run: |
           npm ci --ignore-scripts
           npm audit --audit-level=high
@@ -103,12 +111,14 @@ jobs:
           python-version: '3.12'
           enable-cache: false
       - name: Audit all locked Python contributor groups
+        if: needs.scope.outputs.python_audit != 'false'
         run: |
           uv sync --locked
           make audit-python
       # The upstream release binary, checked against its recorded SHA-256,
       # replaces a 3-minute source build; security jobs reuse no caches.
       - name: Install pinned RustSec client
+        if: needs.scope.outputs.rust_audit != 'false'
         env:
           CARGO_AUDIT_VERSION: 0.22.2
           CARGO_AUDIT_SHA256: ab28a1bdb54db4d5d8ad5981cf1f959410370b3d28250dbd35f6a44248620e39
@@ -138,6 +148,7 @@ jobs:
           sudo apt-get $apt_options install --yes --no-install-recommends libglib2.0-dev pkg-config
           make test-glib-backport
       - name: Verify patched GLib and audit Cargo.lock against RustSec advisories
+        if: needs.scope.outputs.rust_audit != 'false'
         run: make audit-rust
 
   python-benchmarks:

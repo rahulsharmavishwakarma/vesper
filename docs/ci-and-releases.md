@@ -66,12 +66,15 @@ would change (`git diff HEAD^1 HEAD` on the merge commit) and
 [`scripts/ci-scope.mjs`](../scripts/ci-scope.mjs) decides which heavy jobs they
 need:
 
-| Job                                  | Skipped when every changed file is…                                                                                                                                                                                                                                                                                       |
-| ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Rust (macOS)`                       | documentation, Markdown, notebooks, the Pages `site/`, Python benchmark projects, files only other workflows or GitHub read (below), an npm manifest or lockfile change that touches no `@tauri-apps/*` package, or the browser-only frontend (`apps/desktop/src/`, `apps/desktop/tests/`, Playwright/ESLint config)      |
-| `Browser regressions`                | documentation, Markdown, notebooks, `site/`, Python benchmark projects, the root `pyproject.toml`/`uv.lock` and exported benchmark requirements, files only other workflows or GitHub read, or Rust/native-only paths (`crates/`, `native/`, `patches/`, `vendor/`, `apps/desktop/src-tauri/`, Cargo and toolchain files) |
-| `Python benchmarks (…)`              | anything other than a benchmark project, its exported requirements, the root `pyproject.toml`/`uv.lock` or the `Makefile`                                                                                                                                                                                                 |
-| GLib backport step in `Dependencies` | anything other than `vendor/glib/`, `tests/glib-backport/`, Cargo manifests and lockfile, the toolchain file, `scripts/audit-rust.py`/`test_rust_audit.py` or the `Makefile`                                                                                                                                              |
+| Job                                             | Skipped when every changed file is…                                                                                                                                                                                                                                                                                       |
+| ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Rust (macOS)`                                  | documentation, Markdown, notebooks, the Pages `site/`, Python benchmark projects, files only other workflows or GitHub read (below), an npm manifest or lockfile change that touches no `@tauri-apps/*` package, or the browser-only frontend (`apps/desktop/src/`, `apps/desktop/tests/`, Playwright/ESLint config)      |
+| `Browser regressions`                           | documentation, Markdown, notebooks, `site/`, Python benchmark projects, the root `pyproject.toml`/`uv.lock` and exported benchmark requirements, files only other workflows or GitHub read, or Rust/native-only paths (`crates/`, `native/`, `patches/`, `vendor/`, `apps/desktop/src-tauri/`, Cargo and toolchain files) |
+| `Python benchmarks (…)`                         | anything other than a benchmark project, its exported requirements, the root `pyproject.toml`/`uv.lock` or the `Makefile`                                                                                                                                                                                                 |
+| GLib backport step in `Dependencies`            | anything other than `vendor/glib/`, `tests/glib-backport/`, Cargo manifests and lockfile, the toolchain file, `scripts/audit-rust.py`/`test_rust_audit.py` or the `Makefile`                                                                                                                                              |
+| npm audit step in `Dependencies`                | anything other than `package.json`, `apps/desktop/package.json`, `package-lock.json`, `.npmrc` or `.nvmrc`                                                                                                                                                                                                                |
+| Python contributor audit step in `Dependencies` | anything other than the root `pyproject.toml`, `uv.lock` or the `Makefile`                                                                                                                                                                                                                                                |
+| RustSec audit steps in `Dependencies`           | anything other than the GLib step's inputs, a `Cargo.toml` or `.cargo/`                                                                                                                                                                                                                                                   |
 
 The rules list what each job can ignore, so a path nobody anticipated still runs
 the job. Rust embeds files from `models/` and `benchmarks/`, so those always run
@@ -89,6 +92,9 @@ something remains different: a `@tauri-apps/*` package (the bundle step's Tauri
 CLI rejects an npm plugin whose version does not match its crate), npm scripts,
 the version or workspace settings. A file it cannot read or parse runs Rust.
 Other dependency updates are covered by the frontend and browser jobs.
+
+`Dependencies` itself is a required check, so it always runs; only its steps
+are scoped (see [dependency audits on pull requests](#dependency-audits-on-pull-requests)).
 
 Changing `check.yml`, `security.yml` or the scope script runs everything, and so do pushes to
 `main`, release tags, merge-queue entries, manual runs, the weekly security
@@ -365,8 +371,29 @@ targets use the same auditor against fresh exports of their owning locks. They r
 Apple-silicon macOS: running these exports through a Linux auditor would skip
 their platform-marked dependencies and could produce an empty, misleading pass.
 
-Advisories published after a lock was written fail these audits on every pull
-request until the lock moves, even on unrelated changes. On 20 October 2026 that
+### Dependency audits on pull requests
+
+An advisory published after a lock was written fails its audit until the lock
+moves. Until 30 November 2026 every pull request audited every lock, so each new
+advisory turned all open pull requests red, including unrelated ones: a Docker
+base-image bump failed on 26 November 2026 because RUSTSEC-2026-0592 (`url`
+2.5.8) and RUSTSEC-2026-0594 (`cookie` 0.18.2) had been published that week
+([#437](https://github.com/rahulsharmavishwakarma/vesper/pull/437) moved them to
+2.5.9 and 0.18.3). Pull requests now run the npm, Python contributor and RustSec
+audits only when they change that audit's inputs (see
+[change-based job selection](#change-based-job-selection)). A change that leaves a
+lock alone cannot add a vulnerable package, so nothing is lost: pushes to `main`,
+release runs and the Monday 03:17 UTC (08:47 IST) scheduled run still audit every lock.
+
+The scheduled run on `main` is where a new advisory now surfaces first. The
+[`Security alert`](../.github/workflows/security-alert.yml) workflow watches it:
+a failed or timed-out scheduled run opens the issue **Weekly security audit is
+failing on main** (labels `security`, `ci`), or comments on it when it is
+already open, and the next passing scheduled run closes it. It reads only the
+run's metadata and checks out no code. Fix it with a pull request that moves the
+affected lock, as below; the pull request runs the audit because it changes the lock.
+
+On 20 October 2026 it
 happened twice: `pillow` 12.3.0 (eight CVEs, fixed in 13.0.0, VibeVoice lock) and
 `certifi` 2026.7.22 (GHSA-6q48-6c7w-9gw2, fixed in 2026.10.19; root, cleanup and
 VibeVoice locks). The fix is `uv lock --upgrade-package` for exactly those
