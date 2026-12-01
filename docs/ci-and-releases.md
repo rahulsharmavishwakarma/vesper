@@ -400,8 +400,14 @@ week.
 The [`Security alert`](../.github/workflows/security-alert.yml) workflow watches
 those runs on `main`: a failed or timed-out push or scheduled run opens the
 issue **Security audit is failing on main** (labels `security`, `ci`), or
-comments on it when it is already open, and the next passing run closes it. It
-reads only the run's metadata and checks out no code. Fix it with a pull request
+comments on it when it is already open, listing the failed jobs; the next
+passing run closes it. It reads only the run's metadata and jobs and checks out
+no code. A macOS job that never gets a runner is cancelled at its
+`timeout-minutes` with no runner name; on 30 November 2026 that alone failed two
+runs and opened a false alarm
+([#446](https://github.com/rahulsharmavishwakarma/vesper/issues/446)), so a run
+whose only problems are such cancellations is not reported. Re-run those jobs
+instead. Fix it with a pull request
 that moves the affected lock, as below; that pull request runs the audit because
 it changes the lock.
 
