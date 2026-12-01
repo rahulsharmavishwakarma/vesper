@@ -1000,6 +1000,12 @@ expiring artifact only" policy (2026-10-20) and chose download-only first.
   Pages sends no security headers, so a Content-Security-Policy `<meta>` tag
   limits the page to its own origin plus the project's Pages feed, with no
   framing targets, forms or `<base>` changes.
+  On wide screens the content column grows to 1960 px (`--max`), and fixed
+  text sizes are multiples of `--px`. That unit is 1px up to a 1736 px window,
+  then grows with the column, to at most 1.3px. Body text, links and chart
+  labels therefore keep their proportion to the wider layout. The footer link
+  columns end on the same right edge as the wordmark.
+  Check layout changes from 360 to 3440 px wide, in both themes.
   `scripts/build-site.mjs` assembles it into `_site/` with the app's Bricolage
   Grotesque font and licence from `apps/desktop/src/assets/`, and writes
   `benchmarks.json` from `models/recommendations.json`: only Vesper's own
