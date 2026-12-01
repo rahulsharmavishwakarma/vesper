@@ -11,9 +11,10 @@ Nightly builds are not listed.
 
 ### Added
 
-- Models › **Local engine** shows the hardware each model actually ran on in the
-  last operation, for example "Speech on Neural Engine · writing on CPU
-  (fallback)".
+- Models › **Local engine** shows the hardware each step actually ran on in the
+  last operation: **Transcribe** and **Polish text** each get a chip reading
+  **Neural Engine**, **GPU**, **CPU** or **CPU + GPU**, with a warning style
+  when the faster hardware could not start the model.
 
 ### Changed
 
@@ -49,6 +50,9 @@ Nightly builds are not listed.
 - The Settings save indicator keeps its "Saving" and "Saved" text.
 - Words in a transcript are no longer one keyboard stop each; the **Seek
   recording** slider is the keyboard path.
+- A recording shortcut no longer needs a second press after macOS loses a key
+  release, and the floating controls show **Preparing microphone…** as soon as a
+  shortcut starts dictation, so a second press no longer stops it by mistake.
 
 ### Security
 
@@ -58,6 +62,9 @@ Nightly builds are not listed.
 - Updated `url` to 2.5.9 (RUSTSEC-2026-0592, stack overflow on nested `blob:`
   URLs) and `cookie` to 0.18.3 (RUSTSEC-2026-0594, repeated private-cookie
   nonces after fork).
+- Updated `quinn-proto` to 0.11.19 (RUSTSEC-2026-0523, RUSTSEC-2026-0524),
+  `quinn-udp` to 0.5.16 (RUSTSEC-2026-0538) and `rustix` to 1.1.6
+  (RUSTSEC-2026-0486).
 
 ## [0.1.2] - 2026-10-29
 
