@@ -26,11 +26,13 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
+      actions: read
       issues: write
     env:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
       CONCLUSION: ${{ github.event.workflow_run.conclusion }}
+      RUN_ID: ${{ github.event.workflow_run.id }}
       RUN_URL: ${{ github.event.workflow_run.html_url }}
       TITLE: Security audit is failing on main
     steps:
@@ -47,7 +49,20 @@ jobs:
             fi
             exit 0
           fi
+          # A macOS job that never got a runner is cancelled at its timeout with
+          # no runner name. That is runner shortage, not an audit result, so
+          # report only failed jobs and jobs that ran and then stopped.
+          failed=$(gh api --paginate "repos/$GH_REPO/actions/runs/$RUN_ID/jobs" --jq '.jobs[]
+            | select(.conclusion == "failure" or .conclusion == "timed_out"
+                or (.conclusion == "cancelled" and (.runner_name // "") != ""))
+            | "- " + .name + " (" + .conclusion + ")"')
+          if [ -z "$failed" ]; then
+            echo "::notice::Only jobs that never got a runner were cancelled; not reporting."
+            exit 0
+          fi
           body="The Security run on \`main\` ended with \`$CONCLUSION\`: $RUN_URL
+
+          $failed
 
           A newly published advisory usually causes this. Pull requests audit only the
           locks they change, so they stay green until a fix updates the affected lock.
