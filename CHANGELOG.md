@@ -9,6 +9,8 @@ Nightly builds are not listed.
 
 ## [Unreleased]
 
+## [0.1.3] - 2026-12-05
+
 ### Added
 
 - Models › **Local engine** shows the hardware each step actually ran on in the
@@ -155,7 +157,8 @@ First stable release.
 - The app is not notarized with an Apple Developer ID, so macOS warns on first
   launch ([#64](https://github.com/rahulsharmavishwakarma/vesper/issues/64)).
 
-[Unreleased]: https://github.com/rahulsharmavishwakarma/vesper/compare/v0.1.2...HEAD
+[Unreleased]: https://github.com/rahulsharmavishwakarma/vesper/compare/v0.1.3...HEAD
+[0.1.3]: https://github.com/rahulsharmavishwakarma/vesper/releases/tag/v0.1.3
 [0.1.2]: https://github.com/rahulsharmavishwakarma/vesper/releases/tag/v0.1.2
 [0.1.1]: https://github.com/rahulsharmavishwakarma/vesper/releases/tag/v0.1.1
 [0.1.0]: https://github.com/rahulsharmavishwakarma/vesper/releases/tag/v0.1.0
