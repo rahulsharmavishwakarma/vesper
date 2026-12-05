@@ -438,6 +438,9 @@ use `AsyncFd`, so the constructors 1.53.3 deprecates do not affect it.
 On 27 October 2026 the root lock's `msgpack` 1.2.2 (CVE-2026-114613, fixed in
 1.2.3) failed `make audit-python` and moved to 1.2.4 the same way, alongside the
 zstd advisories described below ([issue #348](https://github.com/rahulsharmavishwakarma/vesper/issues/348)).
+On 5 December 2026 thirty `filelock` 4.2.4 CVEs (fixed in 4.3.0) failed the
+root and four benchmark audits in the `v0.1.3` tag run; the root, cleanup and
+those benchmark locks moved to 4.3.3 with `uv lock --upgrade-package filelock`.
 The audit jobs install only contributor tools, not model runtimes or weights.
 All manifests and lockfiles stay versioned, while `.venv` and `.cache` stay ignored.
 
