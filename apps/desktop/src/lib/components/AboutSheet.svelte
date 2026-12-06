@@ -392,6 +392,14 @@
   .about-sheet::backdrop {
     background: var(--color-overlay);
   }
+  .about-sheet[open]::backdrop {
+    animation: about-backdrop-enter 180ms var(--ease-out) both;
+  }
+  @keyframes about-backdrop-enter {
+    from {
+      opacity: 0;
+    }
+  }
   .about-sheet[open] {
     animation: about-enter 180ms var(--ease-out) both;
   }
