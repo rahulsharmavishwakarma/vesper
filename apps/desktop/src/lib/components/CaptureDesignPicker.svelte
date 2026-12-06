@@ -150,7 +150,7 @@
   <div class="preview-controls">
     <p id="capture-design-help" class="note">
       Simulated preview · microphone off.{#if reducedMotion}<span>
-          Animation is off with Reduce Motion.
+          &nbsp;Animation is off with Reduce Motion.
         </span>{/if}
     </p>
     <button

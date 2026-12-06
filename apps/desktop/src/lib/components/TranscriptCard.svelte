@@ -737,6 +737,7 @@
   .col > .col-label {
     display: block;
     font-size: 12.5px;
+    line-height: 1.5;
     color: var(--color-muted);
     margin-bottom: 8px;
     letter-spacing: 0.02em;

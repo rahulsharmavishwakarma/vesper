@@ -212,6 +212,10 @@
     gap: var(--space-3);
     margin-block: var(--space-4);
   }
+  /* With nothing to review, the wrapper must not leave its margins as a blank band. */
+  .learning-review:not(:has(*)) {
+    display: none;
+  }
   fieldset {
     border: 0;
     padding: 0;
