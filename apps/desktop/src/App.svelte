@@ -705,7 +705,12 @@
       }}
     />
   {/if}
-  <div class="app-shell" class:settings-rail={activeView === 'settings'}>
+  <!-- First run covers the window: the app behind it takes no focus and adds no page scroll. -->
+  <div
+    class="app-shell"
+    class:settings-rail={activeView === 'settings'}
+    inert={firstRun?.show === true}
+  >
     <aside class="sidebar">
       <button
         type="button"

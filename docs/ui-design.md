@@ -413,6 +413,9 @@ and tests open it with `?first-run`.
   minimum window, and the dots wrap rather than run past the edge, so no step
   is clipped (issue #375, asserted at 360, 375 and 414 px for every step in
   `first-run.spec.mjs`).
+  While setup is open the app behind it is `inert` and clipped to the window,
+  so Tab stays inside setup and the window has no page scroll; both end with
+  **Start dictating**.
 - **Voice** uses the app's shared controls: the language and microphone
   fields are the same `Select` as Dictate, and the meter is the recording
   waveform (`AudioIndicator`, full reed shape and pitch spacing). The language
