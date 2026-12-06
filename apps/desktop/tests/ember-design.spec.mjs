@@ -293,3 +293,36 @@ test('Autosave views never describe saving as a user action', async ({ page }) =
     await expect(page.locator('.studio-main')).not.toContainText(/unsaved changes/i);
   }
 });
+
+test('Icon hover motion is a short hint on controls and absent on status glyphs', async ({
+  page,
+}) => {
+  await page.goto('/tests/interaction-preview.html');
+  const nav = page.getByRole('navigation', { name: 'Application', exact: true });
+  await nav.getByRole('button', { name: 'History', exact: true }).click();
+  const refresh = page.getByRole('button', { name: 'Refresh recordings' });
+  await expect(refresh).toBeEnabled();
+  await refresh.hover();
+  // A nudge, not the full turn that means work is under way.
+  const hint = await refresh.evaluate((button) => {
+    const [animation] = button.querySelector('svg').getAnimations();
+    const frames = animation.effect.getKeyframes().map((frame) => frame.transform);
+    return { frames, duration: animation.effect.getTiming().duration };
+  });
+  expect(hint.frames.join(' ')).not.toContain('360deg');
+  expect(hint.frames.at(-1)).toMatch(/^rotate\(0(deg)?\)$/);
+  expect(hint.duration).toBeLessThanOrEqual(520);
+
+  // A glyph outside a control says something; it does not offer an action.
+  await nav.getByRole('button', { name: 'Dictate', exact: true }).click();
+  const label = page.locator('[data-icon="globe"]').first();
+  await expect(label).toBeVisible();
+  expect(await label.evaluate((icon) => Boolean(icon.closest('button, a')))).toBe(false);
+  await label.hover();
+  expect(
+    await label.evaluate(
+      (icon) =>
+        [icon, ...icon.querySelectorAll('*')].flatMap((part) => part.getAnimations()).length,
+    ),
+  ).toBe(0);
+});
