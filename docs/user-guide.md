@@ -435,8 +435,13 @@ soon as you press a shortcut and show **Preparing microphone…**; wait for
 microphone is still preparing finishes that recording as soon as it starts.
 
 To insert a finished transcript into another app, select **Paste into the
-original text field** in Settings → Dictation, enable the requested macOS
-Accessibility access and save. If you just enabled it, quit and reopen Vesper
+original text field** in Settings → Dictation and choose **Allow access**.
+macOS asks only the first time; after that, **Allow access** opens System
+Settings → Privacy & Security → Accessibility, where you switch Vesper on.
+Vesper keeps looking for about two minutes and shows **Ready to paste** by
+itself once the switch is on. **Check access** only re-reads the current state
+and never opens System Settings. If you just enabled it and the row has not
+changed, quit and reopen Vesper
 before checking again — macOS can keep reporting the old state until the app
 restarts. The same restart applies after toggling the switch off and on again.
 A freshly rebuilt or updated unsigned app is a new code identity to macOS, so

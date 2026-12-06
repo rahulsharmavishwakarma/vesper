@@ -254,6 +254,58 @@ test('Granted paste access shows the Ember ready status', async ({ page }) => {
   await expect(state.getByRole('button', { name: 'Check access' })).toHaveCount(0);
 });
 
+test('Allow access opens System Settings and notices the grant by itself', async ({ page }) => {
+  await openSettings(page);
+  await section(page, 'Dictation').click();
+  await page.getByRole('combobox', { name: 'After shortcut dictation' }).click();
+  await page.getByRole('option', { name: 'Paste into the original text field' }).click();
+  const state = page.locator('.permission-state');
+  const allow = state.getByRole('button', { name: 'Allow access' });
+  const check = state.getByRole('button', { name: 'Check access' });
+  await expect(allow).toBeEnabled();
+  await allow.click();
+  // The pressed button is the one that shows the work; the other stays still.
+  await expect(allow.locator('.spinning')).toBeVisible();
+  await expect(check.locator('.spinning')).toHaveCount(0);
+  await expect(state).toContainText('Waiting for access…');
+  await expect(state.getByRole('button', { name: 'Open again' })).toBeEnabled();
+  expect(
+    await page.evaluate(
+      () => window.previewCommands.filter((entry) => entry === 'open_privacy_settings').length,
+    ),
+  ).toBe(1);
+  await page.evaluate(() => {
+    window.previewPermissions = {
+      supported: true,
+      accessibility: true,
+      eventPosting: true,
+      clipboard: true,
+    };
+  });
+  // No second click: the row follows the switch in System Settings.
+  await expect(state).toContainText('Ready to paste');
+  await expect(state.locator('.status-radio')).toHaveAttribute('data-state', 'ready');
+});
+
+test('Check access keeps its spinner on screen long enough to see', async ({ page }) => {
+  await openSettings(page);
+  await section(page, 'Dictation').click();
+  await page.getByRole('combobox', { name: 'After shortcut dictation' }).click();
+  await page.getByRole('option', { name: 'Paste into the original text field' }).click();
+  const state = page.locator('.permission-state');
+  const check = state.getByRole('button', { name: 'Check access' });
+  await expect(check).toBeEnabled();
+  const started = Date.now();
+  await check.click();
+  const busy = state.getByRole('button', { name: 'Checking…' });
+  await expect(busy.locator('.spinning')).toBeVisible();
+  await expect(
+    state.getByRole('button', { name: 'Allow access' }).locator('.spinning'),
+  ).toHaveCount(0);
+  await expect(check).toBeEnabled();
+  expect(Date.now() - started).toBeGreaterThanOrEqual(450);
+});
+
 test('About update preferences persist, gate install and skip the automatic check when off', async ({
   page,
 }) => {
