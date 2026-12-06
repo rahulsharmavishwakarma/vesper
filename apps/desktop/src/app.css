@@ -463,6 +463,8 @@ h3 {
   border: 0;
   background: var(--color-transparent);
   width: fit-content;
+  /* The lockup shrinks with a narrow sidebar instead of running past its edge. */
+  max-width: 100%;
 }
 .brand span {
   font-size: 30px;
@@ -857,13 +859,14 @@ label.field-label {
 }
 .recorder-heading {
   display: flex;
-  align-items: center;
-  flex-wrap: wrap;
+  align-items: flex-start;
   gap: var(--space-3);
 }
 .recorder-heading > .icon {
   width: 28px;
   height: 28px;
+  /* Centred on the heading's first line, so it stays put when the heading wraps. */
+  margin-top: calc((clamp(26px, 4vw, 32px) * 1.1 - 28px) / 2);
   flex-shrink: 0;
   color: var(--color-accent);
 }
@@ -2437,26 +2440,26 @@ textarea:focus:enabled {
   font-size: 13px;
   gap: 10px;
 }
-.dataset-panel[data-view='full'] .review-todo {
+.dataset-panel .review-todo {
   display: inline-flex;
   align-items: center;
   gap: 8px;
 }
-.dataset-panel[data-view='full'] .review-dot {
+.dataset-panel .review-dot {
   width: 6px;
   height: 6px;
   border-radius: 50%;
   background: var(--color-accent);
 }
-.dataset-panel[data-view='full'] .review-ok {
+.dataset-panel .review-ok {
   color: var(--color-accent-text);
   display: inline-flex;
   align-items: center;
   gap: 5px;
 }
-.dataset-panel[data-view='full'] .review-ok .icon {
-  width: 14px;
-  height: 14px;
+.dataset-panel .review-ok .icon {
+  width: 1.1em;
+  height: 1.1em;
 }
 .dataset-panel[data-view='full'] .session-button > .icon {
   transition: transform 0.4s var(--ease-spring);
