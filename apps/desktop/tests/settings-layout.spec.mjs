@@ -548,26 +548,39 @@ test('Settings tabs use a tonal selection and 44 px targets at every width', asy
     for (const width of [360, 414, 700, 1280]) {
       await page.setViewportSize({ width, height: width === 360 ? 480 : 900 });
       await section(page, 'Privacy').click();
-      const tabs = await page.evaluate(() => {
-        const tint = (() => {
-          const el = document.createElement('span');
-          el.style.backgroundColor = 'var(--color-tint)';
-          document.body.append(el);
-          const value = getComputedStyle(el).backgroundColor;
-          el.remove();
-          return value;
-        })();
-        const buttons = [...document.querySelectorAll('.settings-nav button')];
-        const current = document.querySelector('.settings-nav [aria-current="page"]');
-        const style = getComputedStyle(current);
-        return {
-          shortest:
-            Math.min(...buttons.map((b) => Math.round(b.getBoundingClientRect().height))) >= 44,
-          tonal: style.backgroundColor === tint,
-          underline: style.borderBottomStyle !== 'none' && parseFloat(style.borderBottomWidth) > 0,
-        };
-      });
-      expect(tabs, `${theme} at ${width}`).toEqual({
+      // The backing settles a frame after the click, so poll the reading.
+      const readTabs = () =>
+        page.evaluate(() => {
+          const tint = (() => {
+            const el = document.createElement('span');
+            el.style.backgroundColor = 'var(--color-tint)';
+            document.body.append(el);
+            const value = getComputedStyle(el).backgroundColor;
+            el.remove();
+            return value;
+          })();
+          const buttons = [...document.querySelectorAll('.settings-nav button')];
+          const nav = document.querySelector('.settings-nav');
+          const current = nav.querySelector('[aria-current="page"]');
+          const style = getComputedStyle(current);
+          // The tint is the shared backing that glides between tabs: it must sit
+          // exactly under the selected tab.
+          const backing = getComputedStyle(nav, '::before');
+          const matrix = new DOMMatrix(backing.transform);
+          const under =
+            Math.abs(matrix.e - current.offsetLeft) < 1 &&
+            Math.abs(matrix.f - current.offsetTop) < 1 &&
+            Math.abs(parseFloat(backing.width) - current.offsetWidth) < 1 &&
+            Math.abs(parseFloat(backing.height) - current.offsetHeight) < 1;
+          return {
+            shortest:
+              Math.min(...buttons.map((b) => Math.round(b.getBoundingClientRect().height))) >= 44,
+            tonal: backing.backgroundColor === tint && backing.opacity === '1' && under,
+            underline:
+              style.borderBottomStyle !== 'none' && parseFloat(style.borderBottomWidth) > 0,
+          };
+        });
+      await expect.poll(readTabs, { message: `${theme} at ${width}` }).toEqual({
         shortest: true,
         tonal: true,
         underline: false,

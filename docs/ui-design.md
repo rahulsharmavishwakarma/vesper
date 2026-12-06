@@ -126,10 +126,14 @@ When a report-style panel needs optional methodology or caveat prose that most u
 The selected HTML Settings study is integrated into the application: an interior
 navigation for **Dictation**, **Writing**, **Vocabulary**, **Projects**,
 **Appearance**, **Privacy** and **About** (see [Settings grouping](#settings-grouping)). Selected sections have a tonal background and
-no underline. The native application sidebar keeps its existing treatment.
+no underline; the tint is one shared backing that glides between tabs
+([motion](motion-design.md#shared-motion-added-december-2026)). The native application sidebar keeps its existing treatment.
 Sections use extra-bold Bricolage headings with natural tracking, a 1.4 line height
 and shared description spacing; the main page title stays visually distinct.
 At narrow widths the interior navigation becomes a wrapping row of 44 px targets.
+At 700 px and narrower the application navigation is a top bar that keeps its
+labels on every screen, Settings included; only the 76 px side rail reduces it
+to icons. Below 375 px the bar drops the icons and the labels remain.
 In the desktop row the tabs are 44 px targets as well; hover shows a neutral
 wash, a press a deeper one, and the selected section keeps its tint while
 hovered (issue #377, asserted at 360, 414, 700 and 1280 px in both themes in

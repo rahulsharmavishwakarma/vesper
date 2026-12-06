@@ -56,6 +56,7 @@
   import Icon from './lib/components/Icon.svelte';
   import Select from './lib/components/Select.svelte';
   import { installPressFeedback } from './lib/actions/pressFeedback';
+  import { currentHighlight } from './lib/actions/selectionHighlight';
   import { finishEntranceAnimations } from './lib/actions/entranceMotion';
   import QuickCapture from './lib/components/QuickCapture.svelte';
   import FirstRun from './lib/components/FirstRun.svelte';
@@ -867,7 +868,12 @@
         </div>
       {/if}
       <div class:settings-layout={activeView === 'settings'}>
-        <nav class="settings-nav" aria-label="Settings sections" hidden={activeView !== 'settings'}>
+        <nav
+          class="settings-nav"
+          aria-label="Settings sections"
+          hidden={activeView !== 'settings'}
+          use:currentHighlight={settingsSection}
+        >
           {#each settingsSections as section (section.id)}
             <button
               type="button"
