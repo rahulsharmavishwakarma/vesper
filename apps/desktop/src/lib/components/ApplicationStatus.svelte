@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte';
+  import { atLeast } from '../busy';
   import Icon from './Icon.svelte';
   import type { AppConfig } from '../config';
   import { getEngineDiagnostics, type AppEnvironment } from '../api/desktop';
@@ -48,7 +49,8 @@
   let refreshRevision = $state(0);
   let animateResources = $state(false);
   let revealTimer: ReturnType<typeof setTimeout> | undefined;
-  const refreshBusy = $derived(refreshing || requestedRefresh);
+  let holding = $state(false);
+  const refreshBusy = $derived(refreshing || requestedRefresh || holding);
   const desktop = $derived(environment === 'desktop');
   const enabled = $derived(desktop && visible && pageVisible);
   const asr = $derived(settings ? downloadTarget(settings, 'asr') : null);
@@ -123,7 +125,12 @@
     if (refreshBusy) return;
     requestedRefresh = enabled;
     poller?.refresh();
-    await onRefresh();
+    holding = true;
+    try {
+      await atLeast(Promise.resolve(onRefresh()));
+    } finally {
+      holding = false;
+    }
   }
   onMount(() => {
     const visibility = () => {
@@ -590,7 +597,7 @@
   }
   .spinning {
     display: inline-flex;
-    animation: engine-spin 1s linear infinite;
+    animation: engine-spin var(--duration-spin) linear infinite;
   }
   @keyframes engine-pulse {
     50% {

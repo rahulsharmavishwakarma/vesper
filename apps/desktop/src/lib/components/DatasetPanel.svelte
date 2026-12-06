@@ -4,6 +4,7 @@
   import { historyReveal, revealAccessibility } from '../actions/historyReveal';
   import Select from './Select.svelte';
   import { onDestroy, onMount, tick, untrack } from 'svelte';
+  import { atLeast } from '../busy';
   import Icon from './Icon.svelte';
   import HistoryStats from './HistoryStats.svelte';
   import LearningReview from './LearningReview.svelte';
@@ -76,14 +77,16 @@
   function handleCardUpdate(updated: SessionRecord) {
     records = records.map((item) => (item.id === updated.id ? updated : item));
   }
-  async function refresh() {
+  // `asked` marks a click on Refresh: the spinner stays long enough to see.
+  async function refresh(asked = false) {
     if (!desktop || pending) return;
     feedbackTarget = '';
     pending = 'loading';
     error = null;
     feedback = null;
     try {
-      records = await listSessions();
+      const work = listSessions();
+      records = await (asked ? atLeast(work) : work);
       hasLoaded = true;
       if (!records.some((record) => record.id === selectedId)) selectedId = '';
     } catch (cause) {
@@ -301,7 +304,7 @@
         <button
           class="quiet icon-button"
           type="button"
-          onclick={refresh}
+          onclick={() => refresh(true)}
           disabled={!desktop || controlsBusy}
           aria-label={pending === 'loading' ? 'Loading recordings' : 'Refresh recordings'}
           title="Refresh recordings"

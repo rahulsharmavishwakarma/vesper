@@ -291,9 +291,22 @@
   onMount(() => {
     const host = element?.closest('button, a, [role="button"]') ?? element;
     if (!host) return;
-    const enter = () => play('hover');
+    // A busy spinner owns the glyph: a hover spin on top of it doubles the
+    // rotation, and one still running when the click lands does the same.
+    const spinner = '.spinning, .history-refreshing';
+    let cancel = () => {};
+    const enter = () => {
+      cancel();
+      cancel = element?.closest(spinner) ? () => {} : play('hover');
+    };
+    const press = () => cancel();
     host.addEventListener('pointerenter', enter);
-    return () => host.removeEventListener('pointerenter', enter);
+    host.addEventListener('click', press);
+    return () => {
+      cancel();
+      host.removeEventListener('pointerenter', enter);
+      host.removeEventListener('click', press);
+    };
   });
 </script>
 

@@ -563,11 +563,11 @@ h3 {
 }
 .save-status > span.spinning {
   display: inline-flex;
-  animation: refresh-spin 700ms linear infinite;
+  animation: refresh-spin var(--duration-spin) linear infinite;
 }
 .permission-actions span.spinning {
   display: inline-flex;
-  animation: refresh-spin 700ms linear infinite;
+  animation: refresh-spin var(--duration-spin) linear infinite;
 }
 /* Paste-access status radio: an Ember glyph in a state ring beside the copy. */
 .status-radio .icon {
@@ -586,7 +586,7 @@ h3 {
 }
 .status-radio .spinning {
   display: inline-flex;
-  animation: refresh-spin 700ms linear infinite;
+  animation: refresh-spin var(--duration-spin) linear infinite;
 }
 .activity-link {
   display: grid;
@@ -1022,7 +1022,7 @@ body.is-recording .brand-logo .dsh {
   height: 18px;
 }
 .microphone-refresh > span.spinning {
-  animation: refresh-spin 700ms linear infinite;
+  animation: refresh-spin var(--duration-spin) linear infinite;
 }
 .configured-models {
   display: flex;
@@ -1196,7 +1196,7 @@ body.is-recording .brand-logo .dsh {
   border: 1.5px solid currentColor;
   border-right-color: var(--color-transparent);
   border-radius: var(--radius-pill);
-  animation: refresh-spin 700ms linear infinite;
+  animation: refresh-spin var(--duration-spin) linear infinite;
 }
 .model-download > p:last-child {
   margin-bottom: 0;
@@ -1620,7 +1620,7 @@ details {
   display: flex;
 }
 .history-refreshing {
-  animation: refresh-spin 900ms linear infinite;
+  animation: refresh-spin var(--duration-spin) linear infinite;
 }
 .history-toolbar {
   display: grid;

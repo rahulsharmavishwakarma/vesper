@@ -60,6 +60,8 @@
   --duration-press: 100ms;
   --duration-hover: 160ms;
   --duration-state: 200ms;
+  /* One turn of a busy spinner. */
+  --duration-spin: 900ms;
   --duration-nav-icon: 620ms;
   --ease-nav-icon: cubic-bezier(0.35, 0, 0.2, 1);
 }

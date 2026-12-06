@@ -647,7 +647,7 @@
     color: var(--color-muted);
   }
   .spin {
-    animation: pill-spin 1s linear infinite;
+    animation: pill-spin var(--duration-spin) linear infinite;
   }
   .pct {
     display: inline-block;

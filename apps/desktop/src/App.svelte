@@ -83,6 +83,7 @@
   import type { RuntimeStatus } from './lib/api/runtime';
   import { getDeviceProfile } from './lib/api/onboarding';
   import { Settled } from './lib/settled.svelte';
+  import { atLeast } from './lib/busy';
   import {
     sidebarActivity,
     type BackgroundDownload,
@@ -435,7 +436,8 @@
         .catch(() => {});
     }
   }
-  async function detectDevice() {
+  // `asked` marks a click on Retry: its busy text stays long enough to read.
+  async function detectDevice(asked = false) {
     if (environment !== 'desktop' || detectingDevice || quickWindow) return;
     deviceRequested = true;
     detectingDevice = true;
@@ -446,7 +448,8 @@
           'Device detection is taking longer than expected. Automatic and CPU remain available.';
     }, 5000);
     try {
-      const result = await getAcceleratorCapabilities();
+      const work = getAcceleratorCapabilities();
+      const result = await (asked ? atLeast(work) : work);
       if (!disposed) {
         capabilities = result;
         deviceDetectionError = null;
@@ -502,7 +505,7 @@
     pending = 'retrying';
     shortcutRetryError = null;
     try {
-      await retryGlobalShortcut();
+      await atLeast(retryGlobalShortcut());
     } catch (cause) {
       shortcutRetryError = message(cause);
     } finally {
@@ -1222,7 +1225,7 @@
                             type="button"
                             class="quiet"
                             onclick={() => {
-                              void detectDevice();
+                              void detectDevice(true);
                             }}
                           >
                             Retry device detection

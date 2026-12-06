@@ -13,6 +13,7 @@
   import { Settled } from '../settled.svelte';
   import { SvelteSet } from 'svelte/reactivity';
   import { listen } from '@tauri-apps/api/event';
+  import { atLeast } from '../busy';
   import Icon from './Icon.svelte';
   import AudioIndicator from './AudioIndicator.svelte';
   import { liveTranscriptFromStatus, mergeLiveTranscript } from '../liveTranscript';
@@ -545,6 +546,16 @@
     await tick();
     document.getElementById('final-draft')?.focus();
   }
+  let rescanning = $state(false);
+  async function rescan() {
+    if (rescanning) return;
+    rescanning = true;
+    try {
+      await atLeast(refreshResources());
+    } finally {
+      rescanning = false;
+    }
+  }
   export async function refreshResources() {
     if (!desktop || !settingsLoaded || busy) return;
     const version = ++refreshVersion;
@@ -936,13 +947,20 @@
             <button
               type="button"
               class="microphone-refresh quiet icon-button"
-              aria-label={refreshing ? 'Scanning microphones' : 'Rescan microphones'}
-              title={refreshing ? 'Scanning microphones' : 'Rescan microphones'}
-              aria-busy={refreshing}
-              onclick={refreshResources}
-              disabled={!desktop || working || refreshing || settingsBusy || !settingsLoaded}
+              aria-label={refreshing || rescanning ? 'Scanning microphones' : 'Rescan microphones'}
+              title={refreshing || rescanning ? 'Scanning microphones' : 'Rescan microphones'}
+              aria-busy={refreshing || rescanning}
+              onclick={rescan}
+              disabled={!desktop ||
+                working ||
+                refreshing ||
+                rescanning ||
+                settingsBusy ||
+                !settingsLoaded}
             >
-              <span class:spinning={refreshing} aria-hidden="true"><Icon name="refresh" /></span>
+              <span class:spinning={refreshing || rescanning} aria-hidden="true">
+                <Icon name="refresh" />
+              </span>
             </button>
           </div>
         </div>
