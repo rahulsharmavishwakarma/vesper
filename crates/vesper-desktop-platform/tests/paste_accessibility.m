@@ -126,6 +126,22 @@ int main(void) {
         bounded = requests;
         activate(fixture(23000000));
         assert(requests == bounded);
+        // Unconfirmed destinations (issue #120): self-drawn editors pass, a
+        // password field or a plainly non-text control never does. A real text
+        // role is refused here too: it failed the editable checks for a reason.
+        assert(unconfirmedRoleAllowed(@"AXWebArea", nil));
+        assert(unconfirmedRoleAllowed(@"AXGroup", nil));
+        assert(unconfirmedRoleAllowed(@"AXWindow", @"AXStandardWindow"));
+        assert(unconfirmedRoleAllowed(nil, nil));
+        assert(unconfirmedAllowed(NULL));
+        assert(!unconfirmedRoleAllowed(@"AXTextField", @"AXSecureTextField"));
+        assert(!unconfirmedRoleAllowed(@"AXGroup", @"AXSecureTextField"));
+        assert(!unconfirmedRoleAllowed(@"AXButton", nil));
+        assert(!unconfirmedRoleAllowed(@"AXMenuItem", nil));
+        assert(!unconfirmedRoleAllowed(@"AXTextField", nil));
+        assert(!unconfirmedRoleAllowed(@"AXTextArea", nil));
+        td_target_clear(0);
+        assert(!targetUnconfirmed && !target);
         puts("PASS: opt-in paste accessibility, grant recovery, one request per live app, unsupported/transient failure, preference toggles, process replacement, bounded cache, main-thread guard and shutdown.");
     }
     return 0;

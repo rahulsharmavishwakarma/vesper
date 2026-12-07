@@ -32,6 +32,10 @@ static CFRange targetSelection;
 static uint64_t targetToken;
 // Cells carry no text selection: the selected cell itself is the destination.
 static bool targetIsCell;
+// No field could be confirmed (issue #120): the app draws its own text area or
+// exposes none through Accessibility. The destination is then the frontmost
+// app itself; `target` stays NULL and nothing is ever read from it.
+static bool targetUnconfirmed;
 static id pasteAccessibilityObserver;
 // Opt-in read-back of one paste (docs/personalization/app-learning.md): the
 // field and where the pasted text began. Only that span is ever read.
@@ -222,7 +226,7 @@ void td_panel_hide(void) {
 void td_target_clear(uint64_t token) {
     if (![NSThread isMainThread] || (token && token != targetToken)) return;
     if (target) CFRelease(target);
-    target = NULL; targetToken = 0; targetPID = 0; targetIsCell = false;
+    target = NULL; targetToken = 0; targetPID = 0; targetIsCell = false; targetUnconfirmed = false;
 }
 void td_panel_destroy(void) {
     if (![NSThread isMainThread]) return;
@@ -354,6 +358,25 @@ static bool spreadsheetCell(AXUIElementRef element, NSString *bundleIdentifier) 
     NSString *role = attribute(element, kAXRoleAttribute);
     return [role isEqualToString:(__bridge NSString *)kAXCellRole];
 }
+// Whether Command-V may go to an app whose focused control is not a confirmed
+// text field. Apps that draw their own editor (Google Docs, Figma, Zed) report
+// a web area, a group, a window or nothing at all, so those pass. A password
+// field never does, and neither does a control that is plainly not for text:
+// pasting onto a focused button or menu can only do something unintended.
+static bool unconfirmedRoleAllowed(NSString *role, NSString *subrole) {
+    if ([subrole isEqualToString:(__bridge NSString *)kAXSecureTextFieldSubrole]) return false;
+    return ![@[(__bridge NSString *)kAXButtonRole, (__bridge NSString *)kAXCheckBoxRole,
+               (__bridge NSString *)kAXRadioButtonRole, (__bridge NSString *)kAXPopUpButtonRole,
+               (__bridge NSString *)kAXMenuButtonRole, (__bridge NSString *)kAXMenuRole,
+               (__bridge NSString *)kAXMenuItemRole, (__bridge NSString *)kAXMenuBarItemRole,
+               (__bridge NSString *)kAXSliderRole, (__bridge NSString *)kAXDisclosureTriangleRole,
+               (__bridge NSString *)kAXTextFieldRole, (__bridge NSString *)kAXTextAreaRole,
+               (__bridge NSString *)kAXComboBoxRole] containsObject:role ?: @""];
+}
+static bool unconfirmedAllowed(AXUIElementRef element) {
+    if (!element) return true;
+    return unconfirmedRoleAllowed(attribute(element, kAXRoleAttribute), attribute(element, kAXSubroleAttribute));
+}
 bool td_secure_input(void) {
     if (![NSThread isMainThread]) return false;
     return IsSecureEventInputEnabled();
@@ -403,8 +426,8 @@ int td_target_capture(uint64_t token) {
     preparePasteApplication(front);
     AXUIElementRef element = focused(front.processIdentifier);
     if (!element) {
-        noteCaptureFailure(NULL, "no-focused-element");
-        return -2;
+        targetPID = front.processIdentifier; targetToken = token; targetUnconfirmed = true;
+        return 0;
     }
     CFRange selection = {0, 0};
     AXUIElementRef field = resolveField(element, &selection, true);
@@ -419,14 +442,26 @@ int td_target_capture(uint64_t token) {
         targetIsCell = true;
         return 0;
     }
+    if (unconfirmedAllowed(element)) {
+        targetPID = front.processIdentifier; targetToken = token; targetUnconfirmed = true;
+        CFRelease(element);
+        return 0;
+    }
     noteCaptureFailure(element, "no-editable-field");
     CFRelease(element);
     return -2;
 }
 static bool targetStillMatches(uint64_t token) {
-    if (!target || token != targetToken || IsSecureEventInputEnabled() ||
+    if ((!target && !targetUnconfirmed) || token != targetToken || IsSecureEventInputEnabled() ||
         NSWorkspace.sharedWorkspace.frontmostApplication.processIdentifier != targetPID) return false;
     AXUIElementRef current = focused(targetPID);
+    if (targetUnconfirmed) {
+        // Same app still in front. Focus moving onto a button, a menu or a
+        // password field since capture withdraws the paste.
+        bool allowed = unconfirmedAllowed(current);
+        if (current) CFRelease(current);
+        return allowed;
+    }
     if (!current) return false;
     bool same = false;
     if (targetIsCell) {
@@ -515,7 +550,7 @@ int td_paste(uint64_t token, const char *text) {
     }
     NSInteger owned = board.changeCount;
     pendingClipboard = saved; pendingOwnership = owned;
-    if (receiptsEnabled && !targetIsCell) {
+    if (receiptsEnabled && !targetIsCell && target) {
         if (receipt) CFRelease(receipt);
         receipt = (AXUIElementRef)CFRetain(target); receiptPID = targetPID;
         receiptLocation = targetSelection.location; receiptLength = (CFIndex)value.length;

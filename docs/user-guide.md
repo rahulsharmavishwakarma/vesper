@@ -466,7 +466,15 @@ control for the field you are typing in, and waits briefly once if the editor
 has not exposed its structure yet. In Excel and Numbers, selecting a cell is
 enough: pasting fills exactly that selected cell, and moving to another cell
 before delivery keeps the transcript available through **Copy** instead.
-External-app compatibility is still being qualified.
+Some apps draw their own text area and never tell macOS where it is: Google
+Docs in a browser, Figma, Zed and other custom-drawn editors. There Vesper
+cannot confirm a text field, so it sends the paste to the app in front and lets
+the app place it. This happens automatically; there is no setting. If no text
+box was actually focused, the paste may do nothing, and the transcript is still
+available through **Copy**. Vesper does not send a paste when a password field,
+a button or a menu has the focus, and it never reads anything from such an app,
+so learning from your edits is not available there. External-app compatibility
+is still being qualified.
 
 All current speech adapters can show drafts in the floating recorder. Update
 speed depends on the model and device; some models revise buffered speech in

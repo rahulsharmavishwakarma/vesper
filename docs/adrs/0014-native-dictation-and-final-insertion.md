@@ -72,6 +72,16 @@ Target identity, selection, secure-field, operation, cancellation and clipboard
 checks are unchanged. Live Nemotron preview remains in the recorder, followed by
 one final paste; live external-field insertion below is still a separate proposal.
 
+### Unconfirmed destinations (approved 7 December 2026)
+
+The delivery contract above sent Command+V only to a field that Accessibility confirmed as editable. Apps that draw their own editor (Google Docs in a browser, Figma, Zed and similar) report a web area, a group, a window or no focused element at all, so they always fell back to Copy ([#120](https://github.com/rahulsharmavishwakarma/vesper/issues/120)). The owner approved sending the paste anyway, automatically and without a setting.
+
+When capture finds no confirmed field and no spreadsheet cell, the destination becomes the frontmost application itself. No element is retained and nothing is read from the app, so field words and paste read-back do not apply. Before delivery the same application must still be frontmost. The unchanged floors still apply: permissions, secure input, the terminal exclusion, held modifiers, clipboard preservation, one dispatch and no synthesized Return.
+
+A paste is still refused when the focused control is a password field, a plainly non-text control (button, checkbox, radio button, pop-up or menu button, menu, menu item, slider, disclosure triangle), or a text role that failed the editable checks (disabled or read-only). Focus moving onto one of these between capture and delivery withdraws the paste.
+
+Tradeoff: in an unconfirmed app Vesper cannot know that a text box had the focus. The paste may land nowhere, or trigger whatever that app binds to Command+V. The transcript stays available through Copy. Validation so far is a unit test of the role decision in `tests/paste_accessibility.m`; no live application has been qualified yet.
+
 ## Consequences and validation
 
 - Hold, Toggle, and native presentation work through the existing inference path. Cold model startup and optional writing still contribute to latency; initial readiness is visible rather than implied.
