@@ -303,15 +303,15 @@ test('Icon hover motion is a short hint on controls and absent on status glyphs'
   const refresh = page.getByRole('button', { name: 'Refresh recordings' });
   await expect(refresh).toBeEnabled();
   await refresh.hover();
-  // A nudge, not the full turn that means work is under way.
+  // One eased turn that ends: the endless constant-speed turn means work.
   const hint = await refresh.evaluate((button) => {
     const [animation] = button.querySelector('svg').getAnimations();
-    const frames = animation.effect.getKeyframes().map((frame) => frame.transform);
-    return { frames, duration: animation.effect.getTiming().duration };
+    const timing = animation.effect.getTiming();
+    return { duration: timing.duration, iterations: timing.iterations, easing: timing.easing };
   });
-  expect(hint.frames.join(' ')).not.toContain('360deg');
-  expect(hint.frames.at(-1)).toMatch(/^rotate\(0(deg)?\)$/);
-  expect(hint.duration).toBeLessThanOrEqual(520);
+  expect(hint.iterations).toBe(1);
+  expect(hint.easing).not.toBe('linear');
+  expect(hint.duration).toBeLessThanOrEqual(600);
 
   // A glyph outside a control says something; it does not offer an action.
   await nav.getByRole('button', { name: 'Dictate', exact: true }).click();

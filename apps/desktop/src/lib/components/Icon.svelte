@@ -162,15 +162,12 @@
         };
       case 'refresh':
         return {
-          // A nudge in the direction it will turn. A full turn belongs to the
-          // busy state alone, so hovering never looks like work has started.
+          // One smooth turn that eases to rest. Reversing part-way read as a
+          // wobble. The busy state stays distinct: it turns at a constant
+          // speed without stopping, and takes over the glyph when it starts.
           whole: true,
-          frames: [
-            { transform: 'rotate(0)' },
-            { transform: 'rotate(50deg)', offset: 0.45 },
-            { transform: 'rotate(0)' },
-          ],
-          options: { duration: 420, easing: ease },
+          frames: [{ transform: 'rotate(0)' }, { transform: 'rotate(360deg)' }],
+          options: { duration: 560, easing: 'cubic-bezier(.3,0,.2,1)' },
         };
       case 'arrow':
         return {

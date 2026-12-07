@@ -65,7 +65,7 @@ A hover says "this can be pressed"; it does not show the action or its result. T
 
 - Only an enabled control answers. A glyph in a label, a status pill, a menu row's selected mark or a disabled button stays still, because motion there promises an action that is not on offer.
 - A hint is short and ends where it began: 240–560 ms in total, out and back, with no overshoot and nothing that snaps when it ends. The Settings knobs, bin lid and spark used to jump back at the end.
-- A hint never borrows the motion of a state. Refresh nudges 50° and returns; the full turn belongs to the busy spinner alone. A check pops by 16% and is never redrawn, which blanked a mark that says something is already done. The History clock hand makes the same short sweep as a navigation click, not a lap.
+- A hint never borrows the motion of a state. Refresh makes one eased turn and stops (a part-turn that reversed read as a wobble); the busy spinner is the endless constant-speed turn, and it takes over the glyph the moment work starts. A check pops by 16% and is never redrawn, which blanked a mark that says something is already done. The History clock hand makes the same short sweep as a navigation click, not a lap.
 
 Sources for the pattern: Apple's Human Interface Guidelines on [motion](https://developer.apple.com/design/human-interface-guidelines/motion) (add motion with a purpose; keep it brief on frequent interactions; never make motion the only signal) and common micro-interaction guidance that hover feedback runs about 150–300 ms and should suggest rather than demand attention ([Lordicon](https://lordicon.com/blog/why-animated-icons-speak-louder-than-static-designs), [UX Planet](https://uxplanet.org/hover-effect-in-ui-design-tips-tricks-9c91d1a2bf22)).
 
