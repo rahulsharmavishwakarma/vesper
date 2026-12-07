@@ -565,9 +565,15 @@ h3 {
   display: inline-flex;
   animation: refresh-spin var(--duration-spin) linear infinite;
 }
-.permission-actions span.spinning {
+.permission-actions span.spinning,
+.validation-errors button > span.spinning,
+.device-capabilities button > span.spinning {
   display: inline-flex;
   animation: refresh-spin var(--duration-spin) linear infinite;
+}
+.validation-errors button > span,
+.device-capabilities button > span {
+  display: inline-flex;
 }
 /* Paste-access status radio: an Ember glyph in a state ring beside the copy. */
 .status-radio .icon {
@@ -981,6 +987,8 @@ body.is-recording .brand-logo .dsh {
   .studio-recorder.is-recording .recorder-heading > .icon,
   .microphone-refresh > span.spinning,
   .permission-actions span.spinning,
+  .validation-errors button > span.spinning,
+  .device-capabilities button > span.spinning,
   .save-status > span.spinning,
   .save-status[data-state='saved'] .a,
   .status-radio .spinning,

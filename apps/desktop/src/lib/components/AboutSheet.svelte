@@ -255,6 +255,7 @@
               style:--pr={pill.progress != null ? pill.progress / 100 : undefined}
               disabled={pill.kind === 'busy'}
               title={pill.title}
+              aria-label={pill.hoverLabel ? `${pill.label}. ${pill.hoverLabel}` : undefined}
               onclick={pill.action}
               use:armHover
             >

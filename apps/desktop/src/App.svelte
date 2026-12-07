@@ -441,7 +441,8 @@
     if (environment !== 'desktop' || detectingDevice || quickWindow) return;
     deviceRequested = true;
     detectingDevice = true;
-    deviceDetectionError = null;
+    // A retry keeps the message it is retrying beside its spinner.
+    if (!asked) deviceDetectionError = null;
     const timeout = setTimeout(() => {
       if (!disposed)
         deviceDetectionError =
@@ -819,7 +820,9 @@
               onclick={retryShortcut}
               disabled={pending !== null || pipelineBusy}
             >
-              {pending === 'retrying' ? 'Retrying…' : 'Retry saved shortcut'}
+              <span class:spinning={pending === 'retrying'} aria-hidden="true">
+                <Icon name="refresh" />
+              </span>{pending === 'retrying' ? 'Retrying…' : 'Retry saved shortcut'}
             </button>
             <button type="button" onclick={() => navigate('settings')}>Open Settings</button>
           </div>
@@ -1218,18 +1221,23 @@
                             ...new Set(capabilities.backends.flatMap((entry) => entry.devices)),
                           ].join(' · ') || 'No supported GPU detected.'}
                         </span>
-                      {:else if detectingDevice}<span>Detecting devices…</span>{/if}
+                      {:else if detectingDevice && !deviceDetectionError}<span
+                          >Detecting devices…</span
+                        >{/if}
                       {#if deviceDetectionError}<span>
                           {deviceDetectionError}
-                        </span>{#if !detectingDevice}<button
-                            type="button"
-                            class="quiet"
-                            onclick={() => {
-                              void detectDevice(true);
-                            }}
-                          >
-                            Retry device detection
-                          </button>{/if}{/if}
+                        </span><button
+                          type="button"
+                          class="quiet"
+                          disabled={detectingDevice}
+                          onclick={() => {
+                            void detectDevice(true);
+                          }}
+                        >
+                          <span class:spinning={detectingDevice} aria-hidden="true">
+                            <Icon name="refresh" />
+                          </span>{detectingDevice ? 'Detecting…' : 'Retry device detection'}
+                        </button>{/if}
                       {#if backendError}<span class="error">
                           {backendError} Your saved choice has not been changed.
                         </span>{/if}
