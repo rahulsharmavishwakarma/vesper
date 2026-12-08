@@ -1221,9 +1221,9 @@
                             ...new Set(capabilities.backends.flatMap((entry) => entry.devices)),
                           ].join(' · ') || 'No supported GPU detected.'}
                         </span>
-                      {:else if detectingDevice && !deviceDetectionError}<span
-                          >Detecting devices…</span
-                        >{/if}
+                      {:else if detectingDevice && !deviceDetectionError}<span>
+                          Detecting devices…
+                        </span>{/if}
                       {#if deviceDetectionError}<span>
                           {deviceDetectionError}
                         </span><button
