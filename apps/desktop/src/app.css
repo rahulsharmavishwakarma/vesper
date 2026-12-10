@@ -2775,8 +2775,10 @@ details[open] > summary::after {
 details > summary:is(:hover, :focus-visible) {
   color: var(--color-accent);
 }
-/* Opened content fades in under its summary; nothing is left transformed. */
-details[open] > :not(summary) {
+/* Opened content fades in under its summary; nothing is left transformed.
+   `data-revealing` is set by the toggle listener in main.ts, so the reveal
+   plays when a disclosure opens and not when its view is shown again. */
+details[open][data-revealing] > :not(summary) {
   animation: disclosure-reveal var(--duration-state) var(--ease-out) backwards;
 }
 @keyframes disclosure-reveal {

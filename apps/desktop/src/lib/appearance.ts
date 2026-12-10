@@ -24,10 +24,14 @@ export function saveAppearance(value: Appearance): void {
     window.dispatchEvent(new Event('vesper-appearance-change'));
   };
   // A chosen theme crossfades in; system changes and reduced motion stay immediate.
-  const doc = document as Document & { startViewTransition?: (update: () => void) => unknown };
-  if (doc.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches)
-    doc.startViewTransition(apply);
-  else apply();
+  type Transition = { ready: Promise<unknown>; finished: Promise<unknown> };
+  const doc = document as Document & { startViewTransition?: (update: () => void) => Transition };
+  if (doc.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    // A second choice skips the first crossfade, which rejects these promises.
+    const transition = doc.startViewTransition(apply);
+    transition.ready.catch(() => {});
+    transition.finished.catch(() => {});
+  } else apply();
 }
 export function initializeAppearance(): () => void {
   const system = matchMedia('(prefers-color-scheme: dark)');
