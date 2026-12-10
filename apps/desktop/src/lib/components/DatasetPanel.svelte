@@ -85,10 +85,13 @@
     error = null;
     feedback = null;
     try {
-      const work = listSessions();
-      records = await (asked ? atLeast(work) : work);
-      hasLoaded = true;
-      if (!records.some((record) => record.id === selectedId)) selectedId = '';
+      // The list shows as soon as it arrives; only the spinner is held.
+      const work = listSessions().then((next) => {
+        records = next;
+        hasLoaded = true;
+        if (!next.some((record) => record.id === selectedId)) selectedId = '';
+      });
+      await (asked ? atLeast(work) : work);
     } catch (cause) {
       error = `Could not load recordings. ${message(cause)}`;
     } finally {

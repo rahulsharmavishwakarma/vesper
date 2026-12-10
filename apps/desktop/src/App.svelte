@@ -449,12 +449,12 @@
           'Device detection is taking longer than expected. Automatic and CPU remain available.';
     }, 5000);
     try {
-      const work = getAcceleratorCapabilities();
-      const result = await (asked ? atLeast(work) : work);
-      if (!disposed) {
+      const work = getAcceleratorCapabilities().then((result) => {
+        if (disposed) return;
         capabilities = result;
         deviceDetectionError = null;
-      }
+      });
+      await (asked ? atLeast(work) : work);
     } catch (cause) {
       if (!disposed) deviceDetectionError = `Could not detect accelerators. ${message(cause)}`;
     } finally {
