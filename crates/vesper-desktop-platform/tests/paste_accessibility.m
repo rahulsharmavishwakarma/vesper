@@ -126,22 +126,28 @@ int main(void) {
         bounded = requests;
         activate(fixture(23000000));
         assert(requests == bounded);
-        // Unconfirmed destinations (issue #120): self-drawn editors pass, a
-        // password field or a plainly non-text control never does. A real text
-        // role is refused here too: it failed the editable checks for a reason.
+        // Unconfirmed destinations (issue #120): only the container roles a
+        // self-drawn editor reports pass. A password field, a control, a text
+        // role that failed the editable checks, and a list, row or cell do not.
         assert(unconfirmedRoleAllowed(@"AXWebArea", nil));
         assert(unconfirmedRoleAllowed(@"AXGroup", nil));
         assert(unconfirmedRoleAllowed(@"AXWindow", @"AXStandardWindow"));
+        assert(unconfirmedRoleAllowed(@"AXScrollArea", nil));
         assert(unconfirmedRoleAllowed(nil, nil));
         assert(unconfirmedAllowed(NULL));
         assert(!unconfirmedRoleAllowed(@"AXTextField", @"AXSecureTextField"));
         assert(!unconfirmedRoleAllowed(@"AXGroup", @"AXSecureTextField"));
-        assert(!unconfirmedRoleAllowed(@"AXButton", nil));
-        assert(!unconfirmedRoleAllowed(@"AXMenuItem", nil));
-        assert(!unconfirmedRoleAllowed(@"AXTextField", nil));
-        assert(!unconfirmedRoleAllowed(@"AXTextArea", nil));
+        assert(!unconfirmedRoleAllowed(nil, @"AXSecureTextField"));
+        for (NSString *role in @[@"AXButton", @"AXMenuItem", @"AXTextField", @"AXTextArea", @"AXRow", @"AXCell",
+                                 @"AXOutline", @"AXTable", @"AXList", @"AXStaticText", @"AXLink", @"AXTabGroup"])
+            assert(!unconfirmedRoleAllowed(role, nil));
+        for (NSString *bundle in @[@"com.apple.Terminal", @"com.googlecode.iterm2", @"dev.warp.Warp-Stable",
+                                   @"net.kovidgoyal.kitty", @"org.alacritty", @"com.github.wez.wezterm",
+                                   @"com.mitchellh.ghostty"])
+            assert(terminalApplication(bundle));
+        assert(!terminalApplication(@"com.apple.TextEdit") && !terminalApplication(nil));
         td_target_clear(0);
-        assert(!targetUnconfirmed && !target);
+        assert(!targetUnconfirmed && !targetUnconfirmedSawFocus && !target);
         puts("PASS: opt-in paste accessibility, grant recovery, one request per live app, unsupported/transient failure, preference toggles, process replacement, bounded cache, main-thread guard and shutdown.");
     }
     return 0;

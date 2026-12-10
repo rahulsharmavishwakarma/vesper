@@ -35,7 +35,7 @@ static bool targetIsCell;
 // No field could be confirmed (issue #120): the app draws its own text area or
 // exposes none through Accessibility. The destination is then the frontmost
 // app itself; `target` stays NULL and nothing is ever read from it.
-static bool targetUnconfirmed;
+static bool targetUnconfirmed, targetUnconfirmedSawFocus;
 static id pasteAccessibilityObserver;
 // Opt-in read-back of one paste (docs/personalization/app-learning.md): the
 // field and where the pasted text began. Only that span is ever read.
@@ -226,7 +226,7 @@ void td_panel_hide(void) {
 void td_target_clear(uint64_t token) {
     if (![NSThread isMainThread] || (token && token != targetToken)) return;
     if (target) CFRelease(target);
-    target = NULL; targetToken = 0; targetPID = 0; targetIsCell = false; targetUnconfirmed = false;
+    target = NULL; targetToken = 0; targetPID = 0; targetIsCell = false; targetUnconfirmed = false; targetUnconfirmedSawFocus = false;
 }
 void td_panel_destroy(void) {
     if (![NSThread isMainThread]) return;
@@ -360,22 +360,37 @@ static bool spreadsheetCell(AXUIElementRef element, NSString *bundleIdentifier) 
 }
 // Whether Command-V may go to an app whose focused control is not a confirmed
 // text field. Apps that draw their own editor (Google Docs, Figma, Zed) report
-// a web area, a group, a window or nothing at all, so those pass. A password
-// field never does, and neither does a control that is plainly not for text:
-// pasting onto a focused button or menu can only do something unintended.
+// a web area, a group, a window or nothing at all, so only those container
+// roles pass. Everything else is refused: a password field, a button or menu,
+// and also a row, cell, outline, table or list, where Command-V would create
+// items instead of inserting text.
 static bool unconfirmedRoleAllowed(NSString *role, NSString *subrole) {
     if ([subrole isEqualToString:(__bridge NSString *)kAXSecureTextFieldSubrole]) return false;
-    return ![@[(__bridge NSString *)kAXButtonRole, (__bridge NSString *)kAXCheckBoxRole,
-               (__bridge NSString *)kAXRadioButtonRole, (__bridge NSString *)kAXPopUpButtonRole,
-               (__bridge NSString *)kAXMenuButtonRole, (__bridge NSString *)kAXMenuRole,
-               (__bridge NSString *)kAXMenuItemRole, (__bridge NSString *)kAXMenuBarItemRole,
-               (__bridge NSString *)kAXSliderRole, (__bridge NSString *)kAXDisclosureTriangleRole,
-               (__bridge NSString *)kAXTextFieldRole, (__bridge NSString *)kAXTextAreaRole,
-               (__bridge NSString *)kAXComboBoxRole] containsObject:role ?: @""];
+    if (!role) return true;
+    return [@[@"AXWebArea", (__bridge NSString *)kAXGroupRole, (__bridge NSString *)kAXWindowRole,
+              (__bridge NSString *)kAXScrollAreaRole, (__bridge NSString *)kAXSplitGroupRole,
+              (__bridge NSString *)kAXLayoutAreaRole, (__bridge NSString *)kAXApplicationRole,
+              (__bridge NSString *)kAXUnknownRole] containsObject:role];
 }
 static bool unconfirmedAllowed(AXUIElementRef element) {
     if (!element) return true;
     return unconfirmedRoleAllowed(attribute(element, kAXRoleAttribute), attribute(element, kAXSubroleAttribute));
+}
+// At delivery the app may have finished building its tree, so the focus can
+// now be the real text field. That is the destination the user meant.
+static bool unconfirmedStillAllowed(AXUIElementRef element) {
+    if (unconfirmedAllowed(element)) return true;
+    NSString *subrole = attribute(element, kAXSubroleAttribute);
+    if ([subrole isEqualToString:(__bridge NSString *)kAXSecureTextFieldSubrole]) return false;
+    return editable(element);
+}
+// Terminals require independent bracketed-paste/command execution
+// qualification, so no paste path reaches them.
+static bool terminalApplication(NSString *bundleIdentifier) {
+    return [@[@"com.apple.Terminal", @"com.googlecode.iterm2", @"dev.warp.Warp-Stable", @"dev.warp.Warp-Preview",
+              @"net.kovidgoyal.kitty", @"org.alacritty", @"io.alacritty", @"com.github.wez.wezterm",
+              @"com.mitchellh.ghostty", @"co.zeit.hyper", @"org.tabby", @"com.raphaelamorim.rio"]
+        containsObject:bundleIdentifier ?: @""];
 }
 bool td_secure_input(void) {
     if (![NSThread isMainThread]) return false;
@@ -413,20 +428,18 @@ int td_target_capture(uint64_t token) {
     // to the wrong Settings pane, so it gets its own code.
     if (IsSecureEventInputEnabled()) return -4;
     NSRunningApplication *front = NSWorkspace.sharedWorkspace.frontmostApplication;
-    // Terminals require independent bracketed-paste/command execution qualification.
-    if (!front || front.processIdentifier == getpid() ||
-        [@[@"com.apple.Terminal", @"com.googlecode.iterm2", @"dev.warp.Warp-Stable"]
-            containsObject:front.bundleIdentifier ?: @""]) {
+    if (!front || front.processIdentifier == getpid() || terminalApplication(front.bundleIdentifier)) {
         noteCaptureFailure(NULL, front ? "terminal-excluded" : "no-app");
         return -2;
     }
     // Recover a request skipped before Accessibility permission was granted.
-    // This never waits or adopts a field later in the recording: an unready
-    // destination still uses Copy fallback for this operation.
+    // This never waits for a field. A destination that exposes none yet is
+    // captured as unconfirmed: the app itself, re-checked at delivery.
     preparePasteApplication(front);
     AXUIElementRef element = focused(front.processIdentifier);
     if (!element) {
         targetPID = front.processIdentifier; targetToken = token; targetUnconfirmed = true;
+        targetUnconfirmedSawFocus = false;
         return 0;
     }
     CFRange selection = {0, 0};
@@ -444,6 +457,7 @@ int td_target_capture(uint64_t token) {
     }
     if (unconfirmedAllowed(element)) {
         targetPID = front.processIdentifier; targetToken = token; targetUnconfirmed = true;
+        targetUnconfirmedSawFocus = true;
         CFRelease(element);
         return 0;
     }
@@ -456,10 +470,13 @@ static bool targetStillMatches(uint64_t token) {
         NSWorkspace.sharedWorkspace.frontmostApplication.processIdentifier != targetPID) return false;
     AXUIElementRef current = focused(targetPID);
     if (targetUnconfirmed) {
-        // Same app still in front. Focus moving onto a button, a menu or a
-        // password field since capture withdraws the paste.
-        bool allowed = unconfirmedAllowed(current);
-        if (current) CFRelease(current);
+        // Same app still in front. Focus moving onto a button, a menu, a
+        // list or a password field since capture withdraws the paste. So does
+        // a focus query that fails now although it answered at capture: the
+        // focus is then unknown, not absent.
+        if (!current) return !targetUnconfirmedSawFocus;
+        bool allowed = unconfirmedStillAllowed(current);
+        CFRelease(current);
         return allowed;
     }
     if (!current) return false;

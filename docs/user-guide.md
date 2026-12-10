@@ -436,8 +436,9 @@ microphone is still preparing finishes that recording as soon as it starts.
 
 To insert a finished transcript into another app, select **Paste into the
 original text field** in Settings → Dictation and choose **Allow access**.
-macOS asks only the first time; after that, **Allow access** opens System
-Settings → Privacy & Security → Accessibility, where you switch Vesper on.
+**Allow access** opens System Settings → Privacy & Security → Accessibility,
+where you switch Vesper on. The first time, macOS may also show its own prompt
+at the same moment; either one leads to the same switch.
 Vesper keeps looking for about two minutes and shows **Ready to paste** by
 itself once the switch is on. **Check access** only re-reads the current state
 and never opens System Settings. If you just enabled it and the row has not
@@ -457,9 +458,13 @@ versions that request clipboard access, allow automatic clipboard access so
 Vesper can preserve your clipboard without opening a prompt during delivery.
 With automatic paste enabled, Vesper prepares supported Electron editors such
 as VS Code when you switch to them. A freshly opened editor can take a moment
-to expose its text field; if it is not ready when recording starts, that result
-remains available through **Copy**. Changing to **Keep in app** stops this
-preparation. Protected fields, Terminal, iTerm and Warp remain excluded.
+to expose its text field; if it is not ready when recording starts, Vesper
+pastes into that app when the transcript is finished, provided the same app is
+still in front. Changing to **Keep in app** stops this preparation. Protected
+fields and terminal apps (Terminal, iTerm, Warp, kitty, Alacritty, WezTerm,
+Ghostty, Hyper, Tabby and Rio) remain excluded. A terminal panel inside an
+editor that draws its own interface, such as Zed, cannot be told apart from
+the editor, so the transcript can land on its prompt; nothing presses Return.
 When the focused control is a wrapper around the real field — common in
 web-based editors such as Outlook's compose view — Vesper looks inside that
 control for the field you are typing in, and waits briefly once if the editor
