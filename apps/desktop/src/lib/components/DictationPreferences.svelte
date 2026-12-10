@@ -81,11 +81,18 @@
     busy = 'allow';
     await atLeast(read(true));
     if (disposed) return;
-    if (!ready) {
-      if (!permissions?.accessibility) await openPrivacySettings('accessibility').catch(() => {});
-      watch();
+    // Only the Accessibility switch lives in the pane this opens, so only
+    // then does the row wait for it.
+    if (!ready && !error && !permissions?.accessibility) {
+      try {
+        await openPrivacySettings('accessibility');
+        if (!disposed) watch();
+      } catch (cause) {
+        if (!disposed)
+          error = `Could not open System Settings. ${cause instanceof Error ? cause.message : String(cause)}`;
+      }
     }
-    busy = null;
+    if (!disposed) busy = null;
   }
   onMount(() => {
     void read();

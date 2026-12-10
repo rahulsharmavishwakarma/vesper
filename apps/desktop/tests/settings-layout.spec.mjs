@@ -287,6 +287,37 @@ test('Allow access opens System Settings and notices the grant by itself', async
   await expect(state.locator('.status-radio')).toHaveAttribute('data-state', 'ready');
 });
 
+test('Allow access does not claim to wait when only clipboard access is missing', async ({
+  page,
+}) => {
+  await openSettings(page);
+  await section(page, 'Dictation').click();
+  await page.getByRole('combobox', { name: 'After shortcut dictation' }).click();
+  await page.getByRole('option', { name: 'Paste into the original text field' }).click();
+  await page.evaluate(() => {
+    window.previewPermissions = {
+      supported: true,
+      accessibility: true,
+      eventPosting: true,
+      clipboard: false,
+    };
+  });
+  const state = page.locator('.permission-state');
+  const allow = state.getByRole('button', { name: 'Allow access' });
+  await allow.click();
+  await expect(allow.locator('.spinning')).toBeVisible();
+  await expect(allow.locator('.spinning')).toHaveCount(0);
+  // The Accessibility pane has nothing to switch on here, so it stays shut.
+  await expect(state).toContainText('Allow clipboard access');
+  await expect(state).not.toContainText('Waiting for access…');
+  await expect(state.getByRole('button', { name: 'Open again' })).toHaveCount(0);
+  expect(
+    await page.evaluate(
+      () => window.previewCommands.filter((entry) => entry === 'open_privacy_settings').length,
+    ),
+  ).toBe(0);
+});
+
 test('Check access keeps its spinner on screen long enough to see', async ({ page }) => {
   await openSettings(page);
   await section(page, 'Dictation').click();
