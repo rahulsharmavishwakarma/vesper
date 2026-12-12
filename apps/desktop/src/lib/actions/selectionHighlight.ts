@@ -7,6 +7,11 @@ export function selectionHighlight(node: HTMLElement, _selection: unknown) {
   return highlight(node, 'button[aria-pressed="true"]');
 }
 
+/** Navigation tabs mark their selection with aria-current rather than aria-pressed. */
+export function currentHighlight(node: HTMLElement, _current: unknown) {
+  return highlight(node, 'button[aria-current="page"]');
+}
+
 export function optionHighlight(node: HTMLElement, _active: number) {
   return highlight(node, 'button.is-active');
 }

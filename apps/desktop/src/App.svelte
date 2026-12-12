@@ -56,6 +56,7 @@
   import Icon from './lib/components/Icon.svelte';
   import Select from './lib/components/Select.svelte';
   import { installPressFeedback } from './lib/actions/pressFeedback';
+  import { currentHighlight } from './lib/actions/selectionHighlight';
   import { finishEntranceAnimations } from './lib/actions/entranceMotion';
   import QuickCapture from './lib/components/QuickCapture.svelte';
   import FirstRun from './lib/components/FirstRun.svelte';
@@ -82,6 +83,7 @@
   import type { RuntimeStatus } from './lib/api/runtime';
   import { getDeviceProfile } from './lib/api/onboarding';
   import { Settled } from './lib/settled.svelte';
+  import { atLeast } from './lib/busy';
   import {
     sidebarActivity,
     type BackgroundDownload,
@@ -434,22 +436,25 @@
         .catch(() => {});
     }
   }
-  async function detectDevice() {
+  // `asked` marks a click on Retry: its busy text stays long enough to read.
+  async function detectDevice(asked = false) {
     if (environment !== 'desktop' || detectingDevice || quickWindow) return;
     deviceRequested = true;
     detectingDevice = true;
-    deviceDetectionError = null;
+    // A retry keeps the message it is retrying beside its spinner.
+    if (!asked) deviceDetectionError = null;
     const timeout = setTimeout(() => {
       if (!disposed)
         deviceDetectionError =
           'Device detection is taking longer than expected. Automatic and CPU remain available.';
     }, 5000);
     try {
-      const result = await getAcceleratorCapabilities();
-      if (!disposed) {
+      const work = getAcceleratorCapabilities().then((result) => {
+        if (disposed) return;
         capabilities = result;
         deviceDetectionError = null;
-      }
+      });
+      await (asked ? atLeast(work) : work);
     } catch (cause) {
       if (!disposed) deviceDetectionError = `Could not detect accelerators. ${message(cause)}`;
     } finally {
@@ -501,7 +506,7 @@
     pending = 'retrying';
     shortcutRetryError = null;
     try {
-      await retryGlobalShortcut();
+      await atLeast(retryGlobalShortcut());
     } catch (cause) {
       shortcutRetryError = message(cause);
     } finally {
@@ -704,7 +709,12 @@
       }}
     />
   {/if}
-  <div class="app-shell" class:settings-rail={activeView === 'settings'}>
+  <!-- First run covers the window: the app behind it takes no focus and adds no page scroll. -->
+  <div
+    class="app-shell"
+    class:settings-rail={activeView === 'settings'}
+    inert={firstRun?.show === true}
+  >
     <aside class="sidebar">
       <button
         type="button"
@@ -810,7 +820,9 @@
               onclick={retryShortcut}
               disabled={pending !== null || pipelineBusy}
             >
-              {pending === 'retrying' ? 'Retrying…' : 'Retry saved shortcut'}
+              <span class:spinning={pending === 'retrying'} aria-hidden="true">
+                <Icon name="refresh" />
+              </span>{pending === 'retrying' ? 'Retrying…' : 'Retry saved shortcut'}
             </button>
             <button type="button" onclick={() => navigate('settings')}>Open Settings</button>
           </div>
@@ -867,7 +879,12 @@
         </div>
       {/if}
       <div class:settings-layout={activeView === 'settings'}>
-        <nav class="settings-nav" aria-label="Settings sections" hidden={activeView !== 'settings'}>
+        <nav
+          class="settings-nav"
+          aria-label="Settings sections"
+          hidden={activeView !== 'settings'}
+          use:currentHighlight={settingsSection}
+        >
           {#each settingsSections as section (section.id)}
             <button
               type="button"
@@ -1204,18 +1221,23 @@
                             ...new Set(capabilities.backends.flatMap((entry) => entry.devices)),
                           ].join(' · ') || 'No supported GPU detected.'}
                         </span>
-                      {:else if detectingDevice}<span>Detecting devices…</span>{/if}
+                      {:else if detectingDevice && !deviceDetectionError}<span>
+                          Detecting devices…
+                        </span>{/if}
                       {#if deviceDetectionError}<span>
                           {deviceDetectionError}
-                        </span>{#if !detectingDevice}<button
-                            type="button"
-                            class="quiet"
-                            onclick={() => {
-                              void detectDevice();
-                            }}
-                          >
-                            Retry device detection
-                          </button>{/if}{/if}
+                        </span><button
+                          type="button"
+                          class="quiet"
+                          disabled={detectingDevice}
+                          onclick={() => {
+                            void detectDevice(true);
+                          }}
+                        >
+                          <span class:spinning={detectingDevice} aria-hidden="true">
+                            <Icon name="refresh" />
+                          </span>{detectingDevice ? 'Detecting…' : 'Retry device detection'}
+                        </button>{/if}
                       {#if backendError}<span class="error">
                           {backendError} Your saved choice has not been changed.
                         </span>{/if}

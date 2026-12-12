@@ -65,12 +65,24 @@ another app, since that could disrupt another assistive client.
 
 Capture makes one guarded preparation attempt if a previous activation happened
 before permission was granted. It still captures the original field and selection
-immediately, before showing the panel. An unready provider uses Copy fallback for
-that recording; the adapter never waits and adopts a later field. A shortcut
-pressed immediately after a fresh editor launch can therefore still fall back.
+immediately, before showing the panel. The adapter never waits for a field. Until
+7 December 2026 an unready provider used Copy fallback for that recording; it is
+now captured as an unconfirmed destination (below).
 Target identity, selection, secure-field, operation, cancellation and clipboard
 checks are unchanged. Live Nemotron preview remains in the recorder, followed by
 one final paste; live external-field insertion below is still a separate proposal.
+
+### Unconfirmed destinations (approved 7 December 2026)
+
+The delivery contract above sent Command+V only to a field that Accessibility confirmed as editable. Apps that draw their own editor (Google Docs in a browser, Figma, Zed and similar) report a web area, a group, a window or no focused element at all, so they always fell back to Copy ([#120](https://github.com/rahulsharmavishwakarma/vesper/issues/120)). The owner approved sending the paste anyway, automatically and without a setting.
+
+When capture finds no confirmed field and no spreadsheet cell, the destination becomes the frontmost application itself. No element is retained and nothing is read from the app, so field words and paste read-back do not apply. Before delivery the same application must still be frontmost. The unchanged floors still apply: permissions, secure input, the terminal exclusion, held modifiers, clipboard preservation, one dispatch and no synthesized Return.
+
+Only container roles that a self-drawn editor reports are accepted: web area, group, window, scroll area, split group, layout area, application, unknown, or no focused element at all. Every other role is refused, which covers password fields, buttons and menus, text roles that failed the editable checks, and lists, rows, cells, outlines and tables, where Command+V would create items. At delivery the focused control is read again. It must be one of the accepted roles or, because an app may have finished building its tree since capture, a text field that passes the editable checks and is not secure. If the focus query answered at capture but fails at delivery, the focus is unknown and the paste is withdrawn.
+
+The terminal exclusion now names Terminal, iTerm2, Warp (stable and preview), kitty, Alacritty, WezTerm, Ghostty, Hyper, Tabby and Rio, because several of these expose no focused element and would otherwise qualify as unconfirmed. A terminal panel inside a self-drawn editor (Zed) is indistinguishable from the editor and is a known gap; no Return is synthesized.
+
+Tradeoff: in an unconfirmed app Vesper cannot know that a text box had the focus. The paste may land nowhere, or trigger whatever that app binds to Command+V. The transcript stays available through Copy. Validation so far is a unit test of the role decision in `tests/paste_accessibility.m`; no live application has been qualified yet.
 
 ## Consequences and validation
 

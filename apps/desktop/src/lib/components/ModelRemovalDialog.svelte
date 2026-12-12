@@ -124,6 +124,14 @@
   .remove-dialog::backdrop {
     background: var(--color-overlay);
   }
+  .remove-dialog[open]::backdrop {
+    animation: remove-backdrop-enter 180ms var(--ease-out) both;
+  }
+  @keyframes remove-backdrop-enter {
+    from {
+      opacity: 0;
+    }
+  }
   .remove-confirm:hover:enabled {
     border-color: var(--color-danger);
     color: var(--color-danger);

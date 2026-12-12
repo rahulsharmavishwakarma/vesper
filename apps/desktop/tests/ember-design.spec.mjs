@@ -293,3 +293,36 @@ test('Autosave views never describe saving as a user action', async ({ page }) =
     await expect(page.locator('.studio-main')).not.toContainText(/unsaved changes/i);
   }
 });
+
+test('Icon hover motion is a short hint on controls and absent on status glyphs', async ({
+  page,
+}) => {
+  await page.goto('/tests/interaction-preview.html');
+  const nav = page.getByRole('navigation', { name: 'Application', exact: true });
+  await nav.getByRole('button', { name: 'History', exact: true }).click();
+  const refresh = page.getByRole('button', { name: 'Refresh recordings' });
+  await expect(refresh).toBeEnabled();
+  await refresh.hover();
+  // One eased turn that ends: the endless constant-speed turn means work.
+  const hint = await refresh.evaluate((button) => {
+    const [animation] = button.querySelector('svg').getAnimations();
+    const timing = animation.effect.getTiming();
+    return { duration: timing.duration, iterations: timing.iterations, easing: timing.easing };
+  });
+  expect(hint.iterations).toBe(1);
+  expect(hint.easing).not.toBe('linear');
+  expect(hint.duration).toBeLessThanOrEqual(600);
+
+  // A glyph outside a control says something; it does not offer an action.
+  await nav.getByRole('button', { name: 'Dictate', exact: true }).click();
+  const label = page.locator('[data-icon="globe"]').first();
+  await expect(label).toBeVisible();
+  expect(await label.evaluate((icon) => Boolean(icon.closest('button, a')))).toBe(false);
+  await label.hover();
+  expect(
+    await label.evaluate(
+      (icon) =>
+        [icon, ...icon.querySelectorAll('*')].flatMap((part) => part.getAnimations()).length,
+    ),
+  ).toBe(0);
+});

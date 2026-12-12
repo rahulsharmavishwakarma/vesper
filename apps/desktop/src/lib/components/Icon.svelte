@@ -48,7 +48,7 @@
     | 'trash'
     | 'record';
   const waveBars = ['M4 10v4', 'M8 6v12', 'M12 3v18', 'M16 8v8', 'M20 11v2'];
-  const wholeIconMotion = new Set(['refresh', 'plus', 'close']);
+  const wholeIconMotion = new Set(['refresh', 'plus', 'close', 'check']);
   const spring = 'cubic-bezier(.34,1.56,.64,1)';
   const ease = 'cubic-bezier(.22,1,.36,1)';
 
@@ -126,64 +126,83 @@
             { transform: 'translateY(1px)', offset: 0.7 },
             { transform: 'translateY(0)' },
           ],
-          options: { duration: 700, easing: ease },
+          options: { duration: 520, easing: ease },
         };
       case 'history':
         return {
           whole: false,
-          frames: [{ transform: 'rotate(0)' }, { transform: 'rotate(360deg)' }],
-          options: { duration: 600, easing: ease },
+          // The same short sweep as a navigation click, not a full lap.
+          frames: [{ transform: 'rotate(-55deg)' }, { transform: 'rotate(0)' }],
+          options: { duration: 420, easing: ease },
         };
       case 'models':
         return {
           whole: false,
           frames: [{ transform: 'scale(1)' }, { transform: 'scale(1.35)' }],
-          options: { duration: 500, easing: ease, direction: 'alternate', iterations: 2 },
+          options: { duration: 260, easing: ease, direction: 'alternate', iterations: 2 },
         };
       case 'settings': {
         const end = index === 0 ? 7 : -7;
         return {
           whole: false,
-          frames: [{ transform: 'translateX(0)' }, { transform: `translateX(${end}px)` }],
-          options: { duration: 450, easing: spring },
+          // Out and back: a hover is a hint, so nothing may snap when it ends.
+          // On the selected tab the knobs already rest at the end, so they dip
+          // towards the middle and return there.
+          frames: active
+            ? [{ transform: `translateX(${end}px)` }, { transform: `translateX(${end / 2}px)` }]
+            : [{ transform: 'translateX(0)' }, { transform: `translateX(${end}px)` }],
+          options: { duration: 260, easing: ease, direction: 'alternate', iterations: 2 },
         };
       }
       case 'upload':
         return {
           whole: false,
           frames: [{ transform: 'translateY(0)' }, { transform: 'translateY(-2.5px)' }],
-          options: { duration: 450, easing: spring, direction: 'alternate', iterations: 2 },
+          options: { duration: 240, easing: ease, direction: 'alternate', iterations: 2 },
         };
       case 'refresh':
         return {
+          // One smooth turn that eases to rest. Reversing part-way read as a
+          // wobble. The busy state stays distinct: it turns at a constant
+          // speed without stopping, and takes over the glyph when it starts.
           whole: true,
           frames: [{ transform: 'rotate(0)' }, { transform: 'rotate(360deg)' }],
-          options: { duration: 600, easing: ease },
+          options: { duration: 560, easing: 'cubic-bezier(.3,0,.2,1)' },
         };
       case 'arrow':
         return {
           whole: false,
           frames: [{ transform: 'translateX(0)' }, { transform: 'translateX(3px)' }],
-          options: { duration: 450, easing: spring, direction: 'alternate', iterations: 2 },
+          options: { duration: 240, easing: ease, direction: 'alternate', iterations: 2 },
         };
       case 'check':
         return {
-          whole: false,
-          frames: [{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }],
-          options: { duration: 600, easing: ease },
+          // A small pop. Redrawing the stroke would blank a mark that says
+          // something is already done or selected.
+          whole: true,
+          frames: [
+            { transform: 'scale(1)' },
+            { transform: 'scale(1.16)', offset: 0.45 },
+            { transform: 'scale(1)' },
+          ],
+          options: { duration: 320, easing: ease },
         };
       case 'plus':
       case 'close':
         return {
           whole: true,
           frames: [{ transform: 'rotate(0)' }, { transform: 'rotate(90deg)' }],
-          options: { duration: 450, easing: spring },
+          options: { duration: 360, easing: spring },
         };
       case 'spark':
         return {
           whole: false,
-          frames: [{ transform: 'rotate(0) scale(1)' }, { transform: 'rotate(90deg) scale(1.15)' }],
-          options: { duration: 450, easing: spring },
+          frames: [
+            { transform: 'rotate(0) scale(1)' },
+            { transform: 'rotate(45deg) scale(1.15)', offset: 0.5 },
+            { transform: 'rotate(90deg) scale(1)' },
+          ],
+          options: { duration: 420, easing: ease },
         };
       case 'book':
         return {
@@ -196,10 +215,10 @@
           whole: false,
           frames: [{ transform: 'scaleY(1)' }, { transform: 'scaleY(.35)' }],
           options: {
-            duration: 350,
+            duration: 220,
             easing: 'ease-in-out',
             direction: 'alternate',
-            iterations: 4,
+            iterations: 2,
             delay: index * 60,
           },
         };
@@ -211,7 +230,7 @@
             { transform: 'scaleX(.1)', offset: 0.5 },
             { transform: 'scaleX(1)' },
           ],
-          options: { duration: 700, easing: ease, iterations: 2 },
+          options: { duration: 560, easing: ease },
         };
       case 'trash':
         return {
@@ -220,13 +239,13 @@
             { transform: 'rotate(0) translate(0,0)' },
             { transform: 'rotate(-14deg) translate(-1px,-2px)' },
           ],
-          options: { duration: 450, easing: spring },
+          options: { duration: 240, easing: ease, direction: 'alternate', iterations: 2 },
         };
       case 'record':
         return {
           whole: false,
           frames: [{ transform: 'scale(1)' }, { transform: 'scale(.7)' }],
-          options: { duration: 450, easing: spring, direction: 'alternate', iterations: 2 },
+          options: { duration: 240, easing: ease, direction: 'alternate', iterations: 2 },
         };
       default:
         return {
@@ -286,14 +305,29 @@
     };
   });
 
-  // Hovering the control replays the glyph's detail motion, mirroring the
-  // design-system hover states. Glyph-only hover falls back to the svg itself.
+  // Hovering a control hints at its glyph's motion. Only a control answers: a
+  // glyph in a label, a status pill or a disabled button stays still, because
+  // motion there promises an action that is not on offer.
   onMount(() => {
-    const host = element?.closest('button, a, [role="button"]') ?? element;
+    const host = element?.closest('button, a, [role="button"]');
     if (!host) return;
-    const enter = () => play('hover');
+    // A busy spinner owns the glyph: a hover spin on top of it doubles the
+    // rotation, and one still running when the click lands does the same.
+    const spinner = '.spinning, .history-refreshing';
+    let cancel = () => {};
+    const enter = () => {
+      cancel();
+      const off = host.matches(':disabled, [aria-disabled="true"]');
+      cancel = off || element?.closest(spinner) ? () => {} : play('hover');
+    };
+    const press = () => cancel();
     host.addEventListener('pointerenter', enter);
-    return () => host.removeEventListener('pointerenter', enter);
+    host.addEventListener('click', press);
+    return () => {
+      cancel();
+      host.removeEventListener('pointerenter', enter);
+      host.removeEventListener('click', press);
+    };
   });
 </script>
 

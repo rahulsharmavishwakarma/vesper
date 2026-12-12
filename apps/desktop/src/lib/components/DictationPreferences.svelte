@@ -3,6 +3,8 @@
   import Icon from './Icon.svelte';
   import { recordingShortcuts, type AppConfig } from '../config';
   import { getDictationPermissions, type DictationPermissions } from '../api/dictation';
+  import { openPrivacySettings } from '../api/onboarding';
+  import { atLeast } from '../busy';
   import Select from './Select.svelte';
   import ShortcutSetting from './ShortcutSetting.svelte';
   let {
@@ -11,10 +13,17 @@
     disabled,
   }: { settings: AppConfig; desktop: boolean; disabled: boolean } = $props();
   let permissions = $state<DictationPermissions | null>(null);
-  let checking = $state(false);
+  // Only a check the user started shows as busy, on the button they pressed.
+  // Mount and window-focus checks stay quiet so the row never flickers.
+  let busy = $state<'allow' | 'check' | null>(null);
+  let waiting = $state(false);
   let error = $state<string | null>(null);
   let checked = $state(false);
   let disposed = false;
+  let latest = 0;
+  let poll: ReturnType<typeof setInterval> | undefined;
+  let pollEnd: ReturnType<typeof setTimeout> | undefined;
+  const checking = $derived(busy !== null);
   const shortcuts = $derived(recordingShortcuts(settings));
   function selectShortcut(mode: 'hold' | 'toggle', value: string) {
     settings.holdShortcut = mode === 'hold' ? value : shortcuts.hold;
@@ -28,32 +37,73 @@
     };
   }
   const ready = $derived(
-    permissions?.accessibility && permissions?.eventPosting && permissions?.clipboard,
+    Boolean(permissions?.accessibility && permissions?.eventPosting && permissions?.clipboard),
   );
-  async function refresh(request = false) {
-    if (!desktop || checking) return;
-    checking = true;
-    error = null;
+  async function read(request = false) {
+    if (!desktop) return;
+    const call = ++latest;
     try {
       const next = await getDictationPermissions(request);
-      if (!disposed) {
-        permissions = next;
-        checked = true;
-      }
+      if (disposed || call !== latest) return;
+      permissions = next;
+      checked = true;
+      error = null;
     } catch (cause) {
-      if (!disposed) error = cause instanceof Error ? cause.message : String(cause);
-    } finally {
-      if (!disposed) checking = false;
+      if (!disposed && call === latest)
+        error = cause instanceof Error ? cause.message : String(cause);
     }
   }
+  function stopWatching() {
+    clearInterval(poll);
+    clearTimeout(pollEnd);
+    poll = undefined;
+    waiting = false;
+  }
+  // macOS shows its own prompt once. After that the grant is a switch in
+  // System Settings, so keep looking until it is on (or two minutes pass).
+  function watch() {
+    stopWatching();
+    waiting = true;
+    poll = setInterval(() => void read(), 1500);
+    pollEnd = setTimeout(stopWatching, 120_000);
+  }
+  $effect(() => {
+    if (ready || settings.dictationOutput !== 'paste') stopWatching();
+  });
+  async function check(request = false) {
+    if (!desktop || busy) return;
+    busy = 'check';
+    await atLeast(read(request));
+    if (!disposed) busy = null;
+  }
+  async function allow() {
+    if (!desktop || busy) return;
+    busy = 'allow';
+    await atLeast(read(true));
+    if (disposed) return;
+    // Only the Accessibility switch lives in the pane this opens, so only
+    // then does the row wait for it.
+    if (!ready && !error && !permissions?.accessibility) {
+      try {
+        await openPrivacySettings('accessibility');
+        if (!disposed) watch();
+      } catch (cause) {
+        if (!disposed)
+          error = `Could not open System Settings. ${cause instanceof Error ? cause.message : String(cause)}`;
+      }
+    }
+    if (!disposed) busy = null;
+  }
   onMount(() => {
-    void refresh();
+    void read();
     const focus = () => {
-      if (settings.dictationOutput === 'paste') void refresh();
+      if (settings.dictationOutput === 'paste' && !busy) void read();
     };
     window.addEventListener('focus', focus);
     return () => {
       disposed = true;
+      clearInterval(poll);
+      clearTimeout(pollEnd);
       window.removeEventListener('focus', focus);
     };
   });
@@ -98,7 +148,7 @@
     ]}
     {disabled}
     onChange={(value) => {
-      if (value === 'paste') void refresh(true);
+      if (value === 'paste') void check(true);
     }}
     describedBy="dictation-output-help"
   />
@@ -121,33 +171,39 @@
           </span>{:else}<Icon name="warning" />{/if}
       </span>
       <strong>
-        {checking ? 'Checking paste access…' : ready ? 'Ready to paste' : 'Allow access to paste'}
+        {checking
+          ? 'Checking paste access…'
+          : ready
+            ? 'Ready to paste'
+            : waiting
+              ? 'Waiting for access…'
+              : 'Allow access to paste'}
       </strong>
       <p class="note">
         {ready
           ? 'Your clipboard is put back after pasting.'
           : permissions?.accessibility && permissions?.eventPosting
             ? 'Allow clipboard access in Privacy & Security to keep your clipboard.'
-            : 'Turn on Vesper in System Settings → Privacy & Security → Accessibility.'}
+            : waiting
+              ? 'Turn on Vesper in System Settings → Privacy & Security → Accessibility. Vesper notices when you do.'
+              : 'Turn on Vesper in System Settings → Privacy & Security → Accessibility.'}
       </p>
     </div>
     <div class="permission-actions">
-      {#if !ready}<button
-          type="button"
-          onclick={() => refresh(true)}
-          disabled={disabled || checking}
-        >
-          <Icon name="check" />Allow access
+      {#if !ready}<button type="button" onclick={allow} disabled={disabled || checking}>
+          {#if busy === 'allow'}<span class="spinning" aria-hidden="true">
+              <Icon name="refresh" />
+            </span>{:else}<Icon name="check" />{/if}{waiting ? 'Open again' : 'Allow access'}
         </button>{/if}
       {#if !ready}<button
           type="button"
           class="quiet"
-          onclick={() => refresh()}
+          onclick={() => check()}
           disabled={disabled || checking}
         >
-          <span class:spinning={checking} aria-hidden="true"><Icon name="refresh" /></span>{checking
-            ? 'Checking…'
-            : 'Check access'}
+          <span class:spinning={busy === 'check'} aria-hidden="true">
+            <Icon name="refresh" />
+          </span>{busy === 'check' ? 'Checking…' : 'Check access'}
         </button>{/if}
     </div>
     {#if checked && permissions && !permissions.accessibility}<p class="note restart-hint">

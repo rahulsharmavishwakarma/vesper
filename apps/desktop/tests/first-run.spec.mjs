@@ -365,3 +365,22 @@ test('Welcome shows its heading and Get started quickly', async ({ page }) => {
   expect(marks.heading).toBeLessThan(900);
   expect(marks.button).toBeLessThan(1500);
 });
+
+test('The app behind setup takes no focus or scrolling until setup ends', async ({ page }) => {
+  await page.setViewportSize({ width: 900, height: 700 });
+  await page.goto('/tests/interaction-preview.html?first-run&first-run-step=7');
+  const shell = page.locator('.app-shell');
+  await expect(shell).toHaveAttribute('inert', '');
+  expect(
+    await page.evaluate(() => document.documentElement.scrollHeight - window.innerHeight),
+  ).toBe(0);
+  for (let press = 0; press < 12; press++) {
+    await page.keyboard.press('Tab');
+    expect(await page.evaluate(() => Boolean(document.activeElement?.closest('.app-shell')))).toBe(
+      false,
+    );
+  }
+  await page.getByRole('button', { name: 'Start dictating' }).click();
+  await expect(shell).not.toHaveAttribute('inert');
+  await expect(page.getByRole('button', { name: 'Record', exact: true })).toBeEnabled();
+});

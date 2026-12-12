@@ -255,6 +255,7 @@
               style:--pr={pill.progress != null ? pill.progress / 100 : undefined}
               disabled={pill.kind === 'busy'}
               title={pill.title}
+              aria-label={pill.hoverLabel ? `${pill.label}. ${pill.hoverLabel}` : undefined}
               onclick={pill.action}
               use:armHover
             >
@@ -391,6 +392,14 @@
   }
   .about-sheet::backdrop {
     background: var(--color-overlay);
+  }
+  .about-sheet[open]::backdrop {
+    animation: about-backdrop-enter 180ms var(--ease-out) both;
+  }
+  @keyframes about-backdrop-enter {
+    from {
+      opacity: 0;
+    }
   }
   .about-sheet[open] {
     animation: about-enter 180ms var(--ease-out) both;
@@ -639,7 +648,7 @@
     color: var(--color-muted);
   }
   .spin {
-    animation: pill-spin 1s linear infinite;
+    animation: pill-spin var(--duration-spin) linear infinite;
   }
   .pct {
     display: inline-block;

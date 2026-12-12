@@ -463,6 +463,8 @@ h3 {
   border: 0;
   background: var(--color-transparent);
   width: fit-content;
+  /* The lockup shrinks with a narrow sidebar instead of running past its edge. */
+  max-width: 100%;
 }
 .brand span {
   font-size: 30px;
@@ -561,11 +563,17 @@ h3 {
 }
 .save-status > span.spinning {
   display: inline-flex;
-  animation: refresh-spin 700ms linear infinite;
+  animation: refresh-spin var(--duration-spin) linear infinite;
 }
-.permission-actions span.spinning {
+.permission-actions span.spinning,
+.validation-errors button > span.spinning,
+.device-capabilities button > span.spinning {
   display: inline-flex;
-  animation: refresh-spin 700ms linear infinite;
+  animation: refresh-spin var(--duration-spin) linear infinite;
+}
+.validation-errors button > span,
+.device-capabilities button > span {
+  display: inline-flex;
 }
 /* Paste-access status radio: an Ember glyph in a state ring beside the copy. */
 .status-radio .icon {
@@ -584,7 +592,7 @@ h3 {
 }
 .status-radio .spinning {
   display: inline-flex;
-  animation: refresh-spin 700ms linear infinite;
+  animation: refresh-spin var(--duration-spin) linear infinite;
 }
 .activity-link {
   display: grid;
@@ -644,6 +652,10 @@ h3 {
 }
 .activity-link.live .status-dot::after {
   border-color: var(--color-error);
+}
+.app-shell[inert] {
+  max-height: 100dvh;
+  overflow: hidden;
 }
 /* Settings-only icon rail: the settings sections own wayfinding there, so the
    app sidebar collapses to icons and returns side space. Labels stay in the
@@ -857,13 +869,14 @@ label.field-label {
 }
 .recorder-heading {
   display: flex;
-  align-items: center;
-  flex-wrap: wrap;
+  align-items: flex-start;
   gap: var(--space-3);
 }
 .recorder-heading > .icon {
   width: 28px;
   height: 28px;
+  /* Centred on the heading's first line, so it stays put when the heading wraps. */
+  margin-top: calc((clamp(26px, 4vw, 32px) * 1.1 - 28px) / 2);
   flex-shrink: 0;
   color: var(--color-accent);
 }
@@ -974,6 +987,8 @@ body.is-recording .brand-logo .dsh {
   .studio-recorder.is-recording .recorder-heading > .icon,
   .microphone-refresh > span.spinning,
   .permission-actions span.spinning,
+  .validation-errors button > span.spinning,
+  .device-capabilities button > span.spinning,
   .save-status > span.spinning,
   .save-status[data-state='saved'] .a,
   .status-radio .spinning,
@@ -1015,7 +1030,7 @@ body.is-recording .brand-logo .dsh {
   height: 18px;
 }
 .microphone-refresh > span.spinning {
-  animation: refresh-spin 700ms linear infinite;
+  animation: refresh-spin var(--duration-spin) linear infinite;
 }
 .configured-models {
   display: flex;
@@ -1189,7 +1204,7 @@ body.is-recording .brand-logo .dsh {
   border: 1.5px solid currentColor;
   border-right-color: var(--color-transparent);
   border-radius: var(--radius-pill);
-  animation: refresh-spin 700ms linear infinite;
+  animation: refresh-spin var(--duration-spin) linear infinite;
 }
 .model-download > p:last-child {
   margin-bottom: 0;
@@ -1613,7 +1628,7 @@ details {
   display: flex;
 }
 .history-refreshing {
-  animation: refresh-spin 900ms linear infinite;
+  animation: refresh-spin var(--duration-spin) linear infinite;
 }
 .history-toolbar {
   display: grid;
@@ -2076,6 +2091,12 @@ textarea:focus:enabled {
     transform: none;
   }
 }
+/* Theme changes crossfade (appearance.ts starts the view transition). */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 240ms;
+  animation-timing-function: var(--ease-in-out);
+}
 @keyframes panel-enter {
   from {
     opacity: 0;
@@ -2237,6 +2258,18 @@ textarea:focus:enabled {
   .sidebar nav .icon {
     width: 16px;
     height: 16px;
+  }
+  /* Only the side rail hides the labels in Settings. The top bar keeps them,
+     so the tabs stay visible when the icons are dropped below 375 px. */
+  .sidebar nav button > .visually-hidden {
+    position: static;
+    width: auto;
+    height: auto;
+    margin: 0;
+    overflow: visible;
+    clip: auto;
+    clip-path: none;
+    white-space: nowrap;
   }
   /* The compact header has no footer, so the save pill becomes a small toast
      at the bottom of the window; the rest of the footer stays hidden. */
@@ -2437,26 +2470,26 @@ textarea:focus:enabled {
   font-size: 13px;
   gap: 10px;
 }
-.dataset-panel[data-view='full'] .review-todo {
+.dataset-panel .review-todo {
   display: inline-flex;
   align-items: center;
   gap: 8px;
 }
-.dataset-panel[data-view='full'] .review-dot {
+.dataset-panel .review-dot {
   width: 6px;
   height: 6px;
   border-radius: 50%;
   background: var(--color-accent);
 }
-.dataset-panel[data-view='full'] .review-ok {
+.dataset-panel .review-ok {
   color: var(--color-accent-text);
   display: inline-flex;
   align-items: center;
   gap: 5px;
 }
-.dataset-panel[data-view='full'] .review-ok .icon {
-  width: 14px;
-  height: 14px;
+.dataset-panel .review-ok .icon {
+  width: 1.1em;
+  height: 1.1em;
 }
 .dataset-panel[data-view='full'] .session-button > .icon {
   transition: transform 0.4s var(--ease-spring);
@@ -2741,6 +2774,18 @@ details[open] > summary::after {
 }
 details > summary:is(:hover, :focus-visible) {
   color: var(--color-accent);
+}
+/* Opened content fades in under its summary; nothing is left transformed.
+   `data-revealing` is set by the toggle listener in main.ts, so the reveal
+   plays when a disclosure opens and not when its view is shown again. */
+details[open][data-revealing] > :not(summary) {
+  animation: disclosure-reveal var(--duration-state) var(--ease-out) backwards;
+}
+@keyframes disclosure-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
 }
 details > summary:has(> .icon) {
   padding-right: 0;
@@ -3141,6 +3186,18 @@ button:is(
 .settings-nav button[aria-current='page']:hover:enabled {
   background: var(--color-tint);
   color: var(--color-ink);
+}
+/* Once measured, the shared backing carries the tint and glides between
+   sections, as on the History filters; the tab itself goes clear. */
+.settings-nav.sliding-selection {
+  /* The backing is positioned in the row itself, so it scrolls with the tabs.
+     `top` clears the offset left from the row's former sticky column layout. */
+  position: relative;
+  top: auto;
+}
+.settings-nav.sliding-selection[data-has-selection] button[aria-current='page'],
+.settings-nav.sliding-selection[data-has-selection] button[aria-current='page']:hover:enabled {
+  background: var(--color-transparent);
 }
 .studio-main[data-view='settings'] .settings-content .settings-section > h2 {
   font-size: 16px;

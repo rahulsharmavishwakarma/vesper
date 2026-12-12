@@ -435,8 +435,14 @@ soon as you press a shortcut and show **Preparing microphone…**; wait for
 microphone is still preparing finishes that recording as soon as it starts.
 
 To insert a finished transcript into another app, select **Paste into the
-original text field** in Settings → Dictation, enable the requested macOS
-Accessibility access and save. If you just enabled it, quit and reopen Vesper
+original text field** in Settings → Dictation and choose **Allow access**.
+**Allow access** opens System Settings → Privacy & Security → Accessibility,
+where you switch Vesper on. The first time, macOS may also show its own prompt
+at the same moment; either one leads to the same switch.
+Vesper keeps looking for about two minutes and shows **Ready to paste** by
+itself once the switch is on. **Check access** only re-reads the current state
+and never opens System Settings. If you just enabled it and the row has not
+changed, quit and reopen Vesper
 before checking again — macOS can keep reporting the old state until the app
 restarts. The same restart applies after toggling the switch off and on again.
 A freshly rebuilt or updated unsigned app is a new code identity to macOS, so
@@ -452,16 +458,28 @@ versions that request clipboard access, allow automatic clipboard access so
 Vesper can preserve your clipboard without opening a prompt during delivery.
 With automatic paste enabled, Vesper prepares supported Electron editors such
 as VS Code when you switch to them. A freshly opened editor can take a moment
-to expose its text field; if it is not ready when recording starts, that result
-remains available through **Copy**. Changing to **Keep in app** stops this
-preparation. Protected fields, Terminal, iTerm and Warp remain excluded.
+to expose its text field; if it is not ready when recording starts, Vesper
+pastes into that app when the transcript is finished, provided the same app is
+still in front. Changing to **Keep in app** stops this preparation. Protected
+fields and terminal apps (Terminal, iTerm, Warp, kitty, Alacritty, WezTerm,
+Ghostty, Hyper, Tabby and Rio) remain excluded. A terminal panel inside an
+editor that draws its own interface, such as Zed, cannot be told apart from
+the editor, so the transcript can land on its prompt; nothing presses Return.
 When the focused control is a wrapper around the real field — common in
 web-based editors such as Outlook's compose view — Vesper looks inside that
 control for the field you are typing in, and waits briefly once if the editor
 has not exposed its structure yet. In Excel and Numbers, selecting a cell is
 enough: pasting fills exactly that selected cell, and moving to another cell
 before delivery keeps the transcript available through **Copy** instead.
-External-app compatibility is still being qualified.
+Some apps draw their own text area and never tell macOS where it is: Google
+Docs in a browser, Figma, Zed and other custom-drawn editors. There Vesper
+cannot confirm a text field, so it sends the paste to the app in front and lets
+the app place it. This happens automatically; there is no setting. If no text
+box was actually focused, the paste may do nothing, and the transcript is still
+available through **Copy**. Vesper does not send a paste when a password field,
+a button or a menu has the focus, and it never reads anything from such an app,
+so learning from your edits is not available there. External-app compatibility
+is still being qualified.
 
 All current speech adapters can show drafts in the floating recorder. Update
 speed depends on the model and device; some models revise buffered speech in

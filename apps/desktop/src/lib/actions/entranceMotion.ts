@@ -5,6 +5,7 @@ const entrances = new Set([
   'activity-draw',
   'activity-fill',
   'point-arrive',
+  'disclosure-reveal',
 ]);
 
 /** Settle presentation before focus or a click measures an anchored control.

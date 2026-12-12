@@ -946,8 +946,9 @@
   .personalization {
     margin-top: var(--space-6);
   }
+  /* Same gap to the first group as the app's own Settings sections. */
   .personalization-heading {
-    margin-bottom: var(--space-4);
+    margin-bottom: var(--space-6);
   }
   .personalization-heading h2 {
     margin-bottom: var(--space-2);

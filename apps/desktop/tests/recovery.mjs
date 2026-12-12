@@ -2096,7 +2096,13 @@ await test('Local engine reports measured values and pauses on navigation, visib
   const button = (text) =>
     [...target.querySelectorAll('button')].find((element) => element.textContent.trim() === text);
   const panel = () => target.querySelector('.engine-status');
-  const refresh = () => target.querySelector('[aria-label="Refresh application status"]').click();
+  // A refresh the user asked for stays busy for a moment (lib/busy.ts), so wait
+  // for the button to come back before pressing it again.
+  const refreshButton = () => target.querySelector('[aria-label="Refresh application status"]');
+  const refresh = async () => {
+    await until(refreshButton, 'Refresh did not become available again');
+    refreshButton().click();
+  };
   await until(() => target.querySelector('.configured-models'), 'Settings did not load');
   assert(!state.counts.get_engine_diagnostics, 'Resources polled outside Models');
   button('Models').click();
@@ -2112,7 +2118,7 @@ await test('Local engine reports measured values and pauses on navigation, visib
     ['rewriting', 'Polishing text'],
   ]) {
     state.runtime = { ...idle, busy: true, stage };
-    refresh();
+    await refresh();
     await until(
       () => panel().querySelector('.engine-state').textContent.includes(label),
       `Missing ${stage} state`,
@@ -2130,7 +2136,7 @@ await test('Local engine reports measured values and pauses on navigation, visib
     saveMs: 12,
   };
   state.runtime = { ...idle, stage: 'cancelled' };
-  refresh();
+  await refresh();
   await until(
     () => panel().textContent.includes('Cancelled · partial timings'),
     'Cancelled operation not marked partial',
@@ -2143,7 +2149,7 @@ await test('Local engine reports measured values and pauses on navigation, visib
   assert(!chips().length, 'Hardware chip shown without execution evidence');
   // Evidence from another operation is never attached to this one's steps.
   execution = { operationId: 'older', asr: { initializedProvider: 'metal' } };
-  refresh();
+  await refresh();
   await pause();
   assert(!chips().length, "Another operation's hardware was shown");
   // Writing is off, so only the speech step carries a chip, even if evidence exists.
@@ -2152,7 +2158,7 @@ await test('Local engine reports measured values and pauses on navigation, visib
     asr: { initializedProvider: 'neural_engine+metal' },
     rewriter: { initializedProvider: 'metal' },
   };
-  refresh();
+  await refresh();
   await until(() => chips().length === 1, 'Speech hardware chip missing');
   assert(
     chips()[0].getAttribute('aria-label') === 'Ran on Neural Engine' &&
@@ -2166,7 +2172,7 @@ await test('Local engine reports measured values and pauses on navigation, visib
     asr: { initializedProvider: 'metal' },
     rewriter: { initializedProvider: 'cpu', fallbackReason: 'Synthetic GPU failure' },
   };
-  refresh();
+  await refresh();
   await until(() => chips().length === 2, 'Writing hardware chip missing');
   const [speech, writing] = chips();
   assert(speech.querySelector('[data-icon="gpu"]') && !speech.matches('.fallback'), 'GPU chip');
@@ -2180,13 +2186,13 @@ await test('Local engine reports measured values and pauses on navigation, visib
   assert(!panel().textContent.includes('Speech on'), 'The old hardware sentence is still shown');
   timings = { ...timings, outcome: 'error' };
   state.runtime = { ...idle, stage: 'error' };
-  refresh();
+  await refresh();
   await until(
     () => panel().textContent.includes('Failed · partial timings'),
     'Failure timings missing',
   );
   fail = true;
-  refresh();
+  await refresh();
   await until(
     () => panel().textContent.includes('Synthetic sampler failure'),
     'Sampler error missing',
@@ -2197,7 +2203,7 @@ await test('Local engine reports measured values and pauses on navigation, visib
   );
   fail = false;
   state.runtime = { ...idle };
-  refresh();
+  await refresh();
   await until(
     () => !panel().textContent.includes('Synthetic sampler failure'),
     'Refresh did not recover',

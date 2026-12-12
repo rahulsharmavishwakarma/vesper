@@ -254,6 +254,89 @@ test('Granted paste access shows the Ember ready status', async ({ page }) => {
   await expect(state.getByRole('button', { name: 'Check access' })).toHaveCount(0);
 });
 
+test('Allow access opens System Settings and notices the grant by itself', async ({ page }) => {
+  await openSettings(page);
+  await section(page, 'Dictation').click();
+  await page.getByRole('combobox', { name: 'After shortcut dictation' }).click();
+  await page.getByRole('option', { name: 'Paste into the original text field' }).click();
+  const state = page.locator('.permission-state');
+  const allow = state.getByRole('button', { name: 'Allow access' });
+  const check = state.getByRole('button', { name: 'Check access' });
+  await expect(allow).toBeEnabled();
+  await allow.click();
+  // The pressed button is the one that shows the work; the other stays still.
+  await expect(allow.locator('.spinning')).toBeVisible();
+  await expect(check.locator('.spinning')).toHaveCount(0);
+  await expect(state).toContainText('Waiting for access…');
+  await expect(state.getByRole('button', { name: 'Open again' })).toBeEnabled();
+  expect(
+    await page.evaluate(
+      () => window.previewCommands.filter((entry) => entry === 'open_privacy_settings').length,
+    ),
+  ).toBe(1);
+  await page.evaluate(() => {
+    window.previewPermissions = {
+      supported: true,
+      accessibility: true,
+      eventPosting: true,
+      clipboard: true,
+    };
+  });
+  // No second click: the row follows the switch in System Settings.
+  await expect(state).toContainText('Ready to paste');
+  await expect(state.locator('.status-radio')).toHaveAttribute('data-state', 'ready');
+});
+
+test('Allow access does not claim to wait when only clipboard access is missing', async ({
+  page,
+}) => {
+  await openSettings(page);
+  await section(page, 'Dictation').click();
+  await page.getByRole('combobox', { name: 'After shortcut dictation' }).click();
+  await page.getByRole('option', { name: 'Paste into the original text field' }).click();
+  await page.evaluate(() => {
+    window.previewPermissions = {
+      supported: true,
+      accessibility: true,
+      eventPosting: true,
+      clipboard: false,
+    };
+  });
+  const state = page.locator('.permission-state');
+  const allow = state.getByRole('button', { name: 'Allow access' });
+  await allow.click();
+  await expect(allow.locator('.spinning')).toBeVisible();
+  await expect(allow.locator('.spinning')).toHaveCount(0);
+  // The Accessibility pane has nothing to switch on here, so it stays shut.
+  await expect(state).toContainText('Allow clipboard access');
+  await expect(state).not.toContainText('Waiting for access…');
+  await expect(state.getByRole('button', { name: 'Open again' })).toHaveCount(0);
+  expect(
+    await page.evaluate(
+      () => window.previewCommands.filter((entry) => entry === 'open_privacy_settings').length,
+    ),
+  ).toBe(0);
+});
+
+test('Check access keeps its spinner on screen long enough to see', async ({ page }) => {
+  await openSettings(page);
+  await section(page, 'Dictation').click();
+  await page.getByRole('combobox', { name: 'After shortcut dictation' }).click();
+  await page.getByRole('option', { name: 'Paste into the original text field' }).click();
+  const state = page.locator('.permission-state');
+  const check = state.getByRole('button', { name: 'Check access' });
+  await expect(check).toBeEnabled();
+  const started = Date.now();
+  await check.click();
+  const busy = state.getByRole('button', { name: 'Checking…' });
+  await expect(busy.locator('.spinning')).toBeVisible();
+  await expect(
+    state.getByRole('button', { name: 'Allow access' }).locator('.spinning'),
+  ).toHaveCount(0);
+  await expect(check).toBeEnabled();
+  expect(Date.now() - started).toBeGreaterThanOrEqual(450);
+});
+
 test('About update preferences persist, gate install and skip the automatic check when off', async ({
   page,
 }) => {
@@ -548,26 +631,39 @@ test('Settings tabs use a tonal selection and 44 px targets at every width', asy
     for (const width of [360, 414, 700, 1280]) {
       await page.setViewportSize({ width, height: width === 360 ? 480 : 900 });
       await section(page, 'Privacy').click();
-      const tabs = await page.evaluate(() => {
-        const tint = (() => {
-          const el = document.createElement('span');
-          el.style.backgroundColor = 'var(--color-tint)';
-          document.body.append(el);
-          const value = getComputedStyle(el).backgroundColor;
-          el.remove();
-          return value;
-        })();
-        const buttons = [...document.querySelectorAll('.settings-nav button')];
-        const current = document.querySelector('.settings-nav [aria-current="page"]');
-        const style = getComputedStyle(current);
-        return {
-          shortest:
-            Math.min(...buttons.map((b) => Math.round(b.getBoundingClientRect().height))) >= 44,
-          tonal: style.backgroundColor === tint,
-          underline: style.borderBottomStyle !== 'none' && parseFloat(style.borderBottomWidth) > 0,
-        };
-      });
-      expect(tabs, `${theme} at ${width}`).toEqual({
+      // The backing settles a frame after the click, so poll the reading.
+      const readTabs = () =>
+        page.evaluate(() => {
+          const tint = (() => {
+            const el = document.createElement('span');
+            el.style.backgroundColor = 'var(--color-tint)';
+            document.body.append(el);
+            const value = getComputedStyle(el).backgroundColor;
+            el.remove();
+            return value;
+          })();
+          const buttons = [...document.querySelectorAll('.settings-nav button')];
+          const nav = document.querySelector('.settings-nav');
+          const current = nav.querySelector('[aria-current="page"]');
+          const style = getComputedStyle(current);
+          // The tint is the shared backing that glides between tabs: it must sit
+          // exactly under the selected tab.
+          const backing = getComputedStyle(nav, '::before');
+          const matrix = new DOMMatrix(backing.transform);
+          const under =
+            Math.abs(matrix.e - current.offsetLeft) < 1 &&
+            Math.abs(matrix.f - current.offsetTop) < 1 &&
+            Math.abs(parseFloat(backing.width) - current.offsetWidth) < 1 &&
+            Math.abs(parseFloat(backing.height) - current.offsetHeight) < 1;
+          return {
+            shortest:
+              Math.min(...buttons.map((b) => Math.round(b.getBoundingClientRect().height))) >= 44,
+            tonal: backing.backgroundColor === tint && backing.opacity === '1' && under,
+            underline:
+              style.borderBottomStyle !== 'none' && parseFloat(style.borderBottomWidth) > 0,
+          };
+        });
+      await expect.poll(readTabs, { message: `${theme} at ${width}` }).toEqual({
         shortest: true,
         tonal: true,
         underline: false,
