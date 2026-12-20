@@ -193,7 +193,7 @@ pub fn setup(app: &tauri::AppHandle) -> tauri::Result<()> {
         });
     // Let macOS tint the original bird for the menu bar's current appearance.
     #[cfg(target_os = "macos")]
-    let builder = builder.icon(MENU_BAR_ICON).icon_as_template(true);
+    let builder = builder.icon_templated(MENU_BAR_ICON);
     #[cfg(not(target_os = "macos"))]
     let builder = if let Some(icon) = app.default_window_icon() {
         builder.icon(icon.clone())
