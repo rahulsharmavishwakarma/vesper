@@ -223,6 +223,26 @@ test('Try it also records while Record is held, like push-to-talk', async ({ pag
   await expect(page.locator('.first-run').getByText('It works', { exact: true })).toBeVisible();
 });
 
+test('a second press while recording is still starting does not show an error', async ({
+  page,
+}) => {
+  await page.goto(
+    '/tests/interaction-preview.html?first-run&first-run-step=6&first-run-mic=allowed&first-run-slow-start',
+  );
+  const record = page.locator('.first-run').getByRole('button', { name: 'Record', exact: true });
+  await expect(record).toBeEnabled();
+  await record.click();
+  // Impatient second click while the first start is still pending.
+  await record.click({ force: true });
+  await expect(page.locator('.first-run').getByText('Listening…', { exact: true })).toBeVisible();
+  await expect(page.locator('.first-run').getByText('could not start listening')).toHaveCount(0);
+  expect(await commands(page, 'start_recording')).toBe(1);
+  await page.locator('.first-run').getByRole('button', { name: 'Stop and transcribe' }).click();
+  await expect(page.getByLabel('Practice text')).toHaveValue(
+    'Can you send the Arclight notes to Priya by Friday?',
+  );
+});
+
 test('a blocked microphone explains where to turn it on', async ({ page }) => {
   await page.goto(
     '/tests/interaction-preview.html?first-run&first-run-step=1&first-run-mic=denied',
