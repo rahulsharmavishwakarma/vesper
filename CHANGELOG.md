@@ -9,6 +9,10 @@ Nightly builds are not listed.
 
 ## [Unreleased]
 
+### Changed
+
+- Vesper now runs on Tauri 2.13, with the 2.9 dialog plugin.
+
 ### Security
 
 - serde_json 1.0.157 fixes RUSTSEC-2026-0649, RUSTSEC-2026-0650 and
