@@ -9,6 +9,11 @@ Nightly builds are not listed.
 
 ## [Unreleased]
 
+### Fixed
+
+- Setup's **Try it** no longer shows "Vesper could not start listening" next to a
+  working recording when Record is pressed again while it is still starting.
+
 ## [0.1.3] - 2026-12-05
 
 ### Added
