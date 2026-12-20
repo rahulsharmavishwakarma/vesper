@@ -185,10 +185,10 @@ on first launch.
    Vesper downloads and uses the best qualified file automatically (currently
    the compact Q4 build). Each picker row shows the model's
    supported languages; a row with more than six languages shows a count that
-   expands to the full list. Qwen3.5 0.8B shows Many languages because it
-   publishes no per-language list; Vesper Quill 0.8B, a punctuation model
-   trained for dictation, lists its 11 languages and needs an explicit
-   language instead of automatic detection. The Needs row at the top of an
+   expands to the full list. Both writing models show Many languages and work
+   with automatic language detection: Qwen3.5 0.8B publishes no per-language
+   list, and Vesper Quill 0.8B, a punctuation model trained for dictation in 21
+   languages, is built on it. The Needs row at the top of an
    open picker narrows both lists to models covering English, French or Hindi.
 2. Download the selected files. Downloading first flushes any pending selection
    and saves it, then downloads it; changing a selection alone only saves it

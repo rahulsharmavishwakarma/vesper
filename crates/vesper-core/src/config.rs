@@ -648,6 +648,22 @@ impl AppConfig {
 #[cfg(test)]
 mod tests {
     #[test]
+    fn every_built_in_writer_polishes_in_automatic_language_mode() {
+        use super::*;
+        for model in RewriteModel::ALL {
+            let mut config = AppConfig {
+                cleanup_enabled: true,
+                language: Language::Auto,
+                ..Default::default()
+            };
+            config.models.rewriter = model;
+            assert!(config.validate_writer_language().is_ok(), "{}", model.id());
+            config.language = Language::Hindi;
+            assert!(config.validate_writer_language().is_ok(), "{}", model.id());
+        }
+    }
+
+    #[test]
     fn a_download_locks_only_the_files_it_is_writing() {
         use super::*;
         let saved = AppConfig::default();

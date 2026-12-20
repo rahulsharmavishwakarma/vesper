@@ -260,10 +260,10 @@
       "source": "vendor-claim-unenumerated"
     },
     "rahulsharmavishwakarma/vesper-quill-0.8b": {
-      "languages": ["en", "hi", "de", "es", "fr", "it", "ja", "nl", "pl", "pt", "ru"],
-      "unrestricted": false,
-      "vendorClaim": "Model card (2026-12-16) lists 21 training languages: en, hi, bn, ta, te, kn, ml, mr, gu, pa, or, ur, de, es, fr, it, ja, nl, pl, pt, ru, plus romanized Hinglish and Tanglish. Only the 11 that are application languages are declared; the other Indic languages have no application language yet. Automatic language does not establish writer compatibility.",
-      "source": "vendor-claim-enumerated"
+      "languages": [],
+      "unrestricted": true,
+      "vendorClaim": "Owner decision 2026-12-21: allowed in every application mode, including automatic, like its base model Qwen3.5-0.8B (vendor claims 201 languages). Fine-tuned on 21 languages (model card 2026-12-16: en, hi, bn, ta, te, kn, ml, mr, gu, pa, or, ur, de, es, fr, it, ja, nl, pl, pt, ru) plus romanized Hinglish and Tanglish; other languages are untested until #474.",
+      "source": "owner-decision-base-model-claim"
     }
   }
 }
