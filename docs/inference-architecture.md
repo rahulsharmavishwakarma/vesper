@@ -256,10 +256,26 @@ flowchart LR
   failed live session means the final uses the original audio with a warning,
   and the frontend is not run again.
 
-## 7. Writer (Qwen3.5-0.8B)
+## 7. Writer (Qwen3.5-0.8B or Vesper Quill 0.8B)
 
 The writer runs after the final ASR transcript, through llama.cpp. Weights stay
 resident, and every pass gets a fresh context.
+
+Both built-in writers use the same `qwen35` runtime path. They differ only in
+the system message:
+
+| Writer            | System message                                                                                   | Formatting retry | Semantic analysis |
+| ----------------- | ------------------------------------------------------------------------------------------------ | ---------------- | ----------------- |
+| Qwen3.5 0.8B      | Preset instruction plus the hand-written editing rules and three examples (`nonthinking_prompt`) | Minimal, once    | Yes               |
+| Vesper Quill 0.8B | Preset instruction plus the short embedded-template rules it was trained on                      | No               | No                |
+
+Vesper Quill is a full fine-tune of Qwen3.5-0.8B trained on the app's own
+Minimal and Balanced prompts. The app builds its prompt in code, ChatML with the
+closed thinking block, because llama.cpp's built-in template renderer omits that
+block; `benchmarks/cleanup/vesper-quill-training-prompts.json` holds the
+training renderings and token IDs, and tests check the app text and the GGUF
+tokenizer against them. Automatic writing and the preserve-fillers sentence were
+not part of its training; they run but are unqualified (#474).
 
 ```mermaid
 flowchart TB
