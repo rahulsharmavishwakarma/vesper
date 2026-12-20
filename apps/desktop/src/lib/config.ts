@@ -311,6 +311,8 @@ const MODEL_LANGUAGES: Record<string, ModelLanguages> = (() => {
 interface WriterLanguages {
   languages: readonly Language[];
   unrestricted: boolean;
+  /** Short sentence for the Models page, from the manifest. */
+  summary?: string;
 }
 
 /** Built-in writer language support (models/languages.json writers section).
@@ -321,13 +323,17 @@ const MODEL_WRITER_LANGUAGES: Record<string, WriterLanguages> = (() => {
   const section = (languageManifest as unknown as Record<string, unknown>).writers;
   if (!section || typeof section !== 'object') return table;
   for (const [id, entry] of Object.entries(
-    section as Record<string, { languages: unknown; unrestricted: unknown }>,
+    section as Record<string, { languages: unknown; unrestricted: unknown; summary?: unknown }>,
   )) {
     if (!entry || typeof entry !== 'object') continue;
     const languages = Array.isArray(entry.languages)
       ? entry.languages.filter((code): code is Language => known.has(code as Language))
       : [];
-    table[id] = { languages, unrestricted: entry.unrestricted === true };
+    table[id] = {
+      languages,
+      unrestricted: entry.unrestricted === true,
+      summary: typeof entry.summary === 'string' ? entry.summary : undefined,
+    };
   }
   return table;
 })();
@@ -364,6 +370,16 @@ export function transcriptionLanguageError(config: AppConfig): string | null {
   const options = transcriptionLanguageOptions(config.models, config.computeBackend);
   if (options.some((option) => option.value === config.language)) return null;
   return `${config.models.customAsr?.name ?? catalogModel(config.models.asr)?.name ?? 'This speech model'} and the selected processing device support these languages: ${options.map((option) => option.label).join(', ')}.`;
+}
+
+/** Models page sentence describing a built-in writer's languages. */
+export function writerLanguageNote(id: string): string {
+  const writer = MODEL_WRITER_LANGUAGES[id];
+  if (writer?.summary) return writer.summary;
+  if (!writer || writer.unrestricted) return 'Many languages';
+  return writer.languages
+    .map((code) => LANGUAGE_OPTIONS.find((o) => o.value === code)?.label ?? code)
+    .join(', ');
 }
 
 export function writingLanguageError(config: AppConfig): string | null {

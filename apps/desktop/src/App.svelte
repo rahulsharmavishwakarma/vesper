@@ -28,6 +28,7 @@
     transcriptionLanguageOptions,
     transcriptionLanguageError,
     writingLanguageError,
+    writerLanguageNote,
     validateSettings,
     type AppConfig,
   } from './lib/config';
@@ -1162,7 +1163,7 @@
                   <p id="models-writer-language-help" class="note">
                     Writing languages: {draft.models.customRewriter
                       ? draft.models.customRewriter.languages?.join(', ') || 'Not declared'
-                      : 'Many languages (the vendor publishes no per-language list)'}.
+                      : writerLanguageNote(draft.models.rewriter)}.
                   </p>
                   {#if writerError}<p id="models-writer-language-error" class="error">
                       {writerError}
