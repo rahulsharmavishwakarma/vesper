@@ -192,6 +192,7 @@ if (states) {
   };
   window.previewCommands = [];
   window.previewPermissions = null;
+  let startingRecording = false;
   mockIPC(
     async (command, args) => {
       window.previewCommands.push(command);
@@ -296,6 +297,15 @@ if (states) {
         case 'open_privacy_settings':
           return null;
         case 'start_recording':
+          // `first-run-slow-start` keeps the start pending, as while a model
+          // loads; like the backend, it refuses a second start meanwhile.
+          if (startingRecording || runtime.busy)
+            throw 'Another operation is running. Stop or cancel it first.';
+          if (firstRunParams.has('first-run-slow-start')) {
+            startingRecording = true;
+            await new Promise((resolve) => setTimeout(resolve, 600));
+            startingRecording = false;
+          }
           Object.assign(runtime, {
             busy: true,
             stage: 'recording',

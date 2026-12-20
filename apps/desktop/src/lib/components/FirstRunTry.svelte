@@ -109,7 +109,9 @@
   }
 
   async function start() {
-    if (!ready || phase !== 'idle') return;
+    // `phase` only changes once the start resolves; a press meanwhile must not
+    // send a second start, which the backend refuses while one is in flight.
+    if (!ready || phase !== 'idle' || starting) return;
     error = null;
     clearLive();
     starting = (async () => {

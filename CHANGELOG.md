@@ -19,6 +19,8 @@ Nightly builds are not listed.
   longer fails with "Wait for the current operation before changing settings."
   during first-run setup or in Settings; recording, transcription and removal
   still hold it off.
+- Setup's **Try it** no longer shows "Vesper could not start listening" next to a
+  working recording when Record is pressed again while it is still starting.
 
 ### Security
 
