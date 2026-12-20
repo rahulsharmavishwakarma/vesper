@@ -9,6 +9,13 @@ Nightly builds are not listed.
 
 ## [Unreleased]
 
+### Fixed
+
+- Recording shortcuts can be changed while a model downloads. The field no
+  longer fails with "Wait for the current operation before changing settings."
+  during first-run setup or in Settings; recording, transcription and removal
+  still hold it off.
+
 ## [0.1.3] - 2026-12-05
 
 ### Added
