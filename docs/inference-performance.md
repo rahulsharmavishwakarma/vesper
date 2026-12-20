@@ -48,7 +48,7 @@ for current measurements and their scope.
 
 ## What this application does today
 
-The user-selected default is Cohere Transcribe INT8 through sherpa-onnx 2.0.1, with completed-recording CPU inference and Qwen writing cleanup. This preference is not a fastest-model claim. Selectable Nemotron 3.5 Q8 uses the official NeMo-Speech.cpp 0.1.0 C ABI and supports live partials. Parakeet v3 INT8 through `sherpa-onnx = 1.13.8` remains an offline CPU fallback. Cleanup uses Qwen3.5-0.8B Q4_0/Q8_0 through `llama-cpp-2 = 0.1.161`. Hugging Face profile selection changes compatible artifacts; it does not make an arbitrary architecture compatible with these runtimes.
+The user-selected default is Cohere Transcribe INT8 through sherpa-onnx 2.0.1, with completed-recording CPU inference and Qwen writing cleanup. This preference is not a fastest-model claim. Selectable Nemotron 3.5 Q8 uses the official NeMo-Speech.cpp 0.1.0 C ABI and supports live partials. Parakeet v3 INT8 through `sherpa-onnx = 1.13.8` remains an offline CPU fallback. Cleanup uses Qwen3.5-0.8B Q4_0/Q8_0 through `llama-cpp-2` 0.1.162, git-pinned to llama-cpp-rs `fb453e222e` (#485). Hugging Face profile selection changes compatible artifacts; it does not make an arbitrary architecture compatible with these runtimes.
 
 | Component       | Current behavior                                                                                                                                                                                                                                               | Consequence                                                                                                                                                                                                                                            |
 | --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -113,6 +113,26 @@ reviewed examples) and custom GGUF templates still bypass the cache. Reproduce
 with the ignored `measure_prefix_cache_on_transcripts` test and
 `VESPER_WRITER_INPUTS` (a JSON array of public transcripts).
 
+**Runtime upgrade check (#485, 21 December 2026).** Moving from llama-cpp-2
+0.1.161 (llama.cpp `d8123504`) to the git pin `fb453e222e` (llama.cpp
+`1579b025`), Qwen3.5-0.8B Q4_0 rewrote 40 public FLEURS references (24 en-US,
+8 de-DE, 8 hi-IN; lower-cased, punctuation removed) on CPU and Metal, both
+presets, cached and fresh, with the release profile on an Apple M5 Pro. Metal
+outputs were identical on both runtimes. On CPU 14 of 160 outputs changed,
+near-ties in greedy decoding in both directions; accepted outputs went 36 → 36
+(Minimal) and 31 → 32 (Balanced). Cached and fresh outputs matched in all 159
+pairs on each runtime. Median rewrite time fell on every arm:
+
+| Backend, preset | Uncached, old → new | Cached, old → new |
+| --------------- | ------------------: | ----------------: |
+| CPU, Minimal    |        476 → 423 ms |      279 → 232 ms |
+| CPU, Balanced   |        687 → 537 ms |      312 → 244 ms |
+| Metal, Minimal  |        249 → 206 ms |      212 → 163 ms |
+| Metal, Balanced |        258 → 230 ms |      202 → 179 ms |
+
+One run per arm on one machine; reproduce with the ignored
+`dump_cleanup_outputs` test on each revision.
+
 Until 6 November 2026 a profile save also cleared the cache. The profile
 revision advances after any dictation that uses a learned word, because its
 usage count is saved, so the next request re-prefilled the full prompt even
@@ -144,7 +164,7 @@ baseline overrides. Where a runner sanitizes inherited settings it removes
 both namespaces; recorded prior runtime environments remain historical input.
 Automatic-level qualification writes the same Vesper baseline switch.
 
-One build detail matters: `default-features = false` does **not** mean Metal is absent. The `llama-cpp-2` manifest had an Apple ARM target dependency enabling `metal` as reviewed for 0.1.156; not re-checked for the pinned 0.1.161. Application features forward `cuda`, `rocm`, and `vulkan`; there is no direct `sycl` feature in this release. Explicitly selecting an unavailable backend fails with a device-selection error. Automatic selection uses a detected native GPU or CPU; failed GPU initialization retries CPU and records its reason. [Pinned Rust binding manifest](https://docs.rs/crate/llama-cpp-2/0.1.156/source/Cargo.toml).
+One build detail matters: `default-features = false` does **not** mean Metal is absent. The `llama-cpp-2` manifest had an Apple ARM target dependency enabling `metal` as reviewed for 0.1.156; not re-checked for the current git pin. Application features forward `cuda`, `rocm`, and `vulkan`; there is no direct `sycl` feature in this release. Explicitly selecting an unavailable backend fails with a device-selection error. Automatic selection uses a detected native GPU or CPU; failed GPU initialization retries CPU and records its reason. [Pinned Rust binding manifest](https://docs.rs/crate/llama-cpp-2/0.1.156/source/Cargo.toml).
 
 NeMo-Speech.cpp 0.1.0 publishes CPU, CUDA, Vulkan, and Metal release packages. Vesper pins their bytes and hashes rather than treating a requested device string as evidence of availability. NVIDIA does not publish an MLX or ROCm Nemotron package: Apple uses Metal; the AMD profile uses Vulkan for speech and can use ROCm/HIP for Qwen cleanup.
 
