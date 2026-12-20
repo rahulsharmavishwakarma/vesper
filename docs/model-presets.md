@@ -189,8 +189,8 @@ maps the four-language checkpoint to the selected transducer files. The
 provides the selected non-streaming export. These presets run through the app's
 existing CPU adapter and finalize completed recordings.
 
-Cleanup uses llama-cpp-2 0.1.162 from llama-cpp-rs commit `fb453e222e` (#485), bundling
-llama.cpp revision `1579b02545274244eb159d204218d8dfab37baf0`. The probe below ran on the previous revision
+Cleanup uses llama-cpp-2 0.1.162 from Vesper's llama-cpp-rs fork (#485), bundling the
+official llama.cpp v1.2.0 release, revision `7b923e60af99239b876f33c192b736623ab573cf`. The probe below ran on the previous revision
 `d81235049384534c167caea52b85a694f6103d14`, whose
 [architecture table](https://github.com/ggml-org/llama.cpp/blob/d81235049384534c167caea52b85a694f6103d14/src/llama-arch.cpp)
 and [template formatter](https://github.com/ggml-org/llama.cpp/blob/d81235049384534c167caea52b85a694f6103d14/src/llama-chat.cpp)
