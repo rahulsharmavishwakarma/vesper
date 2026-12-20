@@ -121,10 +121,13 @@ test('writers rank on published instruction following within one harness', () =>
   assert.match(english[0].description, /^Best for English/);
   assert.equal(english[1].value, 'preset:hf-d152d789235fe4ec');
   assert.match(english[1].description, /^Published result/);
-  // Hindi: only the multilingual writer declares it; the others are tagged.
+  // Hindi: only the multilingual writers declare it; the others are tagged.
+  // Vesper Quill has no app-path evidence yet (#474), so Qwen still leads.
   const hindi = decorateWriterOptions(writers, 'hi');
   assert.equal(hindi[0].value, 'Qwen/Qwen3.5-0.8B');
-  assert.ok(hindi.slice(1).every((option) => option.disabled));
+  assert.equal(hindi[1].value, 'rahulsharmavishwakarma/vesper-quill-0.8b');
+  assert.ok(!hindi[1].disabled);
+  assert.ok(hindi.slice(2).every((option) => option.disabled));
   // The Models page keeps them selectable.
   const page = decorateWriterOptions(writers, 'hi', { lockUnavailable: false });
   assert.ok(page.every((option) => !option.disabled));

@@ -141,15 +141,22 @@ export const CLEANUP_MODELS = {
   'Qwen/Qwen3.5-0.8B': {
     runtime: 'llama_cpp',
     quantizations: ['q4_0', 'q8_0'],
+    sizeBytes: { q4_0: 563_036_064, q8_0: 833_592_096 },
+  },
+  'rahulsharmavishwakarma/vesper-quill-0.8b': {
+    runtime: 'llama_cpp',
+    quantizations: ['q4_0', 'q8_0'],
+    sizeBytes: { q4_0: 502_139_680, q8_0: 811_842_112 },
   },
 } as const;
 
 export type RewriteModel = keyof typeof CLEANUP_MODELS;
 
-/** Packaged GGUF files; sizes match the pinned artifacts manifest. */
+/** Packaged GGUF precisions. Each model's file sizes, in CLEANUP_MODELS, match
+ * the pinned artifacts manifest. */
 export const CLEANUP_QUANTIZATIONS = {
-  q4_0: { label: 'Q4 · Compact', sizeBytes: 563_036_064 },
-  q8_0: { label: 'Q8 · Higher precision', sizeBytes: 833_592_096 },
+  q4_0: { label: 'Q4 · Compact' },
+  q8_0: { label: 'Q8 · Higher precision' },
 } as const;
 
 /** Users never choose a precision: `automatic` picks the best qualified file,

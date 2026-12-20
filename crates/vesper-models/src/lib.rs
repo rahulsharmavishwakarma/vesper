@@ -339,6 +339,7 @@ fn selected_exact(config: &AppConfig) -> Result<Vec<Artifact>> {
                 || (file.role == "rewriter"
                     && config.cleanup_enabled
                     && config.models.custom_rewriter.is_none()
+                    && file.model_id.as_deref() == Some(config.models.rewriter.id())
                     && file.quantization.as_deref() == Some(quantization))
                 || (file.role == "audio_frontend"
                     && file
@@ -1274,6 +1275,35 @@ pub fn provenance(config: &AppConfig) -> serde_json::Value {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn each_writer_selects_only_its_own_pinned_file() {
+        for model in RewriteModel::ALL {
+            for (quantization, q8) in [
+                (RewriteQuantization::Automatic, false),
+                (RewriteQuantization::Q4_0, false),
+                (RewriteQuantization::Q8_0, true),
+            ] {
+                let mut config = AppConfig {
+                    compute_backend: ComputeBackend::Cpu,
+                    rewrite_quantization: quantization,
+                    ..Default::default()
+                };
+                config.models.rewriter = model;
+                let writers = selected(&config)
+                    .unwrap()
+                    .into_iter()
+                    .filter(|artifact| artifact.role == "rewriter")
+                    .collect::<Vec<_>>();
+                assert_eq!(writers.len(), 1, "{} {quantization:?}", model.id());
+                assert_eq!(writers[0].model_id.as_deref(), Some(model.id()));
+                assert_eq!(
+                    writers[0].relative_path,
+                    format!("{}/{}", model.artifact_directory(), model.artifact_file(q8))
+                );
+            }
+        }
+    }
 
     #[test]
     fn dedicated_asr_artifacts_are_complete_and_isolated_from_cleanup_quantization() {

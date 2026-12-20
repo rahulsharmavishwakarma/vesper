@@ -202,19 +202,35 @@ test('a pinned cleanup profile round trips through persisted settings', () => {
 });
 
 test('cleanup choices expose only packaged models and quantizations', () => {
-  assert.deepEqual(Object.keys(CLEANUP_MODELS), ['Qwen/Qwen3.5-0.8B']);
-  assert.equal(CLEANUP_MODELS['Qwen/Qwen3.5-0.8B'].runtime, 'llama_cpp');
-  assert.deepEqual(CLEANUP_MODELS['Qwen/Qwen3.5-0.8B'].quantizations, ['q4_0', 'q8_0']);
+  const writers = ['Qwen/Qwen3.5-0.8B', 'rahulsharmavishwakarma/vesper-quill-0.8b'];
+  assert.deepEqual(Object.keys(CLEANUP_MODELS), writers);
   assert.deepEqual(
     CLEANUP_MODEL_OPTIONS.map((option) => option.value),
-    ['Qwen/Qwen3.5-0.8B'],
+    writers,
   );
+  // Each writer's sizes are the pinned artifacts the installer downloads.
+  const pinned = JSON.parse(
+    readFileSync(new URL('../../../../models/artifacts.json', import.meta.url), 'utf8'),
+  ).filter((artifact) => artifact.role === 'rewriter');
+  for (const id of writers) {
+    const model = CLEANUP_MODELS[id];
+    assert.equal(model.runtime, 'llama_cpp');
+    assert.deepEqual(model.quantizations, ['q4_0', 'q8_0']);
+    for (const quantization of model.quantizations) {
+      const file = pinned.filter(
+        (artifact) =>
+          (artifact.modelId ?? 'Qwen/Qwen3.5-0.8B') === id &&
+          artifact.quantization === quantization,
+      );
+      assert.equal(file.length, 1, `${id} ${quantization}`);
+      assert.equal(model.sizeBytes[quantization], file[0].sizeBytes);
+    }
+  }
   // Users never choose a precision; Automatic resolves to the qualified Q4 file.
   assert.equal(defaultSettings().rewriteQuantization, 'automatic');
   assert.equal(resolvedRewriteQuantization('automatic'), 'q4_0');
   assert.equal(resolvedRewriteQuantization('q8_0'), 'q8_0');
-  assert.equal(CLEANUP_QUANTIZATIONS.q4_0.sizeBytes, 563_036_064);
-  assert.equal(CLEANUP_QUANTIZATIONS.q8_0.sizeBytes, 833_592_096);
+  assert.deepEqual(Object.keys(CLEANUP_QUANTIZATIONS), ['q4_0', 'q8_0']);
 
   const unsupported = defaultSettings();
   unsupported.models.rewriter = 'research-only/model';

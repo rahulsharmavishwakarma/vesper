@@ -111,6 +111,40 @@
       "picker_blurb": "Small multilingual writing model that preserves transcript meaning"
     },
     {
+      "id": "rahulsharmavishwakarma/vesper-quill-0.8b",
+      "name": "Vesper Quill 0.8B",
+      "role": "text_reconstruction",
+      "status": "optional",
+      "description": "Punctuation and capitalization for dictated text in 21 languages, plus romanized Hinglish and Tanglish. A full fine-tune of Qwen3.5-0.8B trained not to answer, translate, summarize or add words. App-path qualification is pending (#474).",
+      "source_url": "https://huggingface.co/rahulsharmavishwakarma/vesper-quill-0.8b",
+      "license": "Apache-2.0",
+      "base_model": "Qwen/Qwen3.5-0.8B (Apache-2.0)",
+      "proposed_runtime": "llama.cpp through llama-cpp-2",
+      "runtime_integrated": true,
+      "thinking_enabled": false,
+      "artifact_repository": "rahulsharmavishwakarma/vesper-quill-0.8b-GGUF",
+      "artifact_revision": "ceb1029725f444419a157bf41e6920cc790df312",
+      "artifacts": [
+        {
+          "filename": "vesper-quill-0.8b-Q4_0.gguf",
+          "size_bytes": 502139680,
+          "sha256": "6c0647500c3b7b361f5ea07a6b9af89dad44f6632178e01c56c3021bf97e660b",
+          "url": "https://huggingface.co/rahulsharmavishwakarma/vesper-quill-0.8b-GGUF/resolve/ceb1029725f444419a157bf41e6920cc790df312/vesper-quill-0.8b-Q4_0.gguf",
+          "quantization": "q4_0"
+        },
+        {
+          "filename": "vesper-quill-0.8b-Q8_0.gguf",
+          "size_bytes": 811842112,
+          "sha256": "dd2e6dfbd2f7f8ce11a0478f6d4879a8e9887689f5192e5cb7f7fe37b15d9d29",
+          "url": "https://huggingface.co/rahulsharmavishwakarma/vesper-quill-0.8b-GGUF/resolve/ceb1029725f444419a157bf41e6920cc790df312/vesper-quill-0.8b-Q8_0.gguf",
+          "quantization": "q8_0"
+        }
+      ],
+      "artifact_notes": "Exact executable installation metadata is maintained in artifacts.json. Runs on the model's embedded chat template with the app's system prompt, the prompt it was trained on. Download size is not application RAM.",
+      "creator": "Vesper",
+      "picker_blurb": "Punctuation for dictation in 21 languages, trained not to rewrite"
+    },
+    {
       "id": "Qwen/Qwen3-ASR-0.6B",
       "name": "Qwen3-ASR 0.6B",
       "role": "speech_recognition",
