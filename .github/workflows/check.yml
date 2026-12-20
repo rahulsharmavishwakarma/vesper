@@ -151,10 +151,16 @@ jobs:
           enable-cache: false
       - name: Install Rust
         run: rustup show active-toolchain
+      # Native build caches (llama.cpp's CMakeCache) record Homebrew paths, so a
+      # cache saved on an older runner image breaks the build on a newer one.
+      - name: Identify the runner image
+        id: image
+        run: echo "version=${ImageOS:-unknown}-${ImageVersion:-unknown}" >> "$GITHUB_OUTPUT"
       - name: Cache Cargo registry and dependency builds
         uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
           shared-key: rust-macos
+          key: ${{ steps.image.outputs.version }}
           # Only main saves, so pull requests restore without churning the
           # shared 10 GB repository cache.
           save-if: ${{ github.ref == 'refs/heads/main' }}

@@ -48,7 +48,11 @@ The `Rust (macOS)` job (the slowest check, about 25 minutes cold) restores a
 pushes to `main` so pull requests never churn the shared repository cache (10 GB
 limit). It builds with `CARGO_INCREMENTAL=0` and
 `CARGO_PROFILE_DEV_DEBUG=line-tables-only` because CI never debugs these
-artifacts. The MLX Swift packages (about 8 minutes from scratch) are cached the
+artifacts. The cache key includes the runner image (`ImageOS` and
+`ImageVersion`): llama.cpp's cached CMake configuration records Homebrew paths,
+and a cache saved on the 20261111 macOS 15 image broke every Rust build on the
+20261207 image (`OpenSSL::SSL` not found) from 10 December 2026 until the key
+changed. A new runner image therefore starts one cold build. The MLX Swift packages (about 8 minutes from scratch) are cached the
 same way, in `.tooling/mlx-build`, saved only from `main`. The cache key changes
 with the Swift manifest and lockfile, the MLX Audio patches, the build scripts and
 the Xcode version, and any of those starts a cold build because the patched
