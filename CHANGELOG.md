@@ -9,6 +9,11 @@ Nightly builds are not listed.
 
 ## [Unreleased]
 
+### Security
+
+- serde_json 1.0.157 fixes RUSTSEC-2026-0649, RUSTSEC-2026-0650 and
+  RUSTSEC-2026-0659 (JSON parsing and `RawValue` validation).
+
 ## [0.1.3] - 2026-12-05
 
 ### Added
