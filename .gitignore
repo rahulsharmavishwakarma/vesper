@@ -3,7 +3,6 @@
 # Extra Cargo build directories (CARGO_TARGET_DIR=target-<name>) used to keep
 # isolated builds, e.g. a patched native runtime, apart from /target/.
 /target-*/
-/tests/glib-backport/target/
 node_modules/
 build/
 dist/
