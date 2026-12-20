@@ -13,6 +13,13 @@ Nightly builds are not listed.
 
 - Vesper now runs on Tauri 2.13, with the 2.9 dialog plugin.
 
+### Fixed
+
+- Recording shortcuts can be changed while a model downloads. The field no
+  longer fails with "Wait for the current operation before changing settings."
+  during first-run setup or in Settings; recording, transcription and removal
+  still hold it off.
+
 ### Security
 
 - serde_json 1.0.157 fixes RUSTSEC-2026-0649, RUSTSEC-2026-0650 and
