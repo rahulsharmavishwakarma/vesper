@@ -75,10 +75,9 @@ need:
 | `Rust (macOS)`                                  | documentation, Markdown, notebooks, the Pages `site/`, Python benchmark projects, files only other workflows or GitHub read (below), an npm manifest or lockfile change that touches no `@tauri-apps/*` package, or the browser-only frontend (`apps/desktop/src/`, `apps/desktop/tests/`, Playwright/ESLint config)      |
 | `Browser regressions`                           | documentation, Markdown, notebooks, `site/`, Python benchmark projects, the root `pyproject.toml`/`uv.lock` and exported benchmark requirements, files only other workflows or GitHub read, or Rust/native-only paths (`crates/`, `native/`, `patches/`, `vendor/`, `apps/desktop/src-tauri/`, Cargo and toolchain files) |
 | `Python benchmarks (â€¦)`                         | anything other than a benchmark project, its exported requirements, the root `pyproject.toml`/`uv.lock` or the `Makefile`                                                                                                                                                                                                 |
-| GLib backport step in `Dependencies`            | anything other than `vendor/glib/`, `tests/glib-backport/`, Cargo manifests and lockfile, the toolchain file, `scripts/audit-rust.py`/`test_rust_audit.py` or the `Makefile`                                                                                                                                              |
 | npm audit step in `Dependencies`                | anything other than `package.json`, `apps/desktop/package.json`, `package-lock.json`, `.npmrc` or `.nvmrc`                                                                                                                                                                                                                |
 | Python contributor audit step in `Dependencies` | anything other than the root `pyproject.toml`, `uv.lock` or the `Makefile`                                                                                                                                                                                                                                                |
-| RustSec audit steps in `Dependencies`           | anything other than the GLib step's inputs, a `Cargo.toml` or `.cargo/`                                                                                                                                                                                                                                                   |
+| RustSec audit steps in `Dependencies`           | anything other than a `Cargo.toml`, `Cargo.lock`, the toolchain file, `.cargo/`, `scripts/audit-rust.py`/`test_rust_audit.py` or the `Makefile`                                                                                                                                                                           |
 
 The rules list what each job can ignore, so a path nobody anticipated still runs
 the job. Rust embeds files from `models/` and `benchmarks/`, so those always run
@@ -104,12 +103,8 @@ Changing `check.yml`, `security.yml` or the scope script runs everything, and so
 `main`, release tags, merge-queue entries, manual runs, the weekly security
 schedule and any pull request whose file list comes back empty. `Frontend and
 repository hygiene`, `Dependencies` and `Secrets` always run; inside
-`Dependencies` only the GLib backport regression is scoped. That step installs
-GLib's development files from the Ubuntu mirror, its only network-bound part:
-over 40 runs before scoping it took a median of 0.5 min but 2.5 min at the 90th
-percentile, once 6 min 42 s for 4.7 MB and once a 20-minute hang. It now retries
-`apt` with 30-second timeouts and is capped at 8 minutes, so a bad mirror fails
-fast and can be re-run.
+`Dependencies` each audit step is scoped to its own inputs (see
+[dependency audits on pull requests](#dependency-audits-on-pull-requests)).
 
 Skipping uses a job-level `if:`, never workflow `paths:` filters: GitHub reports a
 job skipped by its condition as successful, so required checks still pass, while
@@ -210,13 +205,10 @@ CodeQL runs through GitHub's default code-scanning setup (repository Settings â†
 Code security, not a workflow file). It scans Actions, C/C++, JavaScript/TypeScript,
 Python and Rust on pull requests, `main` pushes and weekly. It finds flaws in
 this repository's own code, which the dependency, secret and workflow linters do
-not cover. It is not a required check. Fix alerts in our code. Alerts in
-`vendor/glib` are dismissed with a recorded reason, not edited, because that
-directory is gtk-rs `glib` 0.18.5 kept only for the RUSTSEC-2024-0429 backport,
-its provenance is verified byte for byte, and only Tauri's Linux GTK/WebKit stack
-compiles it, not the macOS app. Dismissals and their reasons are in
-[issue #305](https://github.com/rahulsharmavishwakarma/vesper/issues/305). The
-directory goes away once that stack moves to `glib` 0.20 or newer.
+not cover. It is not a required check. Fix alerts in our code. Alerts in the
+former `vendor/glib` backport were dismissed with a recorded reason in
+[issue #305](https://github.com/rahulsharmavishwakarma/vesper/issues/305); that
+directory was removed in December 2026 when Tauri 2.13 moved to `glib` 0.22.
 
 Job names above are an API contract for the required-checks ruleset: renaming a
 required job leaves pull requests waiting for a check that never reports, so
@@ -480,26 +472,20 @@ port, not a claim of upstream compatibility. Version 5.10.0 was yanked; 5.10.1
 is the candidate validated here. Historical benchmark reports retain their
 original runtime versions and measurements.
 
-Tauri 2's Linux GTK3 graph still requires GLib 0.18. The workspace now resolves
-it to [maintained GLib 0.18.5 source](../patches/glib/README.md), with the upstream
-mutable out-pointer fix. Both original metadata and MIT notices are retained;
-the package version is not relabeled. GLib remains absent from the macOS target
-graph. The optimized standalone iterator regression runs in the Linux security
-job before its audit.
+From October to December 2026, Tauri 2's Linux GTK3 graph required GLib 0.18,
+so the workspace patched it to a vendored, hash-verified GLib 0.18.5 with the
+upstream mutable out-pointer fix, and the audit wrapper ignored
+RUSTSEC-2024-0429 only for that verified source. Tauri 2.13 (December 2026) moved
+the Linux stack to `glib` 0.22, which the advisory lists as patched (>= 0.20), so
+the vendored source, its provenance, the standalone regression crate and the
+ignore were removed. The lockfile now holds only registry `glib` 0.22.11, and a
+unit test fails if a `glib` below 0.20 or a `[patch]` section returns.
 
-Cargo-audit does not match crates.io advisories against local path packages.
-Run `make audit-rust`, which verifies every vendor file hash, the Cargo patch,
-lockfile and actual resolved package path **before** applying the owner-approved
-exception. Modified, missing, extra, symlinked, registry or duplicate GLib source
-fails verification. The wrapper restores only GLib's original crates.io identity
-and checksum in a temporary audit-only lockfile, then runs `cargo audit --file
-<temporary-lock> --deny unsound --ignore RUSTSEC-2024-0429`. The actual build
-lockfile remains untouched. This deliberately preserves matching against every
-other present or future GLib advisory; a synthetic second advisory tests that
-failure with the real client. Unmaintained-crate warnings remain visible;
-all other vulnerabilities and unsoundness findings remain fatal. Direct
-cargo-audit omits both source verification and GLib registry-advisory coverage
-and is not a substitute for this wrapper.
+`make audit-rust` runs `cargo audit --file Cargo.lock --deny unsound` with the
+single scoped ignore below, after verifying the lockfile shape that ignore is
+valid for. Unmaintained-crate warnings remain visible; all other vulnerabilities
+and unsoundness findings are fatal. A synthetic GLib advisory checks, with the
+real client, that new advisories fail the audit.
 
 Earlier scoped ignores covered the zip extraction advisories
 (RUSTSEC-2026-0367/0368/0369, issue #161) and the zstd advisories
@@ -529,11 +515,6 @@ shows exactly webpki-roots 0.26.11 used only by ureq 2.12.1, itself used only by
 sherpa-onnx-sys, and refuses any other webpki-roots below 1.0.10 before auditing.
 Remove the ignore and guard when sherpa-onnx-sys moves to ureq 3.
 
-The end-of-file formatter excludes only GLib's upstream `LICENSE` and
-`.cargo_vcs_info.json`, preserving their original end-of-file whitespace. Their hashes
-remain enforced by the source guard; secret and dependency scans still include
-the vendor tree.
-
 The Python audit does not use advisory exceptions. Both package audits must
 pass independently of model qualification. The [compatibility validation](validation/dependency-security-compat-2026-09-19.md)
 records the security regressions and model checks. See the patch READMEs for update and
@@ -541,8 +522,7 @@ removal conditions. Do not replace the checks with `continue-on-error` or a glob
 
 Primary sources: [Microsoft's pinned dependency contract](https://github.com/microsoft/VibeVoice/blob/1541f590c7099820f10ea012f48d2399282df69f/pyproject.toml),
 [Transformers 5.10.1](https://github.com/huggingface/transformers/releases/tag/v5.10.1),
-[RustSec advisory](https://rustsec.org/advisories/RUSTSEC-2024-0429.html), and
-[upstream GLib fix](https://github.com/gtk-rs/gtk-rs-core/commit/05dff0ee696f9bcd8617cd48c4b812d046d440cb).
+and the [RustSec advisory](https://rustsec.org/advisories/RUSTSEC-2024-0429.html).
 
 ## Optional browser-preview container
 

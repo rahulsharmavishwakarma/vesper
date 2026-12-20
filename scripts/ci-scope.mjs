@@ -63,12 +63,10 @@ const browserIrrelevant = [
   /^crates\//,
   /^native\//,
   /^patches\//,
-  /^vendor\//,
   /^apps\/desktop\/src-tauri\//,
   /^Cargo\.(toml|lock)$/,
   /^rust-toolchain\.toml$/,
   /^deny\.toml$/,
-  /^tests\/glib-backport\//,
   /^benchmarks\/asr\/hash-probe\//,
 ];
 
@@ -79,18 +77,6 @@ const pythonAuditInputs = [
   /^benchmarks\/asr\/[^/]*requirements\.txt$/,
   /^pyproject\.toml$/,
   /^uv\.lock$/,
-  /^Makefile$/,
-];
-
-// The GLib backport regression builds tests/glib-backport against system GLib
-// with the patched vendored crate; installing GLib's development files from the
-// Ubuntu mirror is the slow, unreliable part (#298).
-const glibInputs = [
-  /^vendor\/glib\//,
-  /^tests\/glib-backport\//,
-  /^Cargo\.(toml|lock)$/,
-  /^rust-toolchain\.toml$/,
-  /^scripts\/(audit-rust|test_rust_audit)\.py$/,
   /^Makefile$/,
 ];
 
@@ -107,7 +93,14 @@ const everything = [
 const auditInputs = {
   npm_audit: [/^(apps\/desktop\/)?package\.json$/, /^package-lock\.json$/, /^\.n(pm|vm)rc$/],
   python_audit: [/^pyproject\.toml$/, /^uv\.lock$/, /^Makefile$/],
-  rust_audit: [...glibInputs, /(^|\/)Cargo\.toml$/, /^\.cargo\//],
+  rust_audit: [
+    /(^|\/)Cargo\.toml$/,
+    /^Cargo\.lock$/,
+    /^rust-toolchain\.toml$/,
+    /^\.cargo\//,
+    /^scripts\/(audit-rust|test_rust_audit)\.py$/,
+    /^Makefile$/,
+  ],
 };
 
 const normalize = (files) => files.map((file) => file.trim()).filter(Boolean);
@@ -183,13 +176,11 @@ function needsRust(files, readFile) {
 // does not exist there. Without it, npm manifest changes always run Rust.
 export function ciScope(files, { pullRequest = true, readFile } = {}) {
   const changed = normalize(files);
-  if (checksEverything(changed, pullRequest))
-    return { rust: true, browser: true, python: true, glib: true };
+  if (checksEverything(changed, pullRequest)) return { rust: true, browser: true, python: true };
   return {
     rust: needsRust(changed, readFile),
     browser: needs(changed, browserIrrelevant),
     python: changed.some((file) => pythonAuditInputs.some((pattern) => pattern.test(file))),
-    glib: changed.some((file) => glibInputs.some((pattern) => pattern.test(file))),
   };
 }
 
