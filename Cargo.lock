@@ -2357,7 +2357,7 @@ checksum = "47d9d19d1d6efa0109d2f65ff4c85cddd50bd572e5a00127ab10987290bcefae"
 [[package]]
 name = "llama-cpp-2"
 version = "0.1.162"
-source = "git+https://github.com/utilityai/llama-cpp-rs?rev=fb453e222eb4be31d09e9908af2e3124495bcc3e#fb453e222eb4be31d09e9908af2e3124495bcc3e"
+source = "git+https://github.com/rahulsharmavishwakarma/llama-cpp-rs?rev=d30ae0107c5a973b98ef09d70e8bf501fd372faa#d30ae0107c5a973b98ef09d70e8bf501fd372faa"
 dependencies = [
  "enumflags2",
  "llama-cpp-sys-2",
@@ -2369,7 +2369,7 @@ dependencies = [
 [[package]]
 name = "llama-cpp-sys-2"
 version = "0.1.162"
-source = "git+https://github.com/utilityai/llama-cpp-rs?rev=fb453e222eb4be31d09e9908af2e3124495bcc3e#fb453e222eb4be31d09e9908af2e3124495bcc3e"
+source = "git+https://github.com/rahulsharmavishwakarma/llama-cpp-rs?rev=d30ae0107c5a973b98ef09d70e8bf501fd372faa#d30ae0107c5a973b98ef09d70e8bf501fd372faa"
 dependencies = [
  "cc",
  "cmake",

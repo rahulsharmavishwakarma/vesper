@@ -23,7 +23,7 @@ serde.workspace = true
 serde_json.workspace = true
 thiserror.workspace = true
 sherpa-onnx = "=2.0.1"
-llama-cpp-2 = { git = "https://github.com/utilityai/llama-cpp-rs", rev = "fb453e222eb4be31d09e9908af2e3124495bcc3e", default-features = false, features = ["mtmd"] }
+llama-cpp-2 = { git = "https://github.com/rahulsharmavishwakarma/llama-cpp-rs", rev = "d30ae0107c5a973b98ef09d70e8bf501fd372faa", default-features = false, features = ["mtmd"] }
 encoding_rs = "0.8"
 unicode-segmentation = "1.13"
 tempfile.workspace = true
