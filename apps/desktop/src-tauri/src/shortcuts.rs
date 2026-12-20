@@ -66,7 +66,7 @@ pub fn begin_shortcut_recording(
         return Err("Invalid shortcut editing session.".into());
     }
     let _gate = storage.operation_gate.lock().map_err(|e| e.to_string())?;
-    storage.runtime.require_idle()?;
+    storage.runtime.require_shortcut_edit_idle()?;
     crate::dictation::require_shortcut_edit_idle(&storage)?;
     storage
         .shortcut_recorder
@@ -101,7 +101,7 @@ pub fn capture_event(app: &tauri::AppHandle, shortcut: &Shortcut, event: Shortcu
         .is_some_and(|window| window.is_focused().unwrap_or(false));
     let storage = app.state::<crate::AppStorage>();
     let focused = focused
-        && storage.runtime.require_idle().is_ok()
+        && storage.runtime.require_shortcut_edit_idle().is_ok()
         && crate::dictation::require_shortcut_edit_idle(&storage).is_ok();
     let action = match storage.shortcut_recorder.lock() {
         Ok(mut recorder) => recorder.route(shortcut.id(), event == ShortcutState::Pressed, focused),
