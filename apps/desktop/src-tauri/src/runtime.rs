@@ -618,6 +618,21 @@ mod tests {
     }
 
     #[test]
+    fn shortcuts_may_be_edited_during_a_download_but_not_other_operations() {
+        let runtime = Runtime::default();
+        assert_eq!(runtime.require_shortcut_edit_idle(), Ok(()));
+        runtime.begin("installing", "Preparing").unwrap();
+        runtime.begin_download("op", Some("Qwen/Qwen3.5-0.8B".into()), None);
+        assert_eq!(runtime.require_shortcut_edit_idle(), Ok(()));
+        runtime.finish(&Ok::<(), String>(()));
+        for stage in ["recording", "removing"] {
+            runtime.begin(stage, "Working").unwrap();
+            assert!(runtime.require_shortcut_edit_idle().is_err(), "{stage}");
+            runtime.finish(&Ok::<(), String>(()));
+        }
+    }
+
+    #[test]
     fn operations_exclude_each_other_and_idle_cancel_is_a_noop() {
         let runtime = Runtime::default();
         assert!(!runtime.cancel_and_take_recording().unwrap().0);
@@ -1391,6 +1406,11 @@ impl Runtime {
         } else {
             Err("Wait for the current operation before changing settings.".into())
         }
+    }
+    /// Editing a recording shortcut changes no model file, so a running model
+    /// download does not block it; recording, transcription and removal do.
+    pub fn require_shortcut_edit_idle(&self) -> Result<(), String> {
+        self.require_idle_or_download().map(|_| ())
     }
     /// The model a running download is writing, when its target is known.
     /// `None` while idle, before `begin_download` names the target, or for a
