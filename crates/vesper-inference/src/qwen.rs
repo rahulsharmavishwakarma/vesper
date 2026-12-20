@@ -523,7 +523,7 @@ impl Rewriter {
         }
         // llama_decode may return before asynchronous device work completes.
         // The next sampler requires these logits too; fence at that boundary.
-        let _ = context.get_logits_ith(batch.n_tokens() - 1);
+        let _ = context.logits_ith(batch.n_tokens() - 1);
         metrics.prefill_us = micros(prefill_started).saturating_sub(metrics.snapshot_us);
         metrics.retained_cache_bytes = self
             .prefix_states
