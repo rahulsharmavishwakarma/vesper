@@ -48,7 +48,11 @@ The `Rust (macOS)` job (the slowest check, about 25 minutes cold) restores a
 pushes to `main` so pull requests never churn the shared repository cache (10 GB
 limit). It builds with `CARGO_INCREMENTAL=0` and
 `CARGO_PROFILE_DEV_DEBUG=line-tables-only` because CI never debugs these
-artifacts. The MLX Swift packages (about 8 minutes from scratch) are cached the
+artifacts. It sets `CMAKE_DISABLE_FIND_PACKAGE_OpenSSL=ON`, which the
+`llama-cpp-sys-2` build script forwards to CMake: the runner's Homebrew
+`openssl@4` is found without an `OpenSSL::SSL` target, so llama.cpp's HTTPS helper
+fails to configure, and Vesper never uses llama.cpp's HTTP client. The release and
+nightly workflows build the same crate and do not set it yet. The MLX Swift packages (about 8 minutes from scratch) are cached the
 same way, in `.tooling/mlx-build`, saved only from `main`. The cache key changes
 with the Swift manifest and lockfile, the MLX Audio patches, the build scripts and
 the Xcode version, and any of those starts a cold build because the patched

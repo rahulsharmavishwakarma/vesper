@@ -135,6 +135,10 @@ jobs:
       CARGO_INCREMENTAL: '0'
       CARGO_PROFILE_DEV_DEBUG: line-tables-only
       DEVELOPER_DIR: /Applications/Xcode_26.3.app/Contents/Developer
+      # llama.cpp's HTTPS helper links OpenSSL::SSL, which CMake cannot create from
+      # the runner's Homebrew openssl@4, so its configure step fails. Vesper
+      # downloads models itself and never uses llama.cpp's HTTP client.
+      CMAKE_DISABLE_FIND_PACKAGE_OpenSSL: 'ON'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
