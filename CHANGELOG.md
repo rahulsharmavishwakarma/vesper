@@ -13,6 +13,11 @@ Nightly builds are not listed.
 
 - Vesper now runs on Tauri 2.13, with the 2.9 dialog plugin.
 
+### Fixed
+
+- Setup's **Try it** no longer shows "Vesper could not start listening" next to a
+  working recording when Record is pressed again while it is still starting.
+
 ### Security
 
 - serde_json 1.0.157 fixes RUSTSEC-2026-0649, RUSTSEC-2026-0650 and
