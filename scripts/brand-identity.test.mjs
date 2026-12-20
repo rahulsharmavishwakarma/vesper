@@ -156,7 +156,7 @@ test('the macOS menu bar uses only the canonical still bird as a template', () =
   assert.equal(png[25], 6, 'template retains alpha');
   const tray = read('apps/desktop/src-tauri/src/menu_bar.rs');
   assert.match(tray, /include_image!\("icons\/menu-bar-template\.png"\)/);
-  assert.match(tray, /builder\.icon\(MENU_BAR_ICON\)\.icon_as_template\(true\)/);
+  assert.match(tray, /builder\.icon_templated\(MENU_BAR_ICON\)/);
   assert.doesNotMatch(tray, /\.title\(|\.set_title\(/);
   assert.match(tray, /\.tooltip\(format!\("Vesper —/);
   assert.match(tray, /\.show_menu_on_left_click\(true\)/);

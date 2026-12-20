@@ -126,13 +126,9 @@ Known upstream blockers and failing gates are documented in
 a successful contributor audit does not imply that optional inference packages
 are free of advisories.
 
-Run `make audit-rust` for Rust security checks. It verifies the maintained GLib
-source and actual Cargo resolution, then audits a temporary registry-equivalent
-lockfile with only the verified, repaired advisory excepted. Direct `cargo
-audit` misses crates.io advisory coverage for this path dependency. The
-Linux-only optimized regression is `make test-glib-backport`; install system
-GLib development files and pkg-config first. See the [backport maintenance
-procedure](../patches/glib/README.md) before updating vendor files or provenance.
+Run `make audit-rust` for Rust security checks. It runs the strict RustSec
+audit of `Cargo.lock`, with the one scoped exception described in
+[dependency security status](ci-and-releases.md#dependency-security-status-and-upstream-limits).
 
 The VibeVoice research probe, its environment and compatibility patch were
 removed on 27 October 2026 because Vesper does not support VibeVoice models. Its dated validation reports were removed in #353; Git history keeps them.

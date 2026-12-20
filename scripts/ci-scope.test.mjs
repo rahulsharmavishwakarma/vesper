@@ -2,14 +2,13 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { auditScope, ciScope } from './ci-scope.mjs';
 
-const all = { rust: true, browser: true, python: true, glib: true };
+const all = { rust: true, browser: true, python: true };
 
 test('documentation-only pull requests skip the heavy jobs', () => {
   assert.deepEqual(ciScope(['docs/user-guide.md', 'README.md', 'notebooks/a.ipynb']), {
     rust: false,
     browser: false,
     python: false,
-    glib: false,
   });
 });
 
@@ -18,14 +17,13 @@ test('frontend changes run the browser suite only', () => {
     rust: false,
     browser: true,
     python: false,
-    glib: false,
   });
 });
 
 test('native changes run Rust only', () => {
   assert.deepEqual(
     ciScope(['crates/vesper-core/src/lib.rs', 'native/mlx/Package.resolved', 'Cargo.lock']),
-    { rust: true, browser: false, python: false, glib: true },
+    { rust: true, browser: false, python: false },
   );
 });
 
@@ -39,7 +37,6 @@ test('Python benchmark projects run only the benchmark audits', () => {
     rust: false,
     browser: false,
     python: true,
-    glib: false,
   });
   for (const file of [
     'uv.lock',
@@ -51,11 +48,7 @@ test('Python benchmark projects run only the benchmark audits', () => {
 
 test('shared or unknown paths run Rust and the browser suite', () => {
   for (const file of ['package-lock.json', 'scripts/desktop.mjs', 'something/new.txt'])
-    assert.deepEqual(
-      ciScope([file]),
-      { rust: true, browser: true, python: false, glib: false },
-      file,
-    );
+    assert.deepEqual(ciScope([file]), { rust: true, browser: true, python: false }, file);
 });
 
 test('changes to the check workflows or the scope script run everything', () => {
@@ -79,11 +72,7 @@ test('files only other workflows or GitHub read skip Rust and the browser suite'
     'scripts/build-site.mjs',
     'scripts/build-site.test.mjs',
   ])
-    assert.deepEqual(
-      ciScope([file]),
-      { rust: false, browser: false, python: false, glib: false },
-      file,
-    );
+    assert.deepEqual(ciScope([file]), { rust: false, browser: false, python: false }, file);
 });
 
 test('root Python tooling skips the browser suite but keeps Rust', () => {
@@ -92,11 +81,7 @@ test('root Python tooling skips the browser suite but keeps Rust', () => {
     'uv.lock',
     'benchmarks/asr/audio-frontend-requirements.txt',
   ])
-    assert.deepEqual(
-      ciScope([file]),
-      { rust: true, browser: false, python: true, glib: false },
-      file,
-    );
+    assert.deepEqual(ciScope([file]), { rust: true, browser: false, python: true }, file);
 });
 
 const manifest = (devDependencies, extra = {}) =>
@@ -127,7 +112,7 @@ test('npm changes run Rust only when a Tauri package or a non-dependency field c
       'node_modules/vite/node_modules/esbuild': { version: '1.0.1' },
     }),
   };
-  assert.deepEqual(scope(devOnly), { rust: false, browser: true, python: false, glib: false });
+  assert.deepEqual(scope(devOnly), { rust: false, browser: true, python: false });
 
   const tauri = {
     'package-lock.json': lock({
@@ -175,17 +160,6 @@ test('non-pull-request events and empty file lists run everything', () => {
   assert.deepEqual(ciScope(['', ' ']), all);
 });
 
-test('only GLib, Cargo and audit-script changes run the GLib backport test', () => {
-  for (const file of [
-    'vendor/glib/src/value.rs',
-    'tests/glib-backport/src/lib.rs',
-    'scripts/audit-rust.py',
-  ])
-    assert.equal(ciScope([file]).glib, true, file);
-  for (const file of ['crates/vesper-core/src/lib.rs', 'apps/desktop/src/App.svelte', 'docs/a.md'])
-    assert.equal(ciScope([file]).glib, false, file);
-});
-
 const noAudits = { npm_audit: false, python_audit: false, rust_audit: false };
 
 test('pull requests run only the dependency audits whose inputs they change', () => {
@@ -204,7 +178,7 @@ test('pull requests run only the dependency audits whose inputs they change', ()
     ['pyproject.toml', 'python_audit'],
     ['Cargo.lock', 'rust_audit'],
     ['crates/vesper-core/Cargo.toml', 'rust_audit'],
-    ['vendor/glib/src/value.rs', 'rust_audit'],
+    ['rust-toolchain.toml', 'rust_audit'],
     ['scripts/audit-rust.py', 'rust_audit'],
   ])
     assert.deepEqual(auditScope([file]), { ...noAudits, [audit]: true }, file);
