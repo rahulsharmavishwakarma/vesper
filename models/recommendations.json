@@ -15,7 +15,33 @@
         "harness": "Qwen’s own evaluation",
         "url": "https://huggingface.co/Qwen/Qwen3.5-0.8B"
       },
-      "local": "Vesper tested it end to end for keeping your meaning."
+      "local": "Vesper tested it end to end for keeping your meaning.",
+      "meaning": {
+        "value": 93.2,
+        "set": "FLEURS held-out dev and test, 8,749 sentences in 21 languages: outputs passing the meaning check",
+        "harness": "Vesper Quill Bench, measured outside the app",
+        "url": "https://huggingface.co/datasets/rahulsharmavishwakarma/vesper-quill-bench"
+      },
+      "punctuation": {
+        "value": 9.1,
+        "set": "FLEURS held-out dev and test, 8,749 sentences in 21 languages: punctuation F1",
+        "harness": "Vesper Quill Bench, measured outside the app",
+        "url": "https://huggingface.co/datasets/rahulsharmavishwakarma/vesper-quill-bench"
+      }
+    },
+    "rahulsharmavishwakarma/vesper-quill-0.8b": {
+      "meaning": {
+        "value": 99.7,
+        "set": "FLEURS held-out dev and test, 8,749 sentences in 21 languages: outputs passing the meaning check",
+        "harness": "Vesper Quill Bench, measured outside the app",
+        "url": "https://huggingface.co/datasets/rahulsharmavishwakarma/vesper-quill-bench"
+      },
+      "punctuation": {
+        "value": 78.3,
+        "set": "FLEURS held-out dev and test, 8,749 sentences in 21 languages: punctuation F1",
+        "harness": "Vesper Quill Bench, measured outside the app",
+        "url": "https://huggingface.co/datasets/rahulsharmavishwakarma/vesper-quill-bench"
+      }
     },
     "preset:hf-82e478ca6fdb1e11": {
       "instructions": {
