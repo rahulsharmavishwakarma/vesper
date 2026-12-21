@@ -42,6 +42,7 @@ const MODEL_CREATORS: Record<string, string> = {
   'FermionResearch/Phonon-2': 'Fermion Research',
   'moondream/parakeet-redux': 'Moondream',
   'Qwen/Qwen3.5-0.8B': 'Qwen · Alibaba',
+  'rahulsharmavishwakarma/vesper-quill-0.8b': 'Vesper',
   'nvidia/parakeet-tdt-0.6b-v2': 'NVIDIA',
   'nvidia/parakeet-unified-en-0.6b': 'NVIDIA',
   'Qwen/Qwen2.5-0.5B-Instruct': 'Qwen · Alibaba',

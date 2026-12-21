@@ -101,7 +101,10 @@ pub(super) fn run_pending(state: &WorkerState, queue: &Mutex<SemanticQueue>) {
     let mut report = if job.cancelled.load(Ordering::Acquire) {
         SemanticAnalysisReport::empty(SemanticStatus::Cancelled)
     } else if !job.config.cleanup_enabled
+        // Semantic analysis uses a hand-written Qwen3.5 prompt that a writer
+        // trained only for dictation (Vesper Quill) is not qualified for.
         || job.config.models.custom_rewriter.is_some()
+        || qwen::trained_prompt(&job.config)
         || state.rewriter.is_none()
     {
         SemanticAnalysisReport::empty(SemanticStatus::Unsupported)

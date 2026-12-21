@@ -37,8 +37,8 @@ test('setup welcomes a new profile, saves progress and finishes once', async ({ 
   await passVoice(page);
   await expect(page.getByRole('heading', { name: 'Models for this Mac.' })).toBeVisible();
   await expect(page.getByText('Apple M3')).toBeVisible();
-  // The meaning-checked writer leads; it is already installed here.
-  await expect(page.locator('#setup-writer-model')).toContainText('Qwen3.5 0.8B');
+  // The writer with the best dictation benchmark leads; it is already installed here.
+  await expect(page.locator('#setup-writer-model')).toContainText('Vesper Quill 0.8B');
   await expect(page.getByText('Best writing model for English')).toBeVisible();
   await expect(page.getByText('Already on this Mac. Nothing to download.')).toBeVisible();
   await page.getByRole('button', { name: 'Download and set up' }).click();
@@ -104,7 +104,7 @@ test('models download in the background while setup carries on', async ({ page }
   // Vesper's own English results pick Granite (tied with Parakeet, faster);
   // the total covers both downloads.
   await expect(page.locator('#setup-speech-model')).toContainText('Granite Speech 5.0 TurboCTC');
-  await expect(page.locator('#setup-writer-model')).toContainText('Qwen3.5 0.8B');
+  await expect(page.locator('#setup-writer-model')).toContainText('Vesper Quill 0.8B');
   await expect(page.getByText('Download 4.3 GB')).toBeVisible();
   await expect(page.getByText(/Needs 5\.4 GB free/)).toBeVisible();
   await page.getByRole('button', { name: 'Download and set up' }).click();

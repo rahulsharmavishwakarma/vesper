@@ -56,6 +56,10 @@ export interface WriterScore {
 interface WriterEvidence {
   instructions?: WriterScore;
   multilingual?: WriterScore;
+  /** Dictation cleanup on one shared benchmark: share of outputs that keep
+   * the meaning, and punctuation F1. These measure the writer's actual job. */
+  meaning?: WriterScore;
+  punctuation?: WriterScore;
   /** Vesper's own check, e.g. end-to-end meaning preservation. */
   local?: string;
 }
@@ -427,11 +431,17 @@ function rankWriters<
     return entry && entry.harness === harness ? entry.value : Number.NEGATIVE_INFINITY;
   };
   const local = (value: string) => Number(Boolean(EVIDENCE.writers[value]?.local));
-  // Owner decision 2026-10-22 (#270): a writer Vesper has checked end to end
-  // for keeping meaning ranks ahead of published scores, which measure general
-  // instruction following rather than transcript cleanup.
+  const punctuation = (value: string) =>
+    EVIDENCE.writers[value]?.punctuation?.value ?? Number.NEGATIVE_INFINITY;
+  // Owner decision 2026-12-21 (#473): a dictation-cleanup benchmark measures
+  // the writer's actual job, so it ranks first. Then, as decided 2026-10-22
+  // (#270), a writer Vesper checked end to end for keeping meaning ranks ahead
+  // of published instruction-following scores.
   return [...usable].sort(
-    (a, b) => local(b.value) - local(a.value) || score(b.value) - score(a.value),
+    (a, b) =>
+      punctuation(b.value) - punctuation(a.value) ||
+      local(b.value) - local(a.value) ||
+      score(b.value) - score(a.value),
   );
 }
 
@@ -460,53 +470,74 @@ export function decorateWriterOptions<
     .map((option, index) => {
       const fits = writerFits(option, language);
       const entry = EVIDENCE.writers[option.value];
+      const published = entry?.punctuation ?? entry?.instructions;
       const tag = !fits
         ? `Doesn’t support ${name}`
-        : option.value === best && entry?.instructions
+        : option.value === best && published
           ? name
             ? `Best for ${name}`
             : 'Best published result'
-          : entry?.instructions
+          : published
             ? 'Published result'
             : 'No published result';
-      const gauges: OptionGauge[] = fits
-        ? [
-            entry?.instructions
-              ? {
-                  kind: 'instructions',
-                  icon: 'shield',
-                  score: Math.max(6, Math.min(100, entry.instructions.value)),
-                  text: score(entry.instructions.value),
-                  title: `Follows instructions: ${entry.instructions.value.toFixed(1)} on ${entry.instructions.set} (${entry.instructions.harness})`,
-                }
-              : {
-                  kind: 'instructions',
-                  icon: 'shield',
-                  score: null,
-                  text: '—',
-                  title: 'No published instruction-following score',
-                },
-            entry?.multilingual
-              ? {
-                  kind: 'languages',
-                  icon: 'globe',
-                  score: Math.max(6, Math.min(100, entry.multilingual.value)),
-                  text: score(entry.multilingual.value),
-                  title: `Multilingual: ${entry.multilingual.value.toFixed(1)} on ${entry.multilingual.set} (${entry.multilingual.harness})`,
-                }
-              : {
-                  kind: 'languages',
-                  icon: 'globe',
-                  score: null,
-                  text: '—',
-                  title: 'No published multilingual score',
-                },
-          ]
-        : [];
+      const dictation = entry?.meaning && entry.punctuation;
+      const gauges: OptionGauge[] = !fits
+        ? []
+        : dictation
+          ? [
+              {
+                kind: 'meaning',
+                icon: 'shield',
+                score: Math.max(6, Math.min(100, entry.meaning!.value)),
+                text: score(entry.meaning!.value),
+                title: `Keeps meaning: ${entry.meaning!.value.toFixed(1)}% on ${entry.meaning!.set} (${entry.meaning!.harness})`,
+              },
+              {
+                kind: 'punctuation',
+                icon: 'punctuation',
+                score: Math.max(6, Math.min(100, entry.punctuation!.value)),
+                text: score(entry.punctuation!.value),
+                title: `Punctuation: ${entry.punctuation!.value.toFixed(1)} on ${entry.punctuation!.set} (${entry.punctuation!.harness})`,
+              },
+            ]
+          : [
+              entry?.instructions
+                ? {
+                    kind: 'instructions',
+                    icon: 'shield',
+                    score: Math.max(6, Math.min(100, entry.instructions.value)),
+                    text: score(entry.instructions.value),
+                    title: `Follows instructions: ${entry.instructions.value.toFixed(1)} on ${entry.instructions.set} (${entry.instructions.harness})`,
+                  }
+                : {
+                    kind: 'instructions',
+                    icon: 'shield',
+                    score: null,
+                    text: '—',
+                    title: 'No published instruction-following score',
+                  },
+              entry?.multilingual
+                ? {
+                    kind: 'languages',
+                    icon: 'globe',
+                    score: Math.max(6, Math.min(100, entry.multilingual.value)),
+                    text: score(entry.multilingual.value),
+                    title: `Multilingual: ${entry.multilingual.value.toFixed(1)} on ${entry.multilingual.set} (${entry.multilingual.harness})`,
+                  }
+                : {
+                    kind: 'languages',
+                    icon: 'globe',
+                    score: null,
+                    text: '—',
+                    title: 'No published multilingual score',
+                  },
+            ];
       const evidence = [
-        entry?.instructions
-          ? `Follows instructions ${entry.instructions.value.toFixed(1)} on ${entry.instructions.set}, published by ${entry.instructions.harness}.`
-          : 'No instruction-following score is published for this writer.',
+        dictation
+          ? `Keeps meaning in ${entry.meaning!.value.toFixed(1)}% of outputs, punctuation F1 ${entry.punctuation!.value.toFixed(1)} on ${entry.punctuation!.set.split(':')[0]} (${entry.punctuation!.harness}).`
+          : entry?.instructions
+            ? `Follows instructions ${entry.instructions.value.toFixed(1)} on ${entry.instructions.set}, published by ${entry.instructions.harness}.`
+            : 'No instruction-following score is published for this writer.',
         entry?.local ?? 'Vesper hasn’t tested how faithfully it keeps your meaning.',
       ].join(' ');
       return {

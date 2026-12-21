@@ -32,7 +32,7 @@ import { mount } from 'svelte';
 import { mockIPC, mockWindows } from '@tauri-apps/api/mocks';
 import App from '../src/App.svelte';
 import InteractionStates from './InteractionStates.svelte';
-import { ASR_MODELS, defaultSettings } from '../src/lib/config';
+import { ASR_MODELS, CLEANUP_MODELS, defaultSettings } from '../src/lib/config';
 import { downloadTarget } from '../src/lib/modelDownloads';
 import '../src/app.css';
 
@@ -59,8 +59,13 @@ if (states) {
       role: 'speech_recognition',
       quantization: null,
     })),
-    downloadTarget(settings, 'rewriter'),
-    { ...downloadTarget(settings, 'rewriter'), quantization: 'q8_0' },
+    // Every built-in writer at both precisions, as the native installer lists them.
+    ...Object.keys(CLEANUP_MODELS).flatMap((rewriter) =>
+      ['q4_0', 'q8_0'].map((quantization) => ({
+        ...downloadTarget({ ...settings, models: { ...settings.models, rewriter } }, 'rewriter'),
+        quantization,
+      })),
+    ),
   ].map((target, index) => ({
     ...target,
     ready: index !== 2,

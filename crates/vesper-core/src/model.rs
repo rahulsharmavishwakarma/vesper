@@ -95,21 +95,51 @@ pub enum RewriteModel {
     #[default]
     #[serde(rename = "Qwen/Qwen3.5-0.8B")]
     Qwen35_08b,
+    /// Full fine-tune of Qwen3.5-0.8B for dictation punctuation (#472).
+    #[serde(rename = "rahulsharmavishwakarma/vesper-quill-0.8b")]
+    VesperQuill08b,
 }
 
 impl RewriteModel {
-    pub const ALL: [Self; 1] = [Self::Qwen35_08b];
+    pub const ALL: [Self; 2] = [Self::Qwen35_08b, Self::VesperQuill08b];
 
     pub const fn id(self) -> &'static str {
         match self {
             Self::Qwen35_08b => "Qwen/Qwen3.5-0.8B",
+            Self::VesperQuill08b => "rahulsharmavishwakarma/vesper-quill-0.8b",
         }
     }
 
     pub const fn name(self) -> &'static str {
         match self {
             Self::Qwen35_08b => "Qwen3.5 0.8B",
+            Self::VesperQuill08b => "Vesper Quill 0.8B",
         }
+    }
+
+    /// Directory under the model root that holds this writer's GGUF files.
+    pub const fn artifact_directory(self) -> &'static str {
+        match self {
+            Self::Qwen35_08b => "qwen3.5-0.8b",
+            Self::VesperQuill08b => "vesper-quill-0.8b",
+        }
+    }
+
+    /// GGUF file name for a quantization; anything but Q8_0 resolves to Q4_0.
+    pub const fn artifact_file(self, q8: bool) -> &'static str {
+        match (self, q8) {
+            (Self::Qwen35_08b, true) => "Qwen3.5-0.8B-Q8_0.gguf",
+            (Self::Qwen35_08b, false) => "Qwen3.5-0.8B-Q4_0.gguf",
+            (Self::VesperQuill08b, true) => "vesper-quill-0.8b-Q8_0.gguf",
+            (Self::VesperQuill08b, false) => "vesper-quill-0.8b-Q4_0.gguf",
+        }
+    }
+
+    /// True when the model was trained on its own GGUF chat template with the
+    /// app's embedded system prompt (the custom-model prompt path), instead of
+    /// the hand-written Qwen3.5 prompt.
+    pub const fn uses_embedded_template(self) -> bool {
+        matches!(self, Self::VesperQuill08b)
     }
 }
 

@@ -141,15 +141,22 @@ export const CLEANUP_MODELS = {
   'Qwen/Qwen3.5-0.8B': {
     runtime: 'llama_cpp',
     quantizations: ['q4_0', 'q8_0'],
+    sizeBytes: { q4_0: 563_036_064, q8_0: 833_592_096 },
+  },
+  'rahulsharmavishwakarma/vesper-quill-0.8b': {
+    runtime: 'llama_cpp',
+    quantizations: ['q4_0', 'q8_0'],
+    sizeBytes: { q4_0: 502_139_680, q8_0: 811_842_112 },
   },
 } as const;
 
 export type RewriteModel = keyof typeof CLEANUP_MODELS;
 
-/** Packaged GGUF files; sizes match the pinned artifacts manifest. */
+/** Packaged GGUF precisions. Each model's file sizes, in CLEANUP_MODELS, match
+ * the pinned artifacts manifest. */
 export const CLEANUP_QUANTIZATIONS = {
-  q4_0: { label: 'Q4 · Compact', sizeBytes: 563_036_064 },
-  q8_0: { label: 'Q8 · Higher precision', sizeBytes: 833_592_096 },
+  q4_0: { label: 'Q4 · Compact' },
+  q8_0: { label: 'Q8 · Higher precision' },
 } as const;
 
 /** Users never choose a precision: `automatic` picks the best qualified file,
@@ -304,6 +311,8 @@ const MODEL_LANGUAGES: Record<string, ModelLanguages> = (() => {
 interface WriterLanguages {
   languages: readonly Language[];
   unrestricted: boolean;
+  /** Short sentence for the Models page, from the manifest. */
+  summary?: string;
 }
 
 /** Built-in writer language support (models/languages.json writers section).
@@ -314,13 +323,17 @@ const MODEL_WRITER_LANGUAGES: Record<string, WriterLanguages> = (() => {
   const section = (languageManifest as unknown as Record<string, unknown>).writers;
   if (!section || typeof section !== 'object') return table;
   for (const [id, entry] of Object.entries(
-    section as Record<string, { languages: unknown; unrestricted: unknown }>,
+    section as Record<string, { languages: unknown; unrestricted: unknown; summary?: unknown }>,
   )) {
     if (!entry || typeof entry !== 'object') continue;
     const languages = Array.isArray(entry.languages)
       ? entry.languages.filter((code): code is Language => known.has(code as Language))
       : [];
-    table[id] = { languages, unrestricted: entry.unrestricted === true };
+    table[id] = {
+      languages,
+      unrestricted: entry.unrestricted === true,
+      summary: typeof entry.summary === 'string' ? entry.summary : undefined,
+    };
   }
   return table;
 })();
@@ -357,6 +370,16 @@ export function transcriptionLanguageError(config: AppConfig): string | null {
   const options = transcriptionLanguageOptions(config.models, config.computeBackend);
   if (options.some((option) => option.value === config.language)) return null;
   return `${config.models.customAsr?.name ?? catalogModel(config.models.asr)?.name ?? 'This speech model'} and the selected processing device support these languages: ${options.map((option) => option.label).join(', ')}.`;
+}
+
+/** Models page sentence describing a built-in writer's languages. */
+export function writerLanguageNote(id: string): string {
+  const writer = MODEL_WRITER_LANGUAGES[id];
+  if (writer?.summary) return writer.summary;
+  if (!writer || writer.unrestricted) return 'Many languages';
+  return writer.languages
+    .map((code) => LANGUAGE_OPTIONS.find((o) => o.value === code)?.label ?? code)
+    .join(', ');
 }
 
 export function writingLanguageError(config: AppConfig): string | null {

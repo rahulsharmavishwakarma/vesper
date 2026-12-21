@@ -111,20 +111,42 @@ test('picker options are ordered best first, with tags and gauges', () => {
   assert.deepEqual(decorateSpeechOptions(options, 'auto', mac(64)), options);
 });
 
-test('writers rank on published instruction following within one harness', () => {
+test('writers rank on the dictation benchmark, then local checks, then published scores', () => {
   const writers = modelOptions(defaultSettings().models, 'rewriter');
-  // English: Qwen3.5 0.8B passed Vesper's own meaning check, so it leads; the
-  // rest follow the shared leaderboard (SmolLM2 1.7B first). Gemma's own report
-  // is a different harness, so its higher number is not compared.
+  const quill = 'rahulsharmavishwakarma/vesper-quill-0.8b';
+  // English: both Qwen3.5 0.8B and Vesper Quill have Vesper Quill Bench
+  // results; Quill's punctuation is far higher, so it leads. The rest follow
+  // the shared leaderboard (SmolLM2 1.7B first). Gemma's own report is a
+  // different harness, so its higher number is not compared.
   const english = decorateWriterOptions(writers, 'en');
-  assert.equal(english[0].value, 'Qwen/Qwen3.5-0.8B');
+  assert.equal(english[0].value, quill);
   assert.match(english[0].description, /^Best for English/);
-  assert.equal(english[1].value, 'preset:hf-d152d789235fe4ec');
+  assert.deepEqual(
+    english[0].gauges.map((gauge) => [gauge.kind, gauge.text]),
+    [
+      ['meaning', '100'],
+      ['punctuation', '78'],
+    ],
+  );
+  assert.match(english[0].evidence, /punctuation F1 78\.3/);
+  assert.equal(english[1].value, 'Qwen/Qwen3.5-0.8B');
   assert.match(english[1].description, /^Published result/);
-  // Hindi: only the multilingual writer declares it; the others are tagged.
+  assert.deepEqual(
+    english[1].gauges.map((gauge) => [gauge.kind, gauge.text]),
+    [
+      ['meaning', '93'],
+      ['punctuation', '9'],
+    ],
+  );
+  assert.equal(english[2].value, 'preset:hf-d152d789235fe4ec');
+  assert.match(english[2].description, /^Published result/);
+  assert.equal(english[2].gauges[0].kind, 'instructions');
+  // Hindi: only the multilingual writers declare it; the others are tagged.
   const hindi = decorateWriterOptions(writers, 'hi');
-  assert.equal(hindi[0].value, 'Qwen/Qwen3.5-0.8B');
-  assert.ok(hindi.slice(1).every((option) => option.disabled));
+  assert.equal(hindi[0].value, quill);
+  assert.equal(hindi[1].value, 'Qwen/Qwen3.5-0.8B');
+  assert.ok(!hindi[1].disabled);
+  assert.ok(hindi.slice(2).every((option) => option.disabled));
   // The Models page keeps them selectable.
   const page = decorateWriterOptions(writers, 'hi', { lockUnavailable: false });
   assert.ok(page.every((option) => !option.disabled));

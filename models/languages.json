@@ -226,7 +226,33 @@
     "source": "vendor"
   },
   "moondream/parakeet-redux": {
-    "languages": ["bg", "hr", "cs", "da", "nl", "en", "et", "fi", "fr", "de", "el", "hu", "it", "lv", "lt", "mt", "pl", "pt", "ro", "sk", "sl", "es", "sv", "ru", "uk"],
+    "languages": [
+      "bg",
+      "hr",
+      "cs",
+      "da",
+      "nl",
+      "en",
+      "et",
+      "fi",
+      "fr",
+      "de",
+      "el",
+      "hu",
+      "it",
+      "lv",
+      "lt",
+      "mt",
+      "pl",
+      "pt",
+      "ro",
+      "sk",
+      "sl",
+      "es",
+      "sv",
+      "ru",
+      "uk"
+    ],
     "autoDetect": true,
     "source": "vendor"
   },
@@ -256,8 +282,16 @@
     "Qwen/Qwen3.5-0.8B": {
       "languages": [],
       "unrestricted": true,
+      "summary": "Many languages (the vendor publishes no per-language list)",
       "vendorClaim": "Vendor claims 201 languages and dialects (Qwen/Qwen3.5-0.8B model card, 2026-10-07); no per-language list published. Third-party note: quality not guaranteed for low-resource languages.",
       "source": "vendor-claim-unenumerated"
+    },
+    "rahulsharmavishwakarma/vesper-quill-0.8b": {
+      "languages": [],
+      "unrestricted": true,
+      "summary": "Many languages (trained for 21, plus Hinglish and Tanglish; built on Qwen3.5 0.8B)",
+      "vendorClaim": "Owner decision 2026-12-21: allowed in every application mode, including automatic, like its base model Qwen3.5-0.8B (vendor claims 201 languages). Fine-tuned on 21 languages (model card 2026-12-16: en, hi, bn, ta, te, kn, ml, mr, gu, pa, or, ur, de, es, fr, it, ja, nl, pl, pt, ru) plus romanized Hinglish and Tanglish; other languages are untested until #474.",
+      "source": "owner-decision-base-model-claim"
     }
   }
 }

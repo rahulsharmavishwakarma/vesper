@@ -74,13 +74,14 @@ Changing a model never silently changes the saved language. An inline error
 blocks saving an incompatible combination; disabling polishing restores the
 speech model's choices.
 
-| Writing selection                       | Explicit product languages                                | Evidence and boundary                                                                                                                     |
-| --------------------------------------- | --------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| Built-in Qwen3.5 0.8B                   | All application modes (no per-language list published)    | Vendor claims 201 languages and dialects (model card, 2026-10-07); third-party note: quality is not guaranteed for low-resource languages |
-| Qwen2.5 0.5B / 1.5B Q4_K_M presets      | English, French                                           | Both are named by the pinned model cards; Hindi is conservatively withheld without exact checkpoint evidence/qualification                |
-| SmolLM2 360M Q8_0 / 1.7B Q4_K_M presets | English                                                   | Official cards describe primarily English behavior                                                                                        |
-| Gemma 3 1B Q4_K_M preset                | English                                                   | Exact-size release guidance distinguishes the 1B model from larger multilingual variants; family-wide claims are insufficient             |
-| Other saved profiles                    | Declared language tags within the shared language options | Base tags match case-insensitively, e.g. `fr-FR` maps to French; undeclared support is not inferred                                       |
+| Writing selection                       | Explicit product languages                                | Evidence and boundary                                                                                                                                                                                                          |
+| --------------------------------------- | --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Built-in Qwen3.5 0.8B                   | All application modes (no per-language list published)    | Vendor claims 201 languages and dialects (model card, 2026-10-07); third-party note: quality is not guaranteed for low-resource languages                                                                                      |
+| Built-in Vesper Quill 0.8B              | All application modes, including automatic                | Owner decision (2026-12-21): treated like its base model Qwen3.5-0.8B. Fine-tuned on 21 languages plus romanized Hinglish and Tanglish (model card); other languages are untested and app-path qualification is pending (#474) |
+| Qwen2.5 0.5B / 1.5B Q4_K_M presets      | English, French                                           | Both are named by the pinned model cards; Hindi is conservatively withheld without exact checkpoint evidence/qualification                                                                                                     |
+| SmolLM2 360M Q8_0 / 1.7B Q4_K_M presets | English                                                   | Official cards describe primarily English behavior                                                                                                                                                                             |
+| Gemma 3 1B Q4_K_M preset                | English                                                   | Exact-size release guidance distinguishes the 1B model from larger multilingual variants; family-wide claims are insufficient                                                                                                  |
+| Other saved profiles                    | Declared language tags within the shared language options | Base tags match case-insensitively, e.g. `fr-FR` maps to French; undeclared support is not inferred                                                                                                                            |
 
 Custom writers require an explicit language. Automatic detection is not a
 language declaration, and the current completion contract has no reliable
@@ -179,10 +180,11 @@ First-run setup and the Models page rank models with `apps/desktop/src/lib/recom
 
 **Writing models**
 
-- **What they are ranked on.** Published instruction following (IFEval), compared within one harness. The Open LLM Leaderboard v2 covers Qwen2.5 0.5B/1.5B and SmolLM2 360M/1.7B. Qwen3.5 0.8B (52.1, non-thinking) and Gemma 3 1B (80.2) are their makers' own evaluations and are not compared with the leaderboard.
-- **Meaning check first.** The owner decided on 2026-10-22 that a writer which passed Vesper's own end-to-end meaning check ranks ahead of published scores. Today that is only Qwen3.5 0.8B.
-- **Result.** Qwen3.5 0.8B is picked for every language. The other writers follow by published score: in English, SmolLM2 1.7B comes next at 53.7.
-- **Caveat.** These are general instruction benchmarks, not transcript-cleanup fidelity. Only Qwen3.5 0.8B has Vesper's own end-to-end meaning check.
+- **Dictation benchmark first.** The owner decided on 2026-12-21 (#473) that a writer measured on [Vesper Quill Bench](https://huggingface.co/datasets/rahulsharmavishwakarma/vesper-quill-bench) ranks by its punctuation F1 ahead of everything else, because that benchmark measures the writer's actual job. Its picker row shows two gauges: **Keeps meaning** (share of outputs passing the meaning check) and **Punctuation** (F1). On the FLEURS held-out set (8,749 sentences, 21 languages), Vesper Quill 0.8B keeps meaning in 99.7% with punctuation F1 78.3; Qwen3.5 0.8B with the app's prompt, 93.2% and 9.1. These were measured outside the app (transformers and llama.cpp); the app-path measurement is #474.
+- **Then the meaning check.** As decided on 2026-10-22, a writer which passed Vesper's own end-to-end meaning check ranks ahead of published instruction scores. Today that is Qwen3.5 0.8B.
+- **Then published instruction following** (IFEval), compared within one harness. The Open LLM Leaderboard v2 covers Qwen2.5 0.5B/1.5B and SmolLM2 360M/1.7B. Gemma 3 1B (80.2) is its maker's own evaluation and is not compared with the leaderboard. These writers show IFEval and multilingual gauges instead.
+- **Result.** Vesper Quill 0.8B is picked for every language, then Qwen3.5 0.8B. The other writers follow by published score: in English, SmolLM2 1.7B comes next at 53.7.
+- **Caveat.** IFEval and MMMLU are general instruction benchmarks, not transcript-cleanup fidelity.
 
 **Picks from the 22 October 2026 matrix**
 
@@ -195,7 +197,7 @@ First-run setup and the Models page rank models with `apps/desktop/src/lib/recom
 
 Cohere Transcribe failed the reliability gate in French and German. It discarded 25 and 14 of 100 recordings ([#323](https://github.com/rahulsharmavishwakarma/vesper/issues/323)).
 
-The writing model pick is Qwen3.5 0.8B for every language.
+The writing model pick is Vesper Quill 0.8B for every language (#473), so first-run setup recommends it. Settings created without setup still default to Qwen3.5 0.8B until #475.
 
 Nothing downloads or changes until the person presses **Download and set up** or chooses a model.
 

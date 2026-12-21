@@ -35,7 +35,7 @@ use serde_json::{json, Value};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
 use vesper_audio::MonoPcm;
-use vesper_core::{AdapterKind, AppConfig, RewriteQuantization};
+use vesper_core::{AdapterKind, AppConfig, RewriteModel, RewriteQuantization};
 
 pub use capabilities::{accelerator_capabilities, AcceleratorCapabilities};
 pub use manager::{
@@ -259,7 +259,7 @@ pub fn model_versions(config: &AppConfig) -> Value {
             "vadPolicy":audio_frontend::vad_policy(&config.audio_frontend), "denoiserApi":"online-in-both-modes",
             "artifacts":vesper_models::selected(config).unwrap_or_default().into_iter().filter(|a| a.role == "audio_frontend").collect::<Vec<_>>()},
         "asr": asr,
-        "rewriter": {"modelId":config.models.rewriter.id(), "runtime":"llama-cpp-2", "runtimeVersion":vesper_core::LLAMA_CPP_2_VERSION, "artifactFile":rewrite_filename(config.rewrite_quantization), "provider":qwen::provider(config), "modelLifetime":"resident-weights-fresh-context-per-request", "thinkingEnabled":false, "contextTokens":qwen::CONTEXT_TOKENS, "maxOutputTokens":qwen::MAX_OUTPUT_TOKENS, "sampling":{"strategy":"greedy"}, "fidelityGuard":"lexical-v1"}
+        "rewriter": {"modelId":config.models.rewriter.id(), "runtime":"llama-cpp-2", "runtimeVersion":vesper_core::LLAMA_CPP_2_VERSION, "artifactFile":rewrite_filename(config.models.rewriter, config.rewrite_quantization), "provider":qwen::provider(config), "modelLifetime":"resident-weights-fresh-context-per-request", "thinkingEnabled":false, "contextTokens":qwen::CONTEXT_TOKENS, "maxOutputTokens":qwen::MAX_OUTPUT_TOKENS, "sampling":{"strategy":"greedy"}, "fidelityGuard":"lexical-v1"}
     });
     if let Some(profile) = &config.models.custom_asr {
         versions["asr"]["modelId"] = json!(profile.repository);
@@ -270,6 +270,11 @@ pub fn model_versions(config: &AppConfig) -> Value {
     }
     if !config.cleanup_enabled {
         versions["rewriter"] = Value::Null;
+    } else if config.models.custom_rewriter.is_none()
+        && config.models.rewriter.uses_embedded_template()
+    {
+        versions["rewriter"]["chatTemplate"] =
+            json!("embedded GGUF template; bundled llama.cpp template engine");
     } else if let Some(profile) = &config.models.custom_rewriter {
         versions["rewriter"]["modelId"] = json!(profile.repository);
         versions["rewriter"]["profileId"] = json!(profile.id);
@@ -300,11 +305,8 @@ pub fn model_versions(config: &AppConfig) -> Value {
     versions
 }
 
-pub fn rewrite_filename(quantization: RewriteQuantization) -> &'static str {
-    match quantization.resolved() {
-        RewriteQuantization::Q8_0 => "Qwen3.5-0.8B-Q8_0.gguf",
-        _ => "Qwen3.5-0.8B-Q4_0.gguf",
-    }
+pub fn rewrite_filename(model: RewriteModel, quantization: RewriteQuantization) -> &'static str {
+    model.artifact_file(quantization.resolved() == RewriteQuantization::Q8_0)
 }
 
 fn check_cancelled(cancelled: &AtomicBool) -> Result<()> {

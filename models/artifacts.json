@@ -275,6 +275,30 @@
     "license": "Apache-2.0"
   },
   {
+    "name": "vesper-quill-0.8b-Q4_0.gguf",
+    "relativePath": "vesper-quill-0.8b/vesper-quill-0.8b-Q4_0.gguf",
+    "url": "https://huggingface.co/rahulsharmavishwakarma/vesper-quill-0.8b-GGUF/resolve/ceb1029725f444419a157bf41e6920cc790df312/vesper-quill-0.8b-Q4_0.gguf",
+    "revision": "ceb1029725f444419a157bf41e6920cc790df312",
+    "sha256": "6c0647500c3b7b361f5ea07a6b9af89dad44f6632178e01c56c3021bf97e660b",
+    "sizeBytes": 502139680,
+    "role": "rewriter",
+    "modelId": "rahulsharmavishwakarma/vesper-quill-0.8b",
+    "quantization": "q4_0",
+    "license": "Apache-2.0"
+  },
+  {
+    "name": "vesper-quill-0.8b-Q8_0.gguf",
+    "relativePath": "vesper-quill-0.8b/vesper-quill-0.8b-Q8_0.gguf",
+    "url": "https://huggingface.co/rahulsharmavishwakarma/vesper-quill-0.8b-GGUF/resolve/ceb1029725f444419a157bf41e6920cc790df312/vesper-quill-0.8b-Q8_0.gguf",
+    "revision": "ceb1029725f444419a157bf41e6920cc790df312",
+    "sha256": "dd2e6dfbd2f7f8ce11a0478f6d4879a8e9887689f5192e5cb7f7fe37b15d9d29",
+    "sizeBytes": 811842112,
+    "role": "rewriter",
+    "modelId": "rahulsharmavishwakarma/vesper-quill-0.8b",
+    "quantization": "q8_0",
+    "license": "Apache-2.0"
+  },
+  {
     "name": "conv_frontend.onnx",
     "relativePath": "qwen3-asr-0.6b/conv_frontend.onnx",
     "url": "https://huggingface.co/csukuangfj2/sherpa-onnx-qwen3-asr-0.6B-int8-2026-03-25/resolve/68818b2313fe77bd06f6a7c5068ff3ef59d02b8a/conv_frontend.onnx",

@@ -344,7 +344,9 @@
           removableBytes: 0,
           removalError: null,
           modelDirectory: '',
-          files: [{ name: details.label, installed: false, sizeBytes: details.sizeBytes }],
+          files: [
+            { name: details.label, installed: false, sizeBytes: model.sizeBytes[quantization] },
+          ],
           supported: false,
           message: 'Download this model in the desktop app.',
         };
