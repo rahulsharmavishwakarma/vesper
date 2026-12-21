@@ -216,7 +216,7 @@ impl Resident<'_> {
         )?;
         // This synchronizes native evaluation; mtmd does not initialize the
         // wrapper's get_logits_ith bookkeeping. Keep per-chunk causal handling.
-        validate_logits(context.get_logits())?;
+        validate_logits(context.logits())?;
         metrics.encode_prefill_ms = ms(started);
         if position != positions {
             return Err("prefill position mismatch".into());
@@ -250,7 +250,7 @@ impl Resident<'_> {
                 if request.elapsed().as_secs() >= DEADLINE_SECONDS {
                     return Err("cooperative request deadline exceeded".into());
                 }
-                validate_logits(context.get_logits())?;
+                validate_logits(context.logits())?;
                 let token = sampler.sample(&context, -1);
                 metrics.generated_tokens += 1;
                 if let Some((_, marker)) = stops.iter().find(|(stop, _)| *stop == token) {
@@ -378,7 +378,7 @@ fn main() -> Result<()> {
             ..Default::default()
         },
     )?;
-    if !projector.support_audio() || projector.get_audio_sample_rate() != Some(16000) {
+    if !projector.support_audio() || projector.audio_sample_rate() != Some(16000) {
         return Err("projector does not implement expected 16kHz audio".into());
     }
     let resident = Resident {

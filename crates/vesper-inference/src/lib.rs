@@ -361,12 +361,25 @@ mod profile_tests {
             let start = lock.find(&entry).expect("locked package") + entry.len();
             lock[start..].split('"').next().unwrap().to_owned()
         };
-        assert_eq!(locked("llama-cpp-2"), vesper_core::LLAMA_CPP_2_VERSION);
-        // llama-cpp-sys-2 0.1.161 bundles this llama.cpp submodule commit (as did 0.1.160).
-        assert_eq!(locked("llama-cpp-sys-2"), "0.1.161");
+        // Fork-pinned binding (#485): the locked version plus the exact commit.
+        const COMMIT: &str = "d30ae0107c5a973b98ef09d70e8bf501fd372faa";
+        assert_eq!(
+            format!("{}+{}", locked("llama-cpp-2"), &COMMIT[..10]),
+            vesper_core::LLAMA_CPP_2_VERSION
+        );
+        assert_eq!(locked("llama-cpp-sys-2"), "0.1.162");
+        let source = format!(
+            "source = \"git+https://github.com/rahulsharmavishwakarma/llama-cpp-rs?rev={COMMIT}#{COMMIT}\""
+        );
+        assert_eq!(
+            lock.matches(&source).count(),
+            2,
+            "both llama-cpp crates at {COMMIT}"
+        );
+        // llama-cpp-sys-2 at that commit bundles official llama.cpp v1.2.0.
         assert_eq!(
             vesper_core::LLAMA_CPP_REVISION,
-            "d81235049384534c167caea52b85a694f6103d14"
+            "7b923e60af99239b876f33c192b736623ab573cf"
         );
         assert_eq!(
             AppConfig::default().text_adapter().runtime_revision,

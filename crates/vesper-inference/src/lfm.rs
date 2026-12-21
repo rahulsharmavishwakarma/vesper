@@ -176,8 +176,7 @@ impl Recognizer {
             },
         )
         .map_err(|e| native("LFM audio projector load", e))?;
-        if !projector.support_audio() || projector.get_audio_sample_rate() != Some(ASR_SAMPLE_RATE)
-        {
+        if !projector.support_audio() || projector.audio_sample_rate() != Some(ASR_SAMPLE_RATE) {
             return Err(native(
                 "LFM audio projector load",
                 "expected a 16 kHz audio projector",
@@ -292,7 +291,7 @@ impl Recognizer {
             .map_err(|e| native("LFM audio encode and prefill", e))?;
         // Fetching logits synchronizes evaluation. mtmd bypasses the Rust
         // initialized_logits bookkeeping: get_logits_ith would panic here.
-        validate_logits(context.get_logits())?;
+        validate_logits(context.logits())?;
         self.metrics.borrow_mut().encode_prefill_us += micros(started);
         check_cancelled(cancelled)?;
         if position != positions {
@@ -309,7 +308,7 @@ impl Recognizer {
         let mut text = String::new();
         for position in (position..).take(output_limit) {
             check_cancelled(cancelled)?;
-            validate_logits(context.get_logits())?;
+            validate_logits(context.logits())?;
             // sample() already accepts the token in this pinned wrapper.
             let token = sampler.sample(&context, -1);
             self.metrics.borrow_mut().generated_tokens += 1;

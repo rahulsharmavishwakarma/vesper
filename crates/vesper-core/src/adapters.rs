@@ -184,11 +184,14 @@ use crate::generated::{
 };
 const SHERPA: &str = "af2d8d81dbfa61c4cea4c568da78f3982edca005";
 const LLAMA: &str = LLAMA_CPP_REVISION;
-/// The locked `llama-cpp-2` release and the llama.cpp commit its
+/// The locked `llama-cpp-2` build and the llama.cpp commit its
 /// `llama-cpp-sys-2` bundles, recorded in provenance. A test in
-/// vesper-inference fails when `Cargo.lock` moves without them.
-pub const LLAMA_CPP_2_VERSION: &str = "0.1.161";
-pub const LLAMA_CPP_REVISION: &str = "d81235049384534c167caea52b85a694f6103d14";
+/// vesper-inference fails when `Cargo.lock` moves without them. The binding
+/// comes from Vesper's llama-cpp-rs fork (#485): upstream binding `fb453e222e`
+/// with the bundled llama.cpp set to the official v1.2.0 release. The
+/// `+commit` suffix keeps it distinct from a crates.io release of that version.
+pub const LLAMA_CPP_2_VERSION: &str = "0.1.162+d30ae0107c";
+pub const LLAMA_CPP_REVISION: &str = "7b923e60af99239b876f33c192b736623ab573cf";
 const SPEECH: ModelRole = ModelRole::SpeechRecognition;
 const TEXT: ModelRole = ModelRole::TextReconstruction;
 pub const MLX_RUNTIME: &str = "MLX-Audio-Swift";

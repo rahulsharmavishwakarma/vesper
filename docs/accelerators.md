@@ -34,7 +34,7 @@ while the fallback choices remain usable.
 
 ## Scope and implementation
 
-The existing `llama-cpp-2 = 0.1.161` dependency exposes
+The `llama-cpp-2` dependency (Vesper fork with llama.cpp v1.2.0 since #485, see [development](development.md)) exposes
 `list_llama_ggml_backend_devices()`. The app calls it once on a background worker
 and caches the result for the process lifetime. It maps MTL/CUDA/Vulkan/ROCm registry
 names to the existing preferences, retaining GPU/integrated-GPU records with a
@@ -107,7 +107,7 @@ is runtime-internal work. Neither requires training, and neither is enabled by
 this Mac patch. One shared Sherpa GPU package/probe policy is the proposed reuse
 boundary, with architecture-specific decoding and artifact checks retained.
 
-Primary sources: binding revision
+Primary sources, as reviewed on the earlier pin (the API still compiles unchanged on the #485 fork): binding revision
 [`63e549708237b16b39018288582655539e0a9d5b`](https://github.com/utilityai/llama-cpp-rs/blob/63e549708237b16b39018288582655539e0a9d5b/llama-cpp-2/src/lib.rs),
 its [backend initialization guard](https://github.com/utilityai/llama-cpp-rs/blob/63e549708237b16b39018288582655539e0a9d5b/llama-cpp-2/src/llama_backend.rs),
 and bundled llama.cpp revision

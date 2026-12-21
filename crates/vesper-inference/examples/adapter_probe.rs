@@ -47,7 +47,7 @@ fn logits(
         )?;
     }
     context.decode(&mut batch)?;
-    let values = context.get_logits();
+    let values = context.logits();
     if !values.iter().all(|value| value.is_finite()) {
         return Err("Nonfinite native logits".into());
     }
@@ -108,19 +108,24 @@ fn main() -> Result<(), Box<dyn Error>> {
     let load_ms = started.elapsed().as_secs_f64() * 1000.0;
     let mut zero = model.lora_adapter_init(&args[1])?;
     let mut nonzero = model.lora_adapter_init(&args[2])?;
-    let mut params = LlamaContextParams::default()
-        .with_n_ctx(NonZeroU32::new(512))
-        .with_n_batch(128)
-        .with_n_ubatch(128)
-        .with_n_threads(4)
-        .with_n_threads_batch(4)
-        .with_offload_kqv(gpu)
-        .with_op_offload(gpu);
-    if args[3] == "cpu-f32-cache" {
-        params = params
-            .with_type_k(KvCacheType::F32)
-            .with_type_v(KvCacheType::F32);
-    }
+    // Context parameters are not Clone; build a fresh set for each context.
+    let params = || {
+        let params = LlamaContextParams::default()
+            .with_n_ctx(NonZeroU32::new(512))
+            .with_n_batch(128)
+            .with_n_ubatch(128)
+            .with_n_threads(4)
+            .with_n_threads_batch(4)
+            .with_offload_kqv(gpu)
+            .with_op_offload(gpu);
+        if args[3] == "cpu-f32-cache" {
+            params
+                .with_type_k(KvCacheType::F32)
+                .with_type_v(KvCacheType::F32)
+        } else {
+            params
+        }
+    };
     let mut records = Vec::new();
     for (index, prompt) in [
         "Fix punctuation: tomorrow we ship the build",
@@ -132,7 +137,7 @@ fn main() -> Result<(), Box<dyn Error>> {
     {
         // add_special = false, parse_special = true: the former AddBos::Never.
         let tokens = model.vocab().tokenize(prompt.as_bytes(), false, true);
-        let mut context = model.new_context(&backend, params.clone())?;
+        let mut context = model.new_context(&backend, params())?;
         let started = Instant::now();
         let baseline = logits(&mut context, &tokens)?;
         context.lora_adapter_set(&mut zero, 1.0)?;
@@ -165,7 +170,7 @@ fn main() -> Result<(), Box<dyn Error>> {
             return Err("Native adapter parity/control gate failed".into());
         }
     }
-    let report = serde_json::json!({"schemaVersion":1,"artifacts":artifacts,"backend":if gpu {"metal"} else {"cpu"},"kvCache":if args[3] == "cpu-f32-cache" {"f32"} else {"f16"},"threads":4,"nativeRevision":"d81235049384534c167caea52b85a694f6103d14","contextTokens":512,"batchTokens":128,"loadMs":load_ms,"toleranceMaxAbs":0.0005,"prompts":records,"passed":true});
+    let report = serde_json::json!({"schemaVersion":1,"artifacts":artifacts,"backend":if gpu {"metal"} else {"cpu"},"kvCache":if args[3] == "cpu-f32-cache" {"f32"} else {"f16"},"threads":4,"nativeRevision":vesper_core::LLAMA_CPP_REVISION,"contextTokens":512,"batchTokens":128,"loadMs":load_ms,"toleranceMaxAbs":0.0005,"prompts":records,"passed":true});
     std::fs::write(
         output.join("report.json"),
         serde_json::to_vec_pretty(&report)?,

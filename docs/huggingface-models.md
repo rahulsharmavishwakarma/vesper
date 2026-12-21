@@ -6,10 +6,10 @@ JSON import section. Hugging Face hosts many unrelated architectures; a reposito
 being on the Hub does not make its files compatible with a particular inference
 engine. Profiles describe files for the adapters the application actually runs.
 
-| Purpose            | Native adapter                            | Accepted files                                                                                                                 |
-| ------------------ | ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| Speech recognition | sherpa-onnx 2.0.1 offline NeMo transducer | Exactly one encoder ONNX, decoder ONNX, joiner ONNX and tokens TXT, exported for sherpa-onnx; 16 kHz audio and 80 feature bins |
-| Transcript cleanup | llama-cpp-2 0.1.161 / bundled llama.cpp   | One complete, unsplit GGUF instruction model whose architecture and embedded chat template are supported by that build         |
+| Purpose            | Native adapter                                       | Accepted files                                                                                                                 |
+| ------------------ | ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| Speech recognition | sherpa-onnx 2.0.1 offline NeMo transducer            | Exactly one encoder ONNX, decoder ONNX, joiner ONNX and tokens TXT, exported for sherpa-onnx; 16 kHz audio and 80 feature bins |
+| Transcript cleanup | llama-cpp-2 0.1.162 (Vesper fork) / llama.cpp v1.2.0 | One complete, unsplit GGUF instruction model whose architecture and embedded chat template are supported by that build         |
 
 Raw Transformers `.safetensors`, PyTorch checkpoints, `.nemo` bundles, arbitrary
 ONNX graphs, split GGUF sets, models with external ONNX tensor files, and other
@@ -186,7 +186,7 @@ does not trigger training or automatic promotion of a new model.
 
 For architecture and template details, consult the
 [llama.cpp model documentation](https://github.com/ggml-org/llama.cpp/blob/master/docs/models.md)
-and [Rust chat template API](https://docs.rs/llama-cpp-2/0.1.161/llama_cpp_2/model/struct.LlamaModel.html#method.apply_chat_template).
+and [Rust chat template API](https://github.com/rahulsharmavishwakarma/llama-cpp-rs/blob/d30ae0107c5a973b98ef09d70e8bf501fd372faa/llama-cpp-2/src/model.rs).
 
 ## Generate a profile without Python
 
