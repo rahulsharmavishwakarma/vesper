@@ -11,9 +11,9 @@ dev = [
     "pip-audit==2.10.1",
     "numpy==2.5.5",
     "soundfile==0.14.0",
-    "ruff==0.17.6",
+    "ruff==0.17.7",
     "shellcheck-py==0.11.0.1",
-    "shfmt-py==4.2.0",
+    "shfmt-py==4.3.0",
 ]
 benchmark = ["pyarrow==26.0.1"]
 
