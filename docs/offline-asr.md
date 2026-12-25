@@ -309,7 +309,7 @@ M5 Pro. Other languages are not yet measured on this path, so Automatic sends th
 Phonon-2 and Parakeet Redux were also converted for the Neural Engine. They match their MLX accuracy, but keeping
 their small downloads needs per-row lookup tables: those run 3.5× slower, take about 90 s to prepare and require
 macOS 15. Both stay on the Apple GPU
-([spike record](validation/packed-parakeet-neural-engine-2026-10-22.md)).
+(spike record).
 
 ## Parakeet MLX precision
 
@@ -385,7 +385,7 @@ lanes above. See the [rewrite record](validation/parakeet-conv-rewrite-2026-10-2
 `moondream/parakeet-ultra`, a post-trained v3, was converted exactly for both
 engines and measured on 21 October 2026. It did not beat v3 (Metal 5.10% vs 5.25%;
 CPU FP32 9.27% vs 8.28%), so it is not offered. See the
-[parakeet-ultra record](validation/parakeet-ultra-2026-10-21.md).
+parakeet-ultra record.
 
 `moondream/parakeet-redux`, a ternary student of v3, was first measured on
 21 October 2026 and not offered. On 22 October it was added by owner decision

@@ -334,7 +334,7 @@ Excluded:
 - Parakeet Redux's ternary weights stored as int4 per 128-block compiled to about 327 MB.
 - Its `.cpuAndNeuralEngine` load then ran the Neural Engine compiler at full CPU for more than 28 minutes without finishing. The float16 model loads in about 7 s.
 
-#304 also measured exact per-row lookup tables (Local, [packed-encoder record](validation/packed-parakeet-neural-engine-2026-10-22.md), PR #319). Setup: macOS 15 target, `.cpuAndNeuralEngine`, M5 Pro, each model timed alone.
+#304 also measured exact per-row lookup tables (Local, packed-encoder record, PR #319). Setup: macOS 15 target, `.cpuAndNeuralEngine`, M5 Pro, each model timed alone.
 
 | Encoder               | Encoding                             |     Size | On Neural Engine | Median per 15 s window | First load |
 | --------------------- | ------------------------------------ | -------: | ---------------: | ---------------------: | ---------: |

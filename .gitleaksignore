@@ -1,3 +1,6 @@
+# CI scans the full Git history (gitleaks --log-opts=--all), so entries for files
+# deleted from the tree stay: their findings still exist in older commits.
+
 # Public SHA-256 digest in the native runtime validation manifest, not a secret.
 docs/validation/qwen-cohere-native.json:generic-api-key:34
 

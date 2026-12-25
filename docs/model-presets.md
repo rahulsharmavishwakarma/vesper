@@ -242,7 +242,7 @@ path with `VESPER_CUSTOM_WRITER_PROFILE=<profile.json>` and the ignored
 writer. LFM2.5-230M/350M, Granite 4.0 350M and Qwen3-0.6B were evaluated on
 20 October 2026 and **not added**: each was rejected far more often than
 Qwen3.5-0.8B, and Qwen3-0.6B never completed. See the
-[small writing-model record](validation/small-writing-presets-2026-10-20.md).
+small writing-model record.
 
 ## Automatic audio setup validation
 

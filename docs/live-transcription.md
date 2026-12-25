@@ -85,7 +85,7 @@ into a successful final transcript; the completed-audio final keeps its strict c
 
 Live drafts are never polished; the writing model runs only on the final
 transcript after Stop. How other dictation apps handle live rewriting, and the
-options for Vesper, are in [live rewriting research](research-live-rewrite.md).
+options for Vesper, are in live rewriting research.
 
 ## Ownership, cancellation and preprocessing
 

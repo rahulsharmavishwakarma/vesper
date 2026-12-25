@@ -15,8 +15,8 @@ application lifecycle improvement, not a new decoder/kernel or a SOTA claim.
 implementation, primary research and exact native reset contract.
 The transcript-free local debug report at `.cache/benchmarks/results/cohere-residency-2026-09-17/debug-summary.json` contains every
 case, output hashes, source/model/runtime identities, process RSS, failures and
-lifecycle observations. The [prior copy/sampler fixes](supported-request-optimization-2026-09-17.md)
-and [hardware SHA change](application-sha-2026-09-17.md) are already present in
+lifecycle observations. The prior copy/sampler fixes
+and hardware SHA change are already present in
 both compared builds; their gains are not attributed to residency.
 
 ## Implemented boundary

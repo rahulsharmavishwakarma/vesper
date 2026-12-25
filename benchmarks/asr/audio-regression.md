@@ -1,6 +1,6 @@
 # Hard audio frontend regression protocol
 
-This extends the [initial screen](../../docs/validation/audio-frontends-2026-09-16.md) under [issue42](https://github.com/rahulsharmavishwakarma/transcribe/issues/42#issuecomment-5688135829). It tests frozen weights through public native APIs. No production lifetime, filtering, training, kernel or default changes are part of this experiment. Only Silero v6.2, DPDFNet4/8 and Uhm qualify as newly trained checkpoints in the requested preceding-year window. Ear is retained as an explicitly requested recent deployment of older Whisper weights.
+This extends the initial screen under [issue42](https://github.com/rahulsharmavishwakarma/transcribe/issues/42#issuecomment-5688135829). It tests frozen weights through public native APIs. No production lifetime, filtering, training, kernel or default changes are part of this experiment. Only Silero v6.2, DPDFNet4/8 and Uhm qualify as newly trained checkpoints in the requested preceding-year window. Ear is retained as an explicitly requested recent deployment of older Whisper weights.
 
 ## Frozen data and contrasts
 

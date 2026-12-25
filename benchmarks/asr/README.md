@@ -14,7 +14,7 @@ Detailed local summaries use `.cache/benchmarks/results/<run-id>/debug-summary.j
 
 [16 September 2026 Gemma 4 single-model comparison](2026-09-16-gemma4.md) tests audio-to-polished-text before product integration, including a verified projector precision conversion, unsuccessful conversion and batch experiments, and comparisons with LFM and the default two-stage pipeline.
 
-[Audio frontend research](../../docs/research-audio-quality.md) covers candidates up to 200 MB and separates source capabilities from [local screening results](../../docs/validation/audio-frontends-2026-09-16.md). Empty references are supported only for noise scenarios; report false transcripts and inserted words/minute separately from speech WER. The development `audio_frontend` example tests native VAD, denoising and event classification; `scripts/benchmark-desert-ant.py` separately tests Ear language ID and Uhm fillers on CPU. Paced frontend replay is not live-ASR or microphone qualification.
+[Audio frontend research](../../docs/research-audio-quality.md) covers candidates up to 200 MB and separates source capabilities from local screening results. Empty references are supported only for noise scenarios; report false transcripts and inserted words/minute separately from speech WER. The development `audio_frontend` example tests native VAD, denoising and event classification; `scripts/benchmark-desert-ant.py` separately tests Ear language ID and Uhm fillers on CPU. Paced frontend replay is not live-ASR or microphone qualification.
 
 The [25 September Nemotron 3 diarization sample test](../../docs/validation/nemotron-diarization-2026-09-25.md)
 uses `scripts/probe-nemotron-diarization.py`, a pinned isolated native build and
@@ -29,9 +29,9 @@ The current frontend shortlist requires model releases from **2025-09-16 onward*
 
 [Hard regression protocol](audio-regression.md) and [measured conclusions](../../docs/validation/audio-regression-2026-09-16.md) extend this screen with 36 unused natural recordings, ten signal conditions, annotated AMI filler/backchannel excerpts, paired Cohere→Qwen comparisons, tiny/variable packet boundaries and three-minute frontend replay.
 
-The [17 September application verification results](../../docs/validation/application-sha-2026-09-17.md) use `scripts/qualify-application-sha.py` to compare frozen software/hardware SHA builds through the actual Cohere→Qwen adapters, using that same public corpus. It runs two order-reversed blocks of 15 completed recordings per build, then five diagnostic stage cases per build. It preserves process/row failures, compares exact transcripts and completion results, and measures ASR/writer stages and macOS process RSS. It does not measure capture or UI latency. Freeze both `audio_frontend` and `cohere_stage_probe` release examples under the output's `binaries/` directory with `software-` and `hardware-` prefixes before running; no compilation occurs during timed inference. Existing results cannot be overwritten.
+The 17 September application verification results use `scripts/qualify-application-sha.py` to compare frozen software/hardware SHA builds through the actual Cohere→Qwen adapters, using that same public corpus. It runs two order-reversed blocks of 15 completed recordings per build, then five diagnostic stage cases per build. It preserves process/row failures, compares exact transcripts and completion results, and measures ASR/writer stages and macOS process RSS. It does not measure capture or UI latency. Freeze both `audio_frontend` and `cohere_stage_probe` release examples under the output's `binaries/` directory with `software-` and `hardware-` prefixes before running; no compilation occurs during timed inference. Existing results cannot be overwritten.
 
-The [shared request-path regression](../../docs/validation/supported-request-optimization-2026-09-17.md)
+The shared request-path regression
 uses `scripts/check-supported-inference.py` with frozen `baseline-eval` and
 `candidate-eval` release binaries. It compares eight completed recordings per
 ASR through the actual two-stage pipeline, then Nemotron accelerated and paced
@@ -49,14 +49,14 @@ reports a resident load ordinal and per-request ordinal, so repeated load timing
 fields must only be counted once per lifetime. Full source/artifact hashes,
 100-cycle memory/invalidation checks and metric definitions are in the report.
 
-The [18 September Whisper native screen](../../docs/validation/whisper-2026-09-18.md) uses the development `whisper_probe`, pinned [ONNX artifacts](whisper-artifacts.json), and `scripts/qualify-whisper.py`. It preserves completed-audio, writing, language/noise and duration-guard outcomes. Observed contention prevents an isolated latency claim, and the probe is not production Whisper support. Preparation, source fingerprints, failed attempts and remaining integration gates are in the report.
+The 18 September Whisper native screen uses the development `whisper_probe`, pinned [ONNX artifacts](whisper-artifacts.json), and `scripts/qualify-whisper.py`. It preserves completed-audio, writing, language/noise and duration-guard outcomes. Observed contention prevents an isolated latency claim, and the probe is not production Whisper support. Preparation, source fingerprints, failed attempts and remaining integration gates are in the report.
 
-The [18 September VibeVoice CPU reference screen](../../docs/validation/vibevoice-2026-09-18.md) uses the pinned Microsoft step API, `scripts/probe-vibevoice.py`, and the canonical Rust `score_json` helper. The family inventory separated total parameters from backbone labels and quantized file sizes. No complete official VibeVoice ASR model satisfies a strict <2B total limit; the requested Streaming-1.5B is an out-of-budget reference, with no production adapter.
+The 18 September VibeVoice CPU reference screen uses the pinned Microsoft step API, `scripts/probe-vibevoice.py`, and the canonical Rust `score_json` helper. The family inventory separated total parameters from backbone labels and quantized file sizes. No complete official VibeVoice ASR model satisfies a strict <2B total limit; the requested Streaming-1.5B is an out-of-budget reference, with no production adapter.
 
 The VibeVoice probe, BitNet benchmark scripts, inventory and environment were
 removed on 27 October 2026 because Vesper does not support VibeVoice models; these reports are history.
 
-The subsequent [quantized BitNet CPU benchmark](../../docs/validation/vibevoice-bitnet-2026-09-18.md) executes the verified specialized GGUF pair using the official native CLI and resident-file server. It includes matching corpus controls, thread and normalization ablations, a fresh Cohere comparison, raw-output/completion instrumentation and a separately measured decoder-position correction. Memory-blocked long input and failed hotword/JSON output remain visible. The native server's token output is not an incremental-audio streaming adapter; this development benchmark does not make the capability entry executable in the application.
+The subsequent quantized BitNet CPU benchmark executes the verified specialized GGUF pair using the official native CLI and resident-file server. It includes matching corpus controls, thread and normalization ablations, a fresh Cohere comparison, raw-output/completion instrumentation and a separately measured decoder-position correction. Memory-blocked long input and failed hotword/JSON output remain visible. The native server's token output is not an incremental-audio streaming adapter; this development benchmark does not make the capability entry executable in the application.
 
 ### Quantization research notebooks
 

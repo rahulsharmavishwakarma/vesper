@@ -1,6 +1,6 @@
 # Inference performance across devices
 
-The separate whisper.cpp path remains a candidate: the [18 September native screen](validation/whisper-2026-09-18.md) records quality gains on its English sample, Hindi/noise failures, and provisional CPU timings affected by other workloads. It does not qualify that runtime for production. The existing shared Sherpa Whisper adapter is a different implementation.
+The separate whisper.cpp path remains a candidate: the 18 September native screen records quality gains on its English sample, Hindi/noise failures, and provisional CPU timings affected by other workloads. It does not qualify that runtime for production. The existing shared Sherpa Whisper adapter is a different implementation.
 
 Updated 19 October 2026 (the llama.cpp pin and later measurements; earlier sections keep their dated evidence). The primary-paper basis and standardized streaming metrics are in [Research basis for streaming inference](research-streaming-inference-papers.md). Packaged accelerator selection and selected resident adapters are implemented; the default Cohere speech adapter now retains its recognizer in the existing worker with fresh segment streams (ADR-0017). Performance claims require measurements on each named device. Recommendations below are engineering proposals unless explicitly identified as observations.
 
@@ -720,7 +720,7 @@ assumed. These are frozen-weight application changes. They introduce no kernel,
 checkpoint or cross-recording state reuse. Existing adapter model lifetimes and
 the disabled-by-default prefix experiment remain as described above.
 
-The [paired CPU regression](validation/supported-request-optimization-2026-09-17.md)
+The paired CPU regression
 records 89 executed evaluations across five ASRs plus Nemotron streaming, exact
 output/error parity on 43 pairs, and a three-minute real-time stream. The latency
 differences are small and mixed; these changes do not establish a material
@@ -729,7 +729,7 @@ visible in the evidence.
 
 ### Default-pipeline verification optimization
 
-The [17 September paired application test](validation/application-sha-2026-09-17.md) qualifies Apple ARM hardware SHA with complete integrity checks intact. On one M5 Pro CPU on battery, 30 paired recordings/build reduce ASR p50 **7.246→3.319 s** and ASR+writing p50 **7.718→3.793 s**. Outputs and rejection outcomes match exactly. A separate five-case probe attributes the change to verification (**5.130→1.035 s**); load/decode remain similar. These are inference stages, not UI latency. Other CPU/edge targets are not qualified by this result. The subsequent [resident Cohere decision](adrs/0017-resident-cohere-recognizer.md) retains verification on load and adds observed-file invalidation; its paired measurements are separate from this SHA result.
+The 17 September paired application test qualifies Apple ARM hardware SHA with complete integrity checks intact. On one M5 Pro CPU on battery, 30 paired recordings/build reduce ASR p50 **7.246→3.319 s** and ASR+writing p50 **7.718→3.793 s**. Outputs and rejection outcomes match exactly. A separate five-case probe attributes the change to verification (**5.130→1.035 s**); load/decode remain similar. These are inference stages, not UI latency. Other CPU/edge targets are not qualified by this result. The subsequent [resident Cohere decision](adrs/0017-resident-cohere-recognizer.md) retains verification on load and adds observed-file invalidation; its paired measurements are separate from this SHA result.
 
 ### Phase-one held-out CPU run
 
