@@ -104,20 +104,21 @@ pipeline with identical memory on both arms. Freeze quality, language coverage,
 meaning, latency and memory gates before fitting. Insufficient evidence blocks
 promotion; a small smoke test is not a personal-benefit result.
 
-The optional `training/cleanup/pyproject.toml` and `uv.lock` isolate compatibility
-probes from desktop inference. First prove zero and deterministic nonzero
-adapter conversion, tensor naming/scaling, and native parity. The inspected
+The first adapter compatibility probe (September 2026) failed. It converted
+deterministic MLX-LM LoRA adapters for Qwen3.5-0.8B into llama.cpp's PEFT/GGUF
+adapter input: synthetic native controls passed on Q4 CPU/Metal and F32 CPU, but
+the fixed MLX/native baseline-logit parity gate failed, including targeted
+normalization diagnostics. The inspected
 [MLX-LM v0.31.3 exporter](https://github.com/ml-explore/mlx-lm/blob/ed1fca4cef15a824c5f1702c80f70b4cffc8e4dd/mlx_lm/fuse.py#L88-L95)
-does not support Qwen3.5 GGUF export. Its [LoRA tooling](https://github.com/ml-explore/mlx-lm/blob/ed1fca4cef15a824c5f1702c80f70b4cffc8e4dd/mlx_lm/LORA.md)
-does not by itself prove compatibility with the pinned native converter's
-[PEFT adapter input](https://github.com/ggml-org/llama.cpp/blob/e79e4bf660e19f2ad851e06c6913f7a8c5852621/convert_lora_to_gguf.py).
-Reject unsupported mappings instead of changing the production writer runtime.
+also does not support Qwen3.5 GGUF export. The probe environment and its native
+example were removed on 25 December 2026; Git history keeps them. Any later
+adapter path needs a new conversion and parity proof before it can feed this
+loop. Converter success alone does not qualify a candidate, and unsupported
+mappings are rejected instead of changing the production writer runtime.
 
-The [implemented compatibility probes](cleanup-adapter-qualification.md) pass
-synthetic native adapter controls on Q4 CPU/Metal and F32 CPU, but fail the fixed
-MLX/native baseline-logit parity gate, including targeted normalization diagnostics.
-Training and promotion integration therefore remains blocked; converter success
-alone does not qualify a candidate. No learned model is active.
+No personally trained model is active. The built-in
+[Vesper Quill writer](inference-architecture.md#7-writer-qwen35-08b-or-vesper-quill-08b)
+is a full fine-tune trained offline, not a product of this loop.
 
 The proposed training source is
 `Qwen/Qwen3.5-0.8B@2fc06364715b967f1860aea9cf38778875588b17`; native qualification

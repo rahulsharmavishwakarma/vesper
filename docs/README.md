@@ -48,7 +48,6 @@ Start with the guide that matches what you want to do. The
 - [Benchmark guide](../benchmarks/asr/README.md),
   [benchmark dataset](benchmark-dataset.md) and
   [getting its audio](benchmark-dataset-referencing.md)
-- [Cleanup adapter qualification](cleanup-adapter-qualification.md)
 - Research:
   [streaming inference papers](research-streaming-inference-papers.md),
   [audio quality](research-audio-quality.md),

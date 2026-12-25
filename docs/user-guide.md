@@ -700,7 +700,7 @@ Automatic checks therefore do not mark each recording as reviewed. Semantic
 activation remains blocked on failed quality qualification; adaptive learning
 rules and training have separate unfinished gates. See [semantic analysis](personalization/semantic-shadow.md),
 [learning-rule evaluation](personalization/policy-experiment.md#persistent-application-shadow-evaluation)
-and [training qualification](cleanup-adapter-qualification.md).
+and [the self-improvement plan](self-improvement.md).
 
 ## Privacy and storage
 
