@@ -442,8 +442,11 @@ original text field** in Settings → Dictation and choose **Allow access**.
 where you switch Vesper on. The first time, macOS may also show its own prompt
 at the same moment; either one leads to the same switch.
 Vesper keeps looking for about two minutes and shows **Ready to paste** by
-itself once the switch is on. **Check access** only re-reads the current state
-and never opens System Settings. If you just enabled it and the row has not
+itself once the switch is on. When Accessibility is already on and only
+clipboard access is missing, **Allow access** opens nothing; the row asks you
+to allow clipboard access in Privacy & Security instead. If System Settings
+cannot be opened, the row says so. **Check access** only re-reads the current
+state and never opens System Settings. If you just enabled it and the row has not
 changed, quit and reopen Vesper
 before checking again — macOS can keep reporting the old state until the app
 restarts. The same restart applies after toggling the switch off and on again.
