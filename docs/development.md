@@ -592,32 +592,11 @@ The **model dropdowns** show download status for built-in packages, every shippe
 
 **Remove** in either model card opens an accessible confirmation naming the model, precision and removable bytes. A selected model stays selected after removal; any required missing weights block transcription until downloaded again or replaced. Removal is disabled during active operations and catalog checks, and unavailable for a draft profile that does not match the saved catalog. Deleting a previewed unused package does not call save_settings or activate that package. Cancelling retains focus on Remove; after successful removal, focus returns to the relevant model dropdown. The UI updates the option to Not downloaded. The native `remove_model` command reuses installation's existing operation gate and unload boundary, checks the current model folder against the confirmed folder, resolves the model ID/role/precision from the native catalog, preflights descendant symlinks, and unlinks only declared weight files. Files shared with another catalog entry, runtime archives/executables, unknown files, recordings and settings are preserved. No recursive directory deletion or arbitrary frontend file paths are accepted. Readiness and inventory refresh after both success and failure; a filesystem error can leave a partially removed package, which stays unavailable until repaired.
 
-[configs/default.toml](../configs/default.toml) documents the equivalent defaults. It is a reference template, not an imported configuration file; desktop persistence uses JSON. Models always resolve to the default directory (see above); the template carries no folder override:
-
-```toml
-schemaVersion = 1
-cleanupEnabled = true
-language = "en"
-computeBackend = "auto"
-cleanupPreset = "minimal"
-customCleanupInstruction = ""
-rewriteQuantization = "automatic"
-maxRecordingSeconds = 0
-globalShortcut = "CommandOrControl+Shift+Space"
-floatingBarEnabled = true
-captureDesign = "split"
-notificationsEnabled = false
-collectTrainingData = true
-improvementMode = "review_required"
-
-[models]
-asr = "CohereLabs/cohere-transcribe-03-2026"
-rewriter = "Qwen/Qwen3.5-0.8B"
-```
+New settings take the defaults in `AppConfig::default` (`crates/vesper-core/src/config.rs`); desktop persistence uses JSON. Models always resolve to the default directory (see above); there is no folder override.
 
 Cohere Transcribe is the default completed-recording ASR, paired with Qwen3.5 cleanup and explicit English for new settings. The current Cohere adapter declares 14 explicit languages; Auto/Hindi remain unavailable. Select Nemotron 3.5 for Hindi, automatic language selection and live partials through NeMo-Speech.cpp. Parakeet remains an offline fallback and does not support Hindi. [models/catalog.json](../models/catalog.json) is informational; `vesper-models` contains the executable manifest with pinned revisions, byte sizes, and SHA-256 hashes. Model storage defaults to `models/` under Tauri's `app_data_dir`, or the configured override. Do not commit downloaded model weights.
 
-[prompts/cleanup.txt](../prompts/cleanup.txt) documents the faithful-cleanup policy. The core configuration supplies the actual preset/custom instruction; the Qwen adapter applies its chat template with thinking disabled. Raw transcription is published and saved before cleanup so that a cleanup failure does not erase it.
+The writer prompts are built in code (`crates/vesper-inference/src/qwen.rs`); see [the writer section of inference architecture](inference-architecture.md#7-writer-qwen35-08b-or-vesper-quill-08b). The core configuration supplies the actual preset/custom instruction; the Qwen adapter applies its chat template with thinking disabled. Raw transcription is published and saved before cleanup so that a cleanup failure does not erase it.
 
 ## Dataset storage and export
 
