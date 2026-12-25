@@ -275,7 +275,10 @@ closed thinking block, because llama.cpp's built-in template renderer omits that
 block; `benchmarks/cleanup/vesper-quill-training-prompts.json` holds the
 training renderings and token IDs, and tests check the app text and the GGUF
 tokenizer against them. Automatic writing and the preserve-fillers sentence were
-not part of its training; they run but are unqualified (#474).
+not part of its training; they run but are unqualified (#474). On the app path,
+Quill beats Qwen3.5-0.8B in punctuation in all 22 language groups on Metal,
+with fewer meaning-check rejections ([qualification](validation/vesper-quill-writer-2026-12-25.md));
+CPU is not yet measured.
 
 ```mermaid
 flowchart TB
