@@ -437,6 +437,11 @@ zstd advisories described below ([issue #348](https://github.com/rahulsharmavish
 On 5 December 2026 thirty `filelock` 4.2.4 CVEs (fixed in 4.3.0) failed the
 root and four benchmark audits in the `v0.1.3` tag run; the root, cleanup and
 those benchmark locks moved to 4.3.3 with `uv lock --upgrade-package filelock`.
+On 25 December 2026 the high-severity `transformers` advisory GHSA-p9cj-vqc4-6qf6
+(fixed in 5.25.0) hit the `coreml-convert` and `mlx-convert` benchmark locks.
+Dependabot could not resolve either: `coreml-convert` pins `transformers` exactly
+(now 5.25.0), and transformers 5.25.0 needs `huggingface-hub` 2.4.0 or later, so
+`mlx-convert`'s hub pin moved from 1.5.0 to 2.8.0 (transformers 5.27.1).
 The audit jobs install only contributor tools, not model runtimes or weights.
 All manifests and lockfiles stay versioned, while `.venv` and `.cache` stay ignored.
 
