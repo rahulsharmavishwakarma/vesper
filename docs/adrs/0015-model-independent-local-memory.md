@@ -32,7 +32,7 @@ All these operations use existing local Rust, SQLite and the selected installed 
 
 ## Evidence and boundaries
 
-The [recent research synthesis](../research-personal-dictation.md) uses a 2024-09-16–2026-09-16 window and separates historical background. Primary evidence includes [GEC-RAG (2025)](https://arxiv.org/html/2501.10734v1), [ASR correction-interface confidence study (2025)](https://arxiv.org/abs/2503.15124), [Ontology Memory-Augmented ASR Correction (2026)](https://arxiv.org/html/2606.13464v2), and [MemConflict (2026)](https://arxiv.org/html/2605.20926v1). These motivate external correction memory, a raw fallback, scoped conflicts and cautious review selection. This implementation is not a reproduction of those systems and inherits none of their quality or performance claims.
+The recent research synthesis uses a 2024-09-16–2026-09-16 window and separates historical background. Primary evidence includes [GEC-RAG (2025)](https://arxiv.org/html/2501.10734v1), [ASR correction-interface confidence study (2025)](https://arxiv.org/abs/2503.15124), [Ontology Memory-Augmented ASR Correction (2026)](https://arxiv.org/html/2606.13464v2), and [MemConflict (2026)](https://arxiv.org/html/2605.20926v1). These motivate external correction memory, a raw fallback, scoped conflicts and cautious review selection. This implementation is not a reproduction of those systems and inherits none of their quality or performance claims.
 
 Official runtime boundary, unchanged:
 

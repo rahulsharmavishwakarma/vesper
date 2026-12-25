@@ -88,7 +88,7 @@ Local hardware: Apple M5 Pro, 18 logical CPUs, 64 GiB RAM; macOS 26.6.2 (25G83),
 
 The JSON contains every selected model/runtime artifact SHA-256, report/manifest hashes, and measured source-file hashes. Git HEAD was `592e0084fe5cf486b4d56c575423e9a4f219bfb8` with unstaged work; HEAD alone does not reproduce these results. Holdout source stamp: `b27f508e2304bf20ce37a2d73a0d51f3339f6d8593eb1565c3515ab2cbbaec60`. Evaluator binary SHA-256: `963cfa5532912dec1d56fe93128f94f15d16e34d6c1bc74e253ea1c54e37eaea`. Frozen memory SHA-256: `c77345ed6acea87bfa92e6e797068fcb124937ad0629be0c0cf117b8e13f124a`. Later regression-test/documentation edits are not represented by the measured source stamp. Calibration used the earlier source stamp retained in its report and performed no memory substitutions.
 
-This report contains **local measurements**. Dataset cards and runtime pins establish **official source/capability facts**. Relevant **paper results** remain separate in the [research review](../../docs/research-personal-dictation.md). Reduced personal editing effort, reliable accent adaptation and intent usefulness remain **unverified hypotheses**. Runtime-internal decoder work and training/checkpoint changes were not implemented.
+This report contains **local measurements**. Dataset cards and runtime pins establish **official source/capability facts**. Relevant **paper results** remain separate in the research review. Reduced personal editing effort, reliable accent adaptation and intent usefulness remain **unverified hypotheses**. Runtime-internal decoder work and training/checkpoint changes were not implemented.
 
 ## What this changes next
 

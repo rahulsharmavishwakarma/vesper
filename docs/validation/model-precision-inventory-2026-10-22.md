@@ -22,7 +22,7 @@ type (convolutions split into pointwise, depthwise and other).
 | Whisper Small `small-decoder.int8.onnx`           |       260 MB | **float32 token table through `Identity` 159 MB (61%)**; `MatMulInteger` int8 99 MB |
 
 The Parakeet v3 CPU and MLX models are covered in [their](parakeet-conv-rewrite-2026-10-22.md)
-[records](parakeet-mlx-quantization-2026-10-22.md). Moonshine ships ONNX Runtime `.ort` files, which this tool does not
+records. Moonshine ships ONNX Runtime `.ort` files, which this tool does not
 read.
 
 ## Cohere Transcribe: quantizing the float32 pointwise convolutions

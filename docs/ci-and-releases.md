@@ -516,7 +516,7 @@ sherpa-onnx-sys, and refuses any other webpki-roots below 1.0.10 before auditing
 Remove the ignore and guard when sherpa-onnx-sys moves to ureq 3.
 
 The Python audit does not use advisory exceptions. Both package audits must
-pass independently of model qualification. The [compatibility validation](validation/dependency-security-compat-2026-09-19.md)
+pass independently of model qualification. The compatibility validation
 records the security regressions and model checks. See the patch READMEs for update and
 removal conditions. Do not replace the checks with `continue-on-error` or a global ignore.
 
