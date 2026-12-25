@@ -56,4 +56,5 @@ Start with the guide that matches what you want to do. The
   [quantization](research-quantization.md) and the
   [September 2026 RSI review](research-rsi-2026-09.md)
 - [Validation reports](validation/): dated measurements behind shipped models and
-  defaults
+  defaults, including the
+  [Vesper Quill writer qualification](validation/vesper-quill-writer-2026-12-25.md)

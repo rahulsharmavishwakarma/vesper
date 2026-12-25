@@ -197,7 +197,7 @@ First-run setup and the Models page rank models with `apps/desktop/src/lib/recom
 
 Cohere Transcribe failed the reliability gate in French and German. It discarded 25 and 14 of 100 recordings ([#323](https://github.com/rahulsharmavishwakarma/vesper/issues/323)).
 
-The writing model pick is Vesper Quill 0.8B for every language (#473), so first-run setup recommends it. Settings created without setup still default to Qwen3.5 0.8B until #475.
+The writing model pick is Vesper Quill 0.8B for every language (#473), so first-run setup recommends it. Settings created without setup still default to Qwen3.5 0.8B until #475. The app-path [qualification](validation/vesper-quill-writer-2026-12-25.md) confirms the pick on Metal in all 22 language groups; CPU is still open (#474).
 
 Nothing downloads or changes until the person presses **Download and set up** or chooses a model.
 
