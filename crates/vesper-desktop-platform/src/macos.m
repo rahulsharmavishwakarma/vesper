@@ -35,7 +35,7 @@ static bool targetIsCell;
 // No field could be confirmed (issue #120): the app draws its own text area or
 // exposes none through Accessibility. The destination is then the frontmost
 // app itself; `target` stays NULL and nothing is ever read from it.
-static bool targetUnconfirmed, targetUnconfirmedSawFocus;
+static bool targetUnconfirmed, targetUnconfirmedSawFocus, targetTerminal;
 static id pasteAccessibilityObserver;
 // Opt-in read-back of one paste (docs/personalization/app-learning.md): the
 // field and where the pasted text began. Only that span is ever read.
@@ -227,6 +227,7 @@ void td_target_clear(uint64_t token) {
     if (![NSThread isMainThread] || (token && token != targetToken)) return;
     if (target) CFRelease(target);
     target = NULL; targetToken = 0; targetPID = 0; targetIsCell = false; targetUnconfirmed = false; targetUnconfirmedSawFocus = false;
+    targetTerminal = false;
 }
 void td_panel_destroy(void) {
     if (![NSThread isMainThread]) return;
@@ -275,22 +276,24 @@ static bool selectedRange(AXUIElementRef element, CFRange *range) {
     CFRelease(value);
     return valid && range->location >= 0 && range->length >= 0;
 }
+static bool explicitlyDisabled(AXUIElementRef element) {
+    NSNumber *enabled = attribute(element, kAXEnabledAttribute);
+    return [enabled isKindOfClass:NSNumber.class] && !enabled.boolValue;
+}
+static bool textRole(NSString *role) {
+    return [@[(__bridge NSString *)kAXTextFieldRole, (__bridge NSString *)kAXTextAreaRole,
+              (__bridge NSString *)kAXComboBoxRole] containsObject:role ?: @""];
+}
 static bool editable(AXUIElementRef element) {
     NSString *role = attribute(element, kAXRoleAttribute);
     NSString *subrole = attribute(element, kAXSubroleAttribute);
     if ([subrole isEqualToString:(__bridge NSString *)kAXSecureTextFieldSubrole]) return false;
-    if (![@[(__bridge NSString *)kAXTextFieldRole, (__bridge NSString *)kAXTextAreaRole,
-             (__bridge NSString *)kAXComboBoxRole] containsObject:role ?: @""]) return false;
-    NSNumber *enabled = attribute(element, kAXEnabledAttribute);
+    if (!textRole(role)) return false;
+    // AXEnabled is optional: TextEdit's document omits it, and so can other
+    // editors. Only an explicit false means disabled.
+    if (explicitlyDisabled(element)) return false;
     Boolean settable = false;
-    // TextEdit's NSTextView can omit AXEnabled while advertising a writable
-    // AXValue. Do not interpret a missing optional attribute as explicitly false.
-    pid_t pid = 0;
-    AXUIElementGetPid(element, &pid);
-    bool textEditArea = !enabled && [role isEqualToString:(__bridge NSString *)kAXTextAreaRole] &&
-        [[NSRunningApplication runningApplicationWithProcessIdentifier:pid].bundleIdentifier isEqualToString:@"com.apple.TextEdit"];
-    return (enabled.boolValue || textEditArea) && AXUIElementIsAttributeSettable(element, kAXValueAttribute, &settable)
-        == kAXErrorSuccess && settable;
+    return AXUIElementIsAttributeSettable(element, kAXValueAttribute, &settable) == kAXErrorSuccess && settable;
 }
 static AXUIElementRef focused(pid_t pid) {
     AXUIElementRef app = AXUIElementCreateApplication(pid);
@@ -372,20 +375,38 @@ static bool unconfirmedRoleAllowed(NSString *role, NSString *subrole) {
               (__bridge NSString *)kAXLayoutAreaRole, (__bridge NSString *)kAXApplicationRole,
               (__bridge NSString *)kAXUnknownRole] containsObject:role];
 }
+// A text role that failed the editable checks (no settable value or caret
+// range, as in a terminal or a document engine that draws its own text) still
+// takes Command-V unless it is a password field or explicitly disabled.
+static bool unconfirmedTextAllowed(NSString *role, NSString *subrole, bool disabled) {
+    return textRole(role) && ![subrole isEqualToString:(__bridge NSString *)kAXSecureTextFieldSubrole] && !disabled;
+}
 static bool unconfirmedAllowed(AXUIElementRef element) {
     if (!element) return true;
-    return unconfirmedRoleAllowed(attribute(element, kAXRoleAttribute), attribute(element, kAXSubroleAttribute));
+    NSString *role = attribute(element, kAXRoleAttribute), *subrole = attribute(element, kAXSubroleAttribute);
+    return unconfirmedRoleAllowed(role, subrole) ||
+        unconfirmedTextAllowed(role, subrole, explicitlyDisabled(element));
 }
 // At delivery the app may have finished building its tree, so the focus can
 // now be the real text field. That is the destination the user meant.
 static bool unconfirmedStillAllowed(AXUIElementRef element) {
-    if (unconfirmedAllowed(element)) return true;
-    NSString *subrole = attribute(element, kAXSubroleAttribute);
-    if ([subrole isEqualToString:(__bridge NSString *)kAXSecureTextFieldSubrole]) return false;
-    return editable(element);
+    return unconfirmedAllowed(element) || editable(element);
 }
-// Terminals require independent bracketed-paste/command execution
-// qualification, so no paste path reaches them.
+// Line breaks and tabs become single spaces, so a terminal receives one line.
+static NSString *oneLine(NSString *value) {
+    static const unichar breaks[] = {'\r', '\n', '\t', '\v', '\f', 0x85, 0x2028, 0x2029};
+    NSString *set = [NSString stringWithCharacters:breaks length:sizeof breaks / sizeof *breaks];
+    NSArray<NSString *> *parts =
+        [value componentsSeparatedByCharactersInSet:[NSCharacterSet characterSetWithCharactersInString:set]];
+    NSMutableArray<NSString *> *kept = [NSMutableArray array];
+    for (NSString *part in parts) {
+        NSString *trimmed = [part stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceCharacterSet];
+        if (trimmed.length) [kept addObject:trimmed];
+    }
+    return [kept componentsJoinedByString:@" "];
+}
+// Terminals take the paste like any other app, but as one line: a newline in
+// a shell without bracketed paste would run the text as a command.
 static bool terminalApplication(NSString *bundleIdentifier) {
     return [@[@"com.apple.Terminal", @"com.googlecode.iterm2", @"dev.warp.Warp-Stable", @"dev.warp.Warp-Preview",
               @"net.kovidgoyal.kitty", @"org.alacritty", @"io.alacritty", @"com.github.wez.wezterm",
@@ -428,14 +449,15 @@ int td_target_capture(uint64_t token) {
     // to the wrong Settings pane, so it gets its own code.
     if (IsSecureEventInputEnabled()) return -4;
     NSRunningApplication *front = NSWorkspace.sharedWorkspace.frontmostApplication;
-    if (!front || front.processIdentifier == getpid() || terminalApplication(front.bundleIdentifier)) {
-        noteCaptureFailure(NULL, front ? "terminal-excluded" : "no-app");
+    if (!front || front.processIdentifier == getpid()) {
+        noteCaptureFailure(NULL, "no-app");
         return -2;
     }
     // Recover a request skipped before Accessibility permission was granted.
     // This never waits for a field. A destination that exposes none yet is
     // captured as unconfirmed: the app itself, re-checked at delivery.
     preparePasteApplication(front);
+    targetTerminal = terminalApplication(front.bundleIdentifier);
     AXUIElementRef element = focused(front.processIdentifier);
     if (!element) {
         targetPID = front.processIdentifier; targetToken = token; targetUnconfirmed = true;
@@ -541,6 +563,7 @@ int td_paste(uint64_t token, const char *text) {
     if (held & (kCGEventFlagMaskCommand | kCGEventFlagMaskControl | kCGEventFlagMaskAlternate |
                 kCGEventFlagMaskShift | kCGEventFlagMaskSecondaryFn)) return 1;
     NSString *value = text ? [NSString stringWithUTF8String:text] : nil;
+    if (value && targetTerminal) value = oneLine(value);
     if (!value.length) return -1;
     NSPasteboard *board = NSPasteboard.generalPasteboard;
     if (@available(macOS 15.4, *)) {

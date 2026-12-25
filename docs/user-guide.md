@@ -462,11 +462,18 @@ With automatic paste enabled, Vesper prepares supported Electron editors such
 as VS Code when you switch to them. A freshly opened editor can take a moment
 to expose its text field; if it is not ready when recording starts, Vesper
 pastes into that app when the transcript is finished, provided the same app is
-still in front. Changing to **Keep in app** stops this preparation. Protected
-fields and terminal apps (Terminal, iTerm, Warp, kitty, Alacritty, WezTerm,
-Ghostty, Hyper, Tabby and Rio) remain excluded. A terminal panel inside an
-editor that draws its own interface, such as Zed, cannot be told apart from
-the editor, so the transcript can land on its prompt; nothing presses Return.
+still in front. Changing to **Keep in app** stops this preparation. Password
+fields are always excluded. Text fields that macOS reports without the usual
+editing details, as some document editors and terminals do, still receive the
+paste unless the app marks them disabled.
+
+Terminal apps (Terminal, iTerm, Warp, kitty, Alacritty, WezTerm, Ghostty,
+Hyper, Tabby and Rio) receive the transcript as one line: line breaks and tabs
+become spaces, so nothing runs until you press Return yourself. A terminal
+panel inside an editor that draws its own interface, such as Zed, cannot be
+told apart from the editor, so there the text keeps its line breaks. If
+Terminal's or iTerm's **Secure Keyboard Entry** is on, macOS blocks every
+paste into it; turn that option off to dictate into a terminal.
 When the focused control is a wrapper around the real field — common in
 web-based editors such as Outlook's compose view — Vesper looks inside that
 control for the field you are typing in, and waits briefly once if the editor

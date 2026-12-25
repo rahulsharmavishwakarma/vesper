@@ -126,9 +126,10 @@ int main(void) {
         bounded = requests;
         activate(fixture(23000000));
         assert(requests == bounded);
-        // Unconfirmed destinations (issue #120): only the container roles a
-        // self-drawn editor reports pass. A password field, a control, a text
-        // role that failed the editable checks, and a list, row or cell do not.
+        // Unconfirmed destinations (issue #120): the container roles a
+        // self-drawn editor reports pass, and so does a text role that failed
+        // the editable checks unless it is secure or explicitly disabled. A
+        // control, a list, a row or a cell never does.
         assert(unconfirmedRoleAllowed(@"AXWebArea", nil));
         assert(unconfirmedRoleAllowed(@"AXGroup", nil));
         assert(unconfirmedRoleAllowed(@"AXWindow", @"AXStandardWindow"));
@@ -138,16 +139,28 @@ int main(void) {
         assert(!unconfirmedRoleAllowed(@"AXTextField", @"AXSecureTextField"));
         assert(!unconfirmedRoleAllowed(@"AXGroup", @"AXSecureTextField"));
         assert(!unconfirmedRoleAllowed(nil, @"AXSecureTextField"));
-        for (NSString *role in @[@"AXButton", @"AXMenuItem", @"AXTextField", @"AXTextArea", @"AXRow", @"AXCell",
-                                 @"AXOutline", @"AXTable", @"AXList", @"AXStaticText", @"AXLink", @"AXTabGroup"])
+        for (NSString *role in @[@"AXButton", @"AXMenuItem", @"AXRow", @"AXCell", @"AXOutline", @"AXTable",
+                                 @"AXList", @"AXStaticText", @"AXLink", @"AXTabGroup"]) {
             assert(!unconfirmedRoleAllowed(role, nil));
+            assert(!unconfirmedTextAllowed(role, nil, false));
+        }
+        for (NSString *role in @[@"AXTextField", @"AXTextArea", @"AXComboBox"]) {
+            assert(unconfirmedTextAllowed(role, nil, false));
+            assert(!unconfirmedTextAllowed(role, nil, true));
+            assert(!unconfirmedTextAllowed(role, @"AXSecureTextField", false));
+        }
+        // Terminals are reached now, but always as one line.
         for (NSString *bundle in @[@"com.apple.Terminal", @"com.googlecode.iterm2", @"dev.warp.Warp-Stable",
                                    @"net.kovidgoyal.kitty", @"org.alacritty", @"com.github.wez.wezterm",
                                    @"com.mitchellh.ghostty"])
             assert(terminalApplication(bundle));
         assert(!terminalApplication(@"com.apple.TextEdit") && !terminalApplication(nil));
+        assert([oneLine(@"git status\nrm -rf build\r\n") isEqualToString:@"git status rm -rf build"]);
+        assert([oneLine(@"  one\t two \u2029three ") isEqualToString:@"one two three"]);
+        assert([oneLine(@"plain words") isEqualToString:@"plain words"]);
+        assert(oneLine(@"\n\n").length == 0);
         td_target_clear(0);
-        assert(!targetUnconfirmed && !targetUnconfirmedSawFocus && !target);
+        assert(!targetUnconfirmed && !targetUnconfirmedSawFocus && !targetTerminal && !target);
         puts("PASS: opt-in paste accessibility, grant recovery, one request per live app, unsupported/transient failure, preference toggles, process replacement, bounded cache, main-thread guard and shutdown.");
     }
     return 0;
