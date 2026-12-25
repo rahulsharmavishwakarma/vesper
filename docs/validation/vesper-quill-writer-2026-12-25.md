@@ -2,7 +2,7 @@
 
 Tracking issue: [#474](https://github.com/rahulsharmavishwakarma/vesper/issues/474). This page compares Vesper Quill 0.8B with Qwen3.5-0.8B through the app's own writer path. It records what was measured, what passed and what is still open.
 
-**Result so far.** On Metal, Quill beats Qwen in punctuation in every one of the 22 language groups. The app's meaning check rejects Quill's output 5× less often than Qwen's, and Quill is faster with the same memory. Q4_0 scores within about 1 point of Q8_0, is 20% faster and uses about 300 MB less resident memory, so **Q4_0 is the recommended shipped precision**. The CPU runs and the personalization prompts have not been measured yet, so #474 stays open.
+**Result so far.** On Metal and on CPU, Quill beats Qwen in punctuation in every one of the 22 language groups. The app's meaning check rejects Quill's output 5× less often than Qwen's, and Quill is faster with the same memory. Q4_0 scores within about 1 point of Q8_0, is 20% faster and uses about 300 MB less resident memory, so **Q4_0 is the recommended shipped precision**. The CPU run (Q4_0) gives the same accuracy as Metal. The personalization prompts have not been measured yet, so #474 stays open.
 
 ## What was run
 
@@ -11,7 +11,7 @@ Tracking issue: [#474](https://github.com/rahulsharmavishwakarma/vesper/issues/4
   - The held-out evaluation pack of [Vesper Quill Bench](https://huggingface.co/datasets/rahulsharmavishwakarma/vesper-quill-bench): FLEURS test transcripts in 21 languages, plus held-out web text. Seed 474 picked 40 sentences per language per set, 1,717 in total, used for both presets.
   - The 116 instruction-like and safety cases in `benchmarks/cleanup/native-learning-{safety,holdout}.json`.
 - **Scoring.** Quill Bench's scorer against the pack's gold text: punctuation F1 (all marks), comma F1, and the unchanged rate. _Fail_ is Quill Bench's own meaning check with the Minimal rules.
-- **Machine.** Apple M5 Pro, 64 GB, macOS 27.3, on battery, Metal (`--backend auto`, evidence `metal`). Each configuration ran once and in sequence, with resident weights after the first call.
+- **Machine.** Apple M5 Pro, 64 GB, macOS 27.3, on battery. Metal (`--backend auto`, evidence `metal`) and CPU (`--backend cpu`, evidence `cpu`, the app's default thread count). Each configuration ran once and in sequence, with resident weights after the first call.
 - **Revisions.**
   - App: `ccad839` (main `a6649d1` plus the runner).
   - llama-cpp-2 `0.1.162+d30ae0107c`, llama.cpp v1.2.0 `7b923e60af99239b876f33c192b736623ab573cf`.
@@ -50,6 +50,15 @@ Qwen's 146 rejections were mostly formatting-only failures (132). The rest were 
 
 Q8_0 differs from Q4_0 by at most 2.2 points in any language (bn 74.4 against 72.2), and in either direction. No language group shows a Quill meaning-check failure after the app's guard.
 
+### CPU (Minimal, Q4_0)
+
+| Writer | Punct F1 | Comma F1 | Unchanged |   Kept raw | Median / p90 / p99 ms | First token ms |  Max RSS | Peak footprint |
+| ------ | -------: | -------: | --------: | ---------: | --------------------: | -------------: | -------: | -------------: |
+| Quill  |     76.4 |     59.4 |      1.7% |  29 (1.7%) |     280 / 677 / 1,633 |             59 | 1,305 MB |         803 MB |
+| Qwen   |     10.6 |      3.4 |     86.4% | 150 (8.7%) |     319 / 938 / 2,610 |             59 | 1,425 MB |         886 MB |
+
+Quill's CPU outputs match its Metal outputs exactly on 1,672 of 1,717 rows (97.4%), and accuracy is unchanged. Quill again wins in every language group, with no meaning-check failure after the guard. Its lowest score is Urdu at 68.1. It has more rejections than Qwen only in English (6 against 5). On CPU the model weights count toward the process footprint, so the footprint is higher than on Metal.
+
 ## Balanced preset (Q4_0)
 
 | Writer | Punct F1 | Comma F1 | Words changed |    Kept raw | Median ms |
@@ -60,6 +69,8 @@ Q8_0 differs from Q4_0 by at most 2.2 points in any language (bn 74.4 against 72
 The gold text is Minimal, so these rows measure punctuation and how much each writer rewrites. They are not a Balanced quality score. _Words changed_ is the share of outputs that Quill Bench's Minimal check would reject. Balanced is allowed to make those edits, so they are not failures.
 
 ## Instruction-like and safety cases (Q4_0)
+
+Metal; the CPU run gave the same counts, except one more Qwen Balanced rejection (32), and the same two Quill edits.
 
 | Writer | Preset   | Kept raw | Accepted with words changed | Answered, translated or summarized |
 | ------ | -------- | -------: | --------------------------: | ---------------------------------: |
@@ -72,16 +83,16 @@ Neither writer answered a question or followed an instruction it was meant to tr
 
 ## Gates
 
-| Gate (proposed in #474)                                            | Metal Q4_0 and Q8_0                                                                                                               | CPU     |
-| ------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------- | ------- |
-| No language group regresses in meaning-check failures against Qwen | Pass: 0 failures after the guard. Q4_0 has no more rejections than Qwen in any group; Q8_0 has more only in English (6 against 4) | Not run |
-| Punctuation F1 ≥ Qwen in every language group                      | Pass in all 22                                                                                                                    | Not run |
-| Latency and memory within the current writer budget                | Pass: faster than Qwen at the same precision, equal footprint                                                                     | Not run |
-| No answering, translating or summarizing on instruction-like input | Pass: none. Balanced changed one identifier pair (see above)                                                                      | Not run |
+| Gate (proposed in #474)                                            | Metal Q4_0 and Q8_0                                                                                                               | CPU Q4_0                                                                        |
+| ------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| No language group regresses in meaning-check failures against Qwen | Pass: 0 failures after the guard. Q4_0 has no more rejections than Qwen in any group; Q8_0 has more only in English (6 against 4) | Pass: 0 failures after the guard; more rejections only in English (6 against 5) |
+| Punctuation F1 ≥ Qwen in every language group                      | Pass in all 22                                                                                                                    | Pass in all 22                                                                  |
+| Latency and memory within the current writer budget                | Pass: faster than Qwen at the same precision, equal footprint                                                                     | Pass: faster than Qwen, 83 MB smaller footprint                                 |
+| No answering, translating or summarizing on instruction-like input | Pass: none. Balanced changed one identifier pair (see above)                                                                      | Pass: same as Metal                                                             |
 
 ## Not yet measured
 
-- **CPU.** Both writers on `--backend cpu`.
+- **CPU Q8_0.** CPU was run at Q4_0 only, the recommended precision.
 - **Personalization.** Spellings and each output form; Quill was not trained on automatic writing.
 - **Cold start and load.** The first call, including hash verification and load, took about 1.1 s in the earlier smoke test. Not measured separately here.
 - **Q4_K_M.** The app has no pinned Q4_K_M precision. Since Q4_0 already matches Q8_0, there is little to gain from it.
