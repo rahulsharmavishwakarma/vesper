@@ -10,7 +10,7 @@ supported-markers = [
 
 [[package]]
 name = "ai-edge-litert"
-version = "2.4.1"
+version = "2.5.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "backports-strenum" },
@@ -22,7 +22,7 @@ dependencies = [
     { name = "typing-extensions" },
 ]
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/1f/e4/b83d6f2d557be7d09210be22898208436c15313b1aecaa2e56c3b893c168/ai_edge_litert-2.4.1-cp312-cp312-macosx_12_0_arm64.whl", hash = "sha256:ab3a03ad5feff9e8a033c804db196376a4ae3b3f019043915f4ac3ed7a4ea90c", size = 10072291, upload-time = "2026-11-26T06:54:30.693Z" },
+    { url = "https://files.pythonhosted.org/packages/89/37/eeac3336737d5cff3bc610b9c4397ae8af72e463f2e92fb1852c6834a783/ai_edge_litert-2.5.0-cp312-cp312-macosx_12_0_arm64.whl", hash = "sha256:05e0a89766cb1dae332d899b5cef718821bf573f79235e5b0084d252c9ca74b4", size = 11179378, upload-time = "2026-12-17T04:11:33.476Z" },
 ]
 
 [[package]]
@@ -164,7 +164,7 @@ dependencies = [
 
 [package.metadata]
 requires-dist = [
-    { name = "ai-edge-litert", specifier = "==2.4.1" },
+    { name = "ai-edge-litert", specifier = "==2.5.0" },
     { name = "numpy", specifier = "==2.5.5" },
     { name = "onnxruntime", specifier = "==1.32.0" },
     { name = "soundfile", specifier = "==0.14.0" },
