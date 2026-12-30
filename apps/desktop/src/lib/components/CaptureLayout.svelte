@@ -96,8 +96,7 @@
 {/snippet}
 {#snippet statusHeading()}
   <span
-    class="capture-status"
-    class:warning={failed || attention}
+    class={['capture-status', { warning: failed || attention }]}
     aria-live="polite"
     title={status || heading}
   >
@@ -106,10 +105,7 @@
 {/snippet}
 
 <div
-  class="layout-wrap"
-  class:failed
-  class:attention
-  class:complete
+  class={['layout-wrap', { failed, attention, complete }]}
   style:--capture-width={`${width}px`}
   data-capture-design={design}
   data-state={state}
@@ -117,9 +113,7 @@
 >
   {#if design === 'capsule'}
     <div
-      class="glass capture capsule"
-      class:movable={Boolean(onDrag)}
-      class:dragging
+      class={['glass capture capsule', { movable: Boolean(onDrag), dragging }]}
       {@attach dragSurface}
     >
       {@render brandMark()}
@@ -132,9 +126,7 @@
     </div>
   {:else if design === 'island'}
     <div
-      class="glass capture island"
-      class:movable={Boolean(onDrag)}
-      class:dragging
+      class={['glass capture island', { movable: Boolean(onDrag), dragging }]}
       {@attach dragSurface}
     >
       <div class="island-top">
@@ -145,15 +137,13 @@
       </div>
       {#if showDetail}<div class="island-expander">
           <div class="island-status">{@render stateMorph()}{@render statusHeading()}</div>
-          <p class="capture-detail" class:clamped={failed} title={status}>{status}</p>
+          <p class={['capture-detail', { clamped: failed }]} title={status}>{status}</p>
         </div>{/if}
     </div>
   {:else}
     <div class="split-wrap">
       <div
-        class="glass capture split-card"
-        class:movable={Boolean(onDrag)}
-        class:dragging
+        class={['glass capture split-card', { movable: Boolean(onDrag), dragging }]}
         {@attach dragSurface}
       >
         <div class="split-head">
@@ -163,7 +153,7 @@
         <div class="split-wave capture-wave">{@render waveform()}</div>
         <div class="split-foot">{@render stateMorph()}{@render statusHeading()}</div>
         {#if showDetail}<div class="split-expander">
-            <p class="capture-detail" class:clamped={failed} title={status}>{status}</p>
+            <p class={['capture-detail', { clamped: failed }]} title={status}>{status}</p>
           </div>{/if}
       </div>
       <div class="glass split-actions quick-actions">{@render actions(false)}</div>

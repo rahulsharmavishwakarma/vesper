@@ -436,13 +436,17 @@
 
 <main
   bind:this={captureBar}
-  class="quick-capture"
+  class={[
+    'quick-capture',
+    {
+      'is-recording': recording,
+      'is-processing': processing,
+      'is-complete': complete,
+      'is-quiet': quietInput,
+      'is-error': failed,
+    },
+  ]}
   aria-label="Quick capture"
-  class:is-recording={recording}
-  class:is-processing={processing}
-  class:is-complete={complete}
-  class:is-quiet={quietInput}
-  class:is-error={failed}
   onmouseenter={pauseHide}
   onmouseleave={resumeHide}
   onfocusin={pauseHide}
