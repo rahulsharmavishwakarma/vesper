@@ -191,9 +191,13 @@
   <header class="engine-header">
     <h2 id="engine-heading">Local engine</h2>
     <span
-      class="engine-state"
-      class:working={engineActivity?.busy}
-      class:has-error={Boolean(readError || statusError || engineActivity?.stage === 'error')}
+      class={[
+        'engine-state',
+        {
+          working: engineActivity?.busy,
+          'has-error': Boolean(readError || statusError || engineActivity?.stage === 'error'),
+        },
+      ]}
     >
       <span class="engine-dot" aria-hidden="true"></span>{label}
     </span><button
@@ -204,7 +208,7 @@
       aria-label={refreshBusy ? 'Checking application status' : 'Refresh application status'}
       title={refreshBusy ? 'Checking application status' : 'Refresh application status'}
     >
-      <span class:spinning={refreshBusy}><Icon name="refresh" /></span>
+      <span class={{ spinning: refreshBusy }}><Icon name="refresh" /></span>
     </button>
   </header>
   <div class="engine-body">
@@ -216,10 +220,10 @@
               <h3>{metric.name}</h3>
               <span class="resource-value">{metric.value}<small>{metric.unit}</small></span>
             </div>
-            <div class="resource-graph" class:stale={Boolean(readError)}>
+            <div class={['resource-graph', { stale: Boolean(readError) }]}>
               <svg viewBox="0 0 400 84" preserveAspectRatio="none" aria-hidden="true">
                 <path class="resource-grid" d="M0 8H400M0 42H400M0 76H400" />
-                {#key refreshRevision}<g class="resource-bars" class:reveal={animateResources}>
+                {#key refreshRevision}<g class={['resource-bars', { reveal: animateResources }]}>
                     {#each resourceBars(history, metric.key, metric.scale) as bar, index (bar.time)}<rect
                         x={bar.x}
                         y={bar.y}
@@ -284,14 +288,15 @@
             : ''}
         </p>{/if}
       {#if timings}<div class="engine-steps">
-          {#each rows as row (row.key)}<div class="engine-step" class:current={active === row.key}>
+          {#each rows as row (row.key)}<div
+              class={['engine-step', { current: active === row.key }]}
+            >
               <span>{row.label}</span><span class="step-duration">
                 {row.key === 'cleanup' && timings && timings.cleanupModel === null
                   ? 'Off'
                   : durationLabel(row.value)}
               </span>{#if row.chip}<span
-                  class="hardware"
-                  class:fallback={row.chip.fallback}
+                  class={['hardware', { fallback: row.chip.fallback }]}
                   title={row.chip.description}
                   role="img"
                   aria-label={row.chip.description}
