@@ -514,19 +514,14 @@
 
 <div class="first-run" bind:this={root}>
   {#if phase !== 'welcome'}
-    <div class="fr-grid" class:from-welcome={enteredFromWelcome}>
+    <div class={['fr-grid', { 'from-welcome': enteredFromWelcome }]}>
       <aside class="fr-rail" aria-label="Setup progress">
         <div class="fr-brand"><BrandLogo decorative /></div>
         <ol class="fr-steps">
           {#each FIRST_RUN_STEPS as label, index (label)}
             {@const done = index < step}
             {@const current = index === step}
-            <li
-              class="fr-step"
-              class:done
-              class:current
-              aria-current={current ? 'step' : undefined}
-            >
+            <li class={['fr-step', { done, current }]} aria-current={current ? 'step' : undefined}>
               {#if done}<button
                   type="button"
                   onclick={() => go(index)}
@@ -540,7 +535,7 @@
           {/each}
         </ol>
         {#if install.status !== 'idle'}
-          <div class="fr-chip" class:error={install.status === 'error'} role="status">
+          <div class={['fr-chip', { error: install.status === 'error' }]} role="status">
             <p>
               <Icon
                 name={install.status === 'done'
@@ -727,9 +722,7 @@
   {/if}
   {#if phase === 'welcome' || phase === 'leaving'}
     <section
-      class="hello"
-      class:leaving={phase === 'leaving'}
-      class:returning
+      class={['hello', { leaving: phase === 'leaving', returning }]}
       aria-labelledby="hello-title"
     >
       <canvas class="hello-dots" bind:this={dotCanvas} aria-hidden="true"></canvas>
@@ -739,9 +732,7 @@
         </svg>
         <button
           type="button"
-          class="hello-bird"
-          class:in={birdIn}
-          class:calling={chirping}
+          class={['hello-bird', { in: birdIn, calling: chirping }]}
           bind:this={heroBird}
           aria-label="Make Vesper chirp"
           onclick={chirp}
@@ -751,14 +742,13 @@
           {@html artwork}
         </button>
       </div>
-      <h1 id="hello-title" class="fx" class:in={textIn} style="--d:0ms">Welcome to Vesper</h1>
-      <p class="fx sub" class:in={textIn} style="--d:90ms">
+      <h1 id="hello-title" class={['fx', { in: textIn }]} style="--d:0ms">Welcome to Vesper</h1>
+      <p class={['fx sub', { in: textIn }]} style="--d:90ms">
         Speak, and your words appear wherever you type. Everything stays on this Mac.
       </p>
       <button
         type="button"
-        class="primary get-started fx"
-        class:in={textIn}
+        class={['primary get-started fx', { in: textIn }]}
         style="--d:180ms"
         onclick={leaveWelcome}
       >
