@@ -38,8 +38,7 @@
 <div class="transcript-feedback" aria-busy={saving}>
   <div class="feedback-line">
     <div
-      class="feedback-choices"
-      class:negative={choice === 'dislike'}
+      class={['feedback-choices', { negative: choice === 'dislike' }]}
       {@attach selectionHighlight(() => choice)}
       role="group"
       aria-label="Transcript feedback"
