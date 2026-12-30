@@ -335,8 +335,7 @@
 
 <svg
   bind:this={element}
-  class="icon"
-  class:active
+  class={['icon', { active }]}
   data-icon={name}
   viewBox="0 0 24 24"
   fill="none"

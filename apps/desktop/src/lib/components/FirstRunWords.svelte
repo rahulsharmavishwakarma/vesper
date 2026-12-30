@@ -211,9 +211,7 @@
   <div class="preview" aria-live="polite">
     <button
       type="button"
-      class="bird"
-      class:tilt={birdMood === 'tilt'}
-      class:calling={birdMood !== ''}
+      class={['bird', { tilt: birdMood === 'tilt', calling: birdMood !== '' }]}
       aria-label="Vesper"
       onclick={() => react(true)}
     >
@@ -222,10 +220,10 @@
     </button>
     <div>
       <p class="heard">You say: <i>“{SAMPLE_HEARD}”</i></p>
-      <p class="written" class:swap={swapping}>
+      <p class={['written', { swap: swapping }]}>
         {#if !tidy}{SAMPLE_HEARD}{:else}
           {#each parts as part, index (index)}
-            {#if part.taught}<mark data-word={part.word} class:wait={landing === part.word}>
+            {#if part.taught}<mark data-word={part.word} class={{ wait: landing === part.word }}>
                 {part.word}
               </mark>{part.tail}{:else}{part.word + part.tail}{/if}
           {/each}
@@ -298,8 +296,7 @@
     </div>
     <p
       id="setup-words-message"
-      class="hint"
-      class:error={Boolean(message)}
+      class={['hint', { error: Boolean(message) }]}
       role={message ? 'alert' : undefined}
     >
       {message ?? 'Optional. Add as many as you like, now or later.'}
