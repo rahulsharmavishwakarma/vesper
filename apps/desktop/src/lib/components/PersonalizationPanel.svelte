@@ -334,7 +334,7 @@
   class="settings-section personalization"
   hidden={!visible}
 >
-  <header class="personalization-heading" class:visually-hidden={!heading}>
+  <header class={['personalization-heading', { 'visually-hidden': !heading }]}>
     <h2 id="personalization-heading">{heading?.[0] ?? 'Personal preferences'}</h2>
     {#if heading}<p class="settings-description">{heading[1]}</p>{/if}
   </header>

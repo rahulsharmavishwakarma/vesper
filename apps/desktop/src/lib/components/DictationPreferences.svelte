@@ -201,7 +201,7 @@
           onclick={() => check()}
           disabled={disabled || checking}
         >
-          <span class:spinning={busy === 'check'} aria-hidden="true">
+          <span class={{ spinning: busy === 'check' }} aria-hidden="true">
             <Icon name="refresh" />
           </span>{busy === 'check' ? 'Checking…' : 'Check access'}
         </button>{/if}

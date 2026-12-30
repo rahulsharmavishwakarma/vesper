@@ -144,9 +144,7 @@
     bind:this={field}
     {id}
     type="button"
-    class="shortcut-field"
-    class:is-recording={editing}
-    class:has-error={!!error}
+    class={['shortcut-field', { 'is-recording': editing, 'has-error': !!error }]}
     {disabled}
     aria-label={`${label}: ${shortcutLabel(value)}. Press to change shortcut.`}
     aria-describedby={`${id}-help ${id}-status`}
@@ -173,9 +171,7 @@
   <p id={`${id}-help`} class="note" hidden={!!status}>{help}</p>
   <p
     id={`${id}-status`}
-    class="shortcut-status note"
-    class:error={!!error}
-    class:idle={!status}
+    class={['shortcut-status note', { error: !!error, idle: !status }]}
     aria-live="polite"
   >
     {#if error}<Icon name="warning" />{/if}{status}
