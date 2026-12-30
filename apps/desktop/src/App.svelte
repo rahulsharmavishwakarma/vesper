@@ -712,8 +712,7 @@
   {/if}
   <!-- First run covers the window: the app behind it takes no focus and adds no page scroll. -->
   <div
-    class="app-shell"
-    class:settings-rail={activeView === 'settings'}
+    class={['app-shell', { 'settings-rail': activeView === 'settings' }]}
     inert={firstRun?.show === true}
   >
     <aside class="sidebar">
@@ -737,28 +736,25 @@
               name={view.icon}
               active={activeView === view.id}
               motionKey={activeView === view.id ? navigationRevision : 0}
-            /><span class:visually-hidden={activeView === 'settings'}>{view.label}</span>
+            /><span class={{ 'visually-hidden': activeView === 'settings' }}>{view.label}</span>
           </button>
         {/each}
       </nav>
       <div class="sidebar-foot">
         {#if activity}<button
             type="button"
-            class="activity-link"
-            class:live={activity.live}
+            class={['activity-link', { live: activity.live }]}
             title={activityText}
             aria-label={`${activityText}. Open ${activity.view === 'models' ? 'Models' : 'Dictate'}`}
             onclick={() => navigate(activity.view)}
           >
             <span class="activity-row">
               <span class="status-dot"></span><span
-                class="activity-label"
-                class:visually-hidden={activeView === 'settings'}
+                class={['activity-label', { 'visually-hidden': activeView === 'settings' }]}
               >
                 {activity.label}
               </span>{#if activity.percent !== null}<span
-                  class="activity-percent"
-                  class:visually-hidden={activeView === 'settings'}
+                  class={['activity-percent', { 'visually-hidden': activeView === 'settings' }]}
                 >
                   {Math.floor(activity.percent)}%
                 </span>{/if}
@@ -821,7 +817,7 @@
               onclick={retryShortcut}
               disabled={pending !== null || pipelineBusy}
             >
-              <span class:spinning={pending === 'retrying'} aria-hidden="true">
+              <span class={{ spinning: pending === 'retrying' }} aria-hidden="true">
                 <Icon name="refresh" />
               </span>{pending === 'retrying' ? 'Retrying…' : 'Retry saved shortcut'}
             </button>
@@ -879,7 +875,7 @@
           {/if}
         </div>
       {/if}
-      <div class:settings-layout={activeView === 'settings'}>
+      <div class={{ 'settings-layout': activeView === 'settings' }}>
         <nav
           class="settings-nav"
           aria-label="Settings sections"
@@ -897,7 +893,7 @@
             </button>
           {/each}
         </nav>
-        <div class:settings-content={activeView === 'settings'}>
+        <div class={{ 'settings-content': activeView === 'settings' }}>
           <form
             class="settings-form"
             id="application-settings"
@@ -1235,7 +1231,7 @@
                             void detectDevice(true);
                           }}
                         >
-                          <span class:spinning={detectingDevice} aria-hidden="true">
+                          <span class={{ spinning: detectingDevice }} aria-hidden="true">
                             <Icon name="refresh" />
                           </span>{detectingDevice ? 'Detecting…' : 'Retry device detection'}
                         </button>{/if}

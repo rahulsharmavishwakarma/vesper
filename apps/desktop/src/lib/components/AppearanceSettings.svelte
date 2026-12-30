@@ -50,10 +50,14 @@
       onclick={() => choose(choice.value)}
     >
       <span
-        class="theme-mini"
-        class:mini-light={choice.value === 'light'}
-        class:mini-dark={choice.value === 'dark'}
-        class:mini-system={choice.value === 'system'}
+        class={[
+          'theme-mini',
+          {
+            'mini-light': choice.value === 'light',
+            'mini-dark': choice.value === 'dark',
+            'mini-system': choice.value === 'system',
+          },
+        ]}
         aria-hidden="true"
       >
         <i></i><b></b><b></b>

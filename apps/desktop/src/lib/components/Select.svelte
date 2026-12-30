@@ -290,10 +290,10 @@
   bind:this={trigger}
   {id}
   type="button"
-  class="select-trigger"
-  class:is-open={open}
-  class:has-status={Boolean(selected?.status)}
-  class:quiet-identity={identity}
+  class={[
+    'select-trigger',
+    { 'is-open': open, 'has-status': Boolean(selected?.status), 'quiet-identity': identity },
+  ]}
   {disabled}
   role="combobox"
   aria-expanded={open}
@@ -330,8 +330,7 @@
     {@attach portal}
     {@attach optionHighlight(() => active)}
     id={listId}
-    class="select-popup"
-    class:upward
+    class={['select-popup', { upward }]}
     role="listbox"
     aria-label={label ?? (accessibleLabel || selected?.label || value)}
     tabindex="-1"
@@ -372,9 +371,10 @@
       <button
         type="button"
         id={optionId(index)}
-        class="select-option"
-        class:is-active={active === index}
-        class:has-status={Boolean(option.status)}
+        class={[
+          'select-option',
+          { 'is-active': active === index, 'has-status': Boolean(option.status) },
+        ]}
         role="option"
         aria-label={[
           option.creator,
@@ -410,15 +410,13 @@
                   ·
                 </span>{/if}{#if option.description}<small>{option.description}</small>{/if}
             </span>{/if}{#if option.unrestrictedLanguages}<span
-              class="lang-chip"
-              class:hit={langFilter !== 'all'}
+              class={['lang-chip', { hit: langFilter !== 'all' }]}
             >
               <Icon name="globe" />Many languages
             </span>
           {:else if option.languages && option.languages.length > 0}
             {#if option.languages.length <= EXPANDABLE_LANGUAGE_COUNT}<span
-                class="lang-chip"
-                class:hit={langFilter !== 'all'}
+                class={['lang-chip', { hit: langFilter !== 'all' }]}
               >
                 <Icon name="globe" />{option.languages
                   .map((language) => language.label)
@@ -427,8 +425,7 @@
             {:else}
               {@const panelOpen = expandedLanguages.has(option.value)}
               <span
-                class="lang-chip lang-expand"
-                class:hit={langFilter !== 'all'}
+                class={['lang-chip lang-expand', { hit: langFilter !== 'all' }]}
                 role="button"
                 tabindex="0"
                 aria-expanded={panelOpen}
@@ -447,8 +444,7 @@
                     <span>{option.languages.length} languages</span><span>Scroll for more</span>
                   </span><span class="lang-list">
                     {#each option.languages as language (language.value)}<span
-                        class="lang-item"
-                        class:hit={language.value === langFilter}
+                        class={['lang-item', { hit: language.value === langFilter }]}
                       >
                         {language.label}
                       </span>{/each}
@@ -459,10 +455,14 @@
         </span>
         {#if option.gauges?.length}<span class="option-gauges">
             {#each option.gauges as gauge (gauge.kind)}<span
-                class="gauge"
-                class:low={gauge.tone === 'low'}
-                class:bad={gauge.tone === 'bad'}
-                class:none={gauge.score === null}
+                class={[
+                  'gauge',
+                  {
+                    low: gauge.tone === 'low',
+                    bad: gauge.tone === 'bad',
+                    none: gauge.score === null,
+                  },
+                ]}
                 title={gauge.title}
               >
                 <span class="gauge-ring">
