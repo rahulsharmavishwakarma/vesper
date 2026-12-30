@@ -165,10 +165,8 @@ TypeScript 7.1 checks `.svelte` files only through a content mapper, so
 `apps/desktop/tsconfig.json` lists `@sveltejs/ts-content-mapper` under
 `contentMappers`; without it `svelte-check` cannot resolve Svelte imports.
 `svelte-check --fail-on-warnings` also rejects the template forms Svelte 5.63
-deprecates: components set conditional classes with a `class` object or array,
-attach element behaviour with `{@attach}` (the factories in
-`apps/desktop/src/lib/actions/`), and declare template values with
-`{const name = $derived(...)}` instead of `class:`, `use:` and `{@const}`.
+deprecates (`class:`, `use:` and `{@const}`); the accepted replacements are listed
+under [Svelte component syntax](development.md#svelte-component-syntax).
 No baseline of ignored lint findings is used.
 
 Configuration follows the official [Cargo test reference](https://doc.rust-lang.org/cargo/commands/cargo-test.html),
