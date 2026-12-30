@@ -253,7 +253,7 @@
 {#snippet recordingDetails(record: SessionRecord)}
   <article
     class="session-editor history-reveal"
-    use:revealAccessibility
+    {@attach revealAccessibility}
     transition:historyReveal
     id={`recording-details-${record.id}`}
     aria-label="Recording details"

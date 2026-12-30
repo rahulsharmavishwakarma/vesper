@@ -1,5 +1,6 @@
 import { slide } from 'svelte/transition';
 import { cubicOut } from 'svelte/easing';
+import type { Attachment } from 'svelte/attachments';
 
 /** B05: expand in place, without moving the row heading or delaying controls. */
 export function historyReveal(node: HTMLElement) {
@@ -9,7 +10,7 @@ export function historyReveal(node: HTMLElement) {
   });
 }
 
-export function revealAccessibility(node: HTMLElement) {
+export const revealAccessibility: Attachment<HTMLElement> = (node) => {
   const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
   const settle = () => {
     if (preference.matches) node.getAnimations().forEach((animation) => animation.finish());
@@ -25,11 +26,9 @@ export function revealAccessibility(node: HTMLElement) {
   preference.addEventListener('change', settle);
   node.addEventListener('introstart', opening);
   node.addEventListener('outrostart', closing);
-  return {
-    destroy() {
-      preference.removeEventListener('change', settle);
-      node.removeEventListener('introstart', opening);
-      node.removeEventListener('outrostart', closing);
-    },
+  return () => {
+    preference.removeEventListener('change', settle);
+    node.removeEventListener('introstart', opening);
+    node.removeEventListener('outrostart', closing);
   };
-}
+};
