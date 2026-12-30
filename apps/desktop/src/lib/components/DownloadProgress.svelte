@@ -26,9 +26,7 @@
     </strong>
   </div>
   <div
-    class="meter-track"
-    class:verifying
-    class:cancelling
+    class={['meter-track', { verifying, cancelling }]}
     role="progressbar"
     aria-label="Model download progress"
     aria-valuemin="0"
@@ -37,7 +35,7 @@
     aria-valuetext={`${phase}${percent === null ? '' : ` ${percent}% of model files`}`}
   >
     <span
-      class:indeterminate={percent === null}
+      class={{ indeterminate: percent === null }}
       style:--download-fraction={percent === null ? 0.35 : percent / 100}
     ></span>
   </div>

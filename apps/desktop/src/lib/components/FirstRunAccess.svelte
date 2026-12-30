@@ -119,7 +119,7 @@
   <div class="perm">
     <span class="ic"><Icon name="mic" /></span>
     <div><b>Microphone</b><span>Hear you when you speak.</span></div>
-    <span class="pill" class:ok={mic === 'allowed'}>
+    <span class={['pill', { ok: mic === 'allowed' }]}>
       {#if mic === 'allowed'}<Icon name="check" />Allowed{:else}Not allowed{/if}
     </span>
   </div>

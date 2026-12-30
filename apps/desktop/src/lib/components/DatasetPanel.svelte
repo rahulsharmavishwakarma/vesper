@@ -1,6 +1,6 @@
 <script lang="ts">
   import TranscriptCard from './TranscriptCard.svelte';
-  import { selectionHighlight } from '../actions/selectionHighlight';
+  import { selectionHighlight } from '../actions/selectionHighlight.svelte';
   import { historyReveal, revealAccessibility } from '../actions/historyReveal';
   import Select from './Select.svelte';
   import { onDestroy, onMount, tick, untrack } from 'svelte';
@@ -253,7 +253,7 @@
 {#snippet recordingDetails(record: SessionRecord)}
   <article
     class="session-editor history-reveal"
-    use:revealAccessibility
+    {@attach revealAccessibility}
     transition:historyReveal
     id={`recording-details-${record.id}`}
     aria-label="Recording details"
@@ -272,9 +272,7 @@
 {/snippet}
 
 <section
-  class="dataset-panel"
-  class:recent-panel={view === 'recent'}
-  class:ember-rise={view === 'recent'}
+  class={['dataset-panel', { 'recent-panel': view === 'recent', 'ember-rise': view === 'recent' }]}
   style="--rise-delay: 0.21s;"
   data-view={view}
   hidden={view === 'hidden'}
@@ -312,7 +310,9 @@
           aria-label={pending === 'loading' ? 'Loading recordings' : 'Refresh recordings'}
           title="Refresh recordings"
         >
-          <span class:history-refreshing={pending === 'loading'}><Icon name="refresh" /></span>
+          <span class={{ 'history-refreshing': pending === 'loading' }}>
+            <Icon name="refresh" />
+          </span>
         </button>
         <button
           type="button"
@@ -360,7 +360,7 @@
       </div>
       <div
         class="history-filters"
-        use:selectionHighlight={filter}
+        {@attach selectionHighlight(() => filter)}
         role="group"
         aria-label="Filter recordings"
       >
@@ -402,8 +402,7 @@
     <div class="history-workspace">
       <div class="history-results">
         {#if view !== 'recent'}<p
-            class="history-result-count"
-            class:visually-hidden={!pagination.total}
+            class={['history-result-count', { 'visually-hidden': !pagination.total }]}
             id="history-result-count"
             tabindex="-1"
             aria-live="polite"
@@ -434,9 +433,9 @@
             data-calm={calmRows || undefined}
           >
             {#each view === 'recent' ? records.slice(0, 3) : pagination.items as record, index (record.id)}
-              {@const state = recordingState(record)}
+              {const state = $derived(recordingState(record))}
               <li
-                class:session-expanded={view !== 'recent' && selected?.id === record.id}
+                class={{ 'session-expanded': view !== 'recent' && selected?.id === record.id }}
                 style:--row-enter-delay={`${Math.min(index, 5) * 30}ms`}
               >
                 <button

@@ -165,11 +165,7 @@
         node.dataset.hover = '1';
       }
     }, 80);
-    return {
-      destroy() {
-        clearTimeout(timer);
-      },
-    };
+    return () => clearTimeout(timer);
   }
 
   let generation = 0;
@@ -208,7 +204,7 @@
 </script>
 
 {#snippet pillBody(item: Pill)}
-  <span class="ico rest" class:spin={item.spin}><Icon name={item.icon} /></span>
+  <span class={['ico rest', { spin: item.spin }]}><Icon name={item.icon} /></span>
   <span class="lab-wrap">
     <span class="lab rest" role="status">
       {item.label}{#if item.progress != null}<span class="pct">{item.progress}%</span>{/if}
@@ -222,7 +218,7 @@
 
 {#snippet aboutContent()}
   <header>
-    <h2 id={headingId} class:visually-hidden={inline}>About Vesper</h2>
+    <h2 id={headingId} class={{ 'visually-hidden': inline }}>About Vesper</h2>
     {#if !inline}<button
         type="button"
         class="quiet icon-button close"
@@ -257,7 +253,7 @@
               title={pill.title}
               aria-label={pill.hoverLabel ? `${pill.label}. ${pill.hoverLabel}` : undefined}
               onclick={pill.action}
-              use:armHover
+              {@attach armHover}
             >
               {@render pillBody(pill)}
             </button>

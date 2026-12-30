@@ -33,7 +33,7 @@
   });
 </script>
 
-<span class="brand-logo" class:large class:mark aria-hidden={decorative ? 'true' : undefined}>
+<span class={['brand-logo', { large, mark }]} aria-hidden={decorative ? 'true' : undefined}>
   <span class="ember-lockup">
     {#key replay}
       <!-- eslint-disable-next-line svelte/no-at-html-tags -->

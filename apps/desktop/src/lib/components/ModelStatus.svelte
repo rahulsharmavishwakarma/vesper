@@ -19,15 +19,12 @@
 </script>
 
 <span
-  class="model-status"
-  class:ready={status.tone === 'ready'}
-  class:warning={status.tone === 'warning'}
+  class={['model-status', { ready: status.tone === 'ready', warning: status.tone === 'warning' }]}
   data-status={status.kind}
   title={status.label}
 >
   <span
-    class="status-glyph"
-    class:busy={status.kind === 'busy'}
+    class={['status-glyph', { busy: status.kind === 'busy' }]}
     role="img"
     aria-label={status.label}
   >

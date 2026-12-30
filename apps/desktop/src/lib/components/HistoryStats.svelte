@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { selectionHighlight } from '../actions/selectionHighlight';
+  import { selectionHighlight } from '../actions/selectionHighlight.svelte';
   import type { SessionRecord } from '../api/dataset';
   import { TYPING_WPM, durationParts, formatDuration, historyActivity } from '../history';
   let {
@@ -68,7 +68,7 @@
     <h2 id="history-stats-heading">Your recording rhythm</h2>
     <div
       class="stats-range"
-      use:selectionHighlight={range}
+      {@attach selectionHighlight(() => range)}
       role="group"
       aria-label="Activity period"
     >

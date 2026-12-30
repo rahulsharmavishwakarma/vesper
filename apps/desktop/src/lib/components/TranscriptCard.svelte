@@ -373,7 +373,7 @@
       position = 0;
     }}
   ></audio>
-  <div class="pl" class:on={playing}>
+  <div class={['pl', { on: playing }]}>
     <button
       class="pp"
       type="button"
@@ -400,8 +400,11 @@
       {#each barHeights as height, index (index)}<i
           aria-hidden="true"
           style={`height: ${height}%`}
-          class:on={shownDuration > 0 &&
-            index < Math.round((position / shownDuration) * barHeights.length)}
+          class={{
+            on:
+              shownDuration > 0 &&
+              index < Math.round((position / shownDuration) * barHeights.length),
+          }}
         ></i>{/each}
     </div>
     <span class="tmn">{fmt(position)} / {fmt(shownDuration)}</span>
@@ -440,19 +443,21 @@
              (role="presentation") instead of becoming one Tab stop each (#394). -->
         <p class="raw">
           {#each heardParts() as part, index (index)}{#if part.changed}<span
-                class="w"
+                class={[
+                  'w',
+                  { said: part.index < saidThrough, now: playing && part.index === saidThrough },
+                ]}
                 data-i={part.index}
-                class:said={part.index < saidThrough}
-                class:now={playing && part.index === saidThrough}
                 role="presentation"
                 onclick={() => seekWord(part.index)}
               >
                 <mark>{part.text}</mark>
               </span>{:else if part.index >= 0}<span
-                class="w"
+                class={[
+                  'w',
+                  { said: part.index < saidThrough, now: playing && part.index === saidThrough },
+                ]}
                 data-i={part.index}
-                class:said={part.index < saidThrough}
-                class:now={playing && part.index === saidThrough}
                 role="presentation"
                 onclick={() => seekWord(part.index)}
               >
@@ -464,8 +469,7 @@
         <label for={`p${record.id}`}>Polished · edit to teach</label>
         <textarea
           id={`p${record.id}`}
-          class="pol"
-          class:editing
+          class={['pol', { editing }]}
           bind:this={editor}
           spellcheck="false"
           value={editText}

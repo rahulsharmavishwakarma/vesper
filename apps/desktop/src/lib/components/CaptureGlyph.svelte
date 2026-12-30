@@ -2,7 +2,7 @@
   let { recording }: { recording: boolean } = $props();
 </script>
 
-<span class="capture-glyph" class:recording aria-hidden="true"><span></span></span>
+<span class={['capture-glyph', { recording }]} aria-hidden="true"><span></span></span>
 
 <style>
   /* B01 Capture · shared geometry keeps the same element through start/stop. */

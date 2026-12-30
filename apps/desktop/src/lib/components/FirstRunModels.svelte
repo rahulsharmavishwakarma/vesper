@@ -205,7 +205,7 @@
   });
 </script>
 
-<div class="models" class:entered>
+<div class={['models', { entered }]}>
   <div class="mac" aria-label="This Mac">
     <div class="spec" style="--i:0">
       <span class="glyph"><Icon name="models" /></span>
@@ -248,7 +248,7 @@
       {#key speech}
         <div class="metrics">
           {#each gauges as gauge (gauge.kind)}
-            <div class="metric" class:none={gauge.score === null} title={gauge.title}>
+            <div class={['metric', { none: gauge.score === null }]} title={gauge.title}>
               <b>
                 {gauge.score === null
                   ? 'Not measured'
@@ -266,9 +266,7 @@
                       : 'memory'}
               </span>
               {#if gauge.score !== null}<span
-                  class="meter"
-                  class:low={gauge.tone === 'low'}
-                  class:bad={gauge.tone === 'bad'}
+                  class={['meter', { low: gauge.tone === 'low', bad: gauge.tone === 'bad' }]}
                 >
                   <i style:--w={`${gauge.score}%`}></i>
                 </span>{/if}

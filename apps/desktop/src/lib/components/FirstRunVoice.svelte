@@ -206,7 +206,7 @@
         disabled={!devices.length}
         onChange={() => void relisten()}
       />
-      <div class="meter" class:heard>
+      <div class={['meter', { heard }]}>
         <AudioIndicator recording={listening} desktop onLevel={hear} />
         <p class="cap" role="status">
           <b>{heard ? 'Heard you' : 'Say a few words'}</b>

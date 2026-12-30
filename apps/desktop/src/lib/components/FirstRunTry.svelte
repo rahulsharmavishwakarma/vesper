@@ -229,7 +229,7 @@
   });
 </script>
 
-<div class="card studio-recorder" class:is-recording={phase === 'listening'}>
+<div class={['card studio-recorder', { 'is-recording': phase === 'listening' }]}>
   <div class="dictate-body">
     <div class="dictate-controls">
       <div>
@@ -244,8 +244,7 @@
       <div class="capture-actions">
         <button
           type="button"
-          class="primary record-button"
-          class:capturing={phase === 'listening'}
+          class={['primary record-button', { capturing: phase === 'listening' }]}
           disabled={!ready || phase === 'transcribing' || external}
           onpointerdown={(event) => {
             event.currentTarget.setPointerCapture(event.pointerId);
@@ -281,8 +280,7 @@
     <div class="dictate-stage">
       <div class="stage-header">
         <span
-          class="recording-timer"
-          class:live={phase === 'listening'}
+          class={['recording-timer', { live: phase === 'listening' }]}
           aria-label="Recording duration"
         >
           {timer}
@@ -305,8 +303,7 @@
            written, then the confirmed draft, then the unconfirmed tail in grey. -->
       <div class="box live-box" aria-live="polite" aria-label="Practice text, live">
         {#if text.trim()}<span>{text.trim()} </span>{/if}{#each words as word (word.key)}<span
-            class="word"
-            class:provisional={word.provisional}
+            class={['word', { provisional: word.provisional }]}
           >
             {`${word.text} `}
           </span>{/each}<span class="caret" aria-hidden="true"></span>

@@ -166,14 +166,18 @@
 
 <div
   bind:this={container}
-  class="voice-indicator"
-  class:fit
+  class={[
+    'voice-indicator',
+    {
+      fit,
+      compact,
+      listening: recording,
+      thinking: processing && !recording,
+      complete,
+      failed: failed || unavailable,
+    },
+  ]}
   style:--fitted-stroke={fittedStroke}
-  class:compact
-  class:listening={recording}
-  class:thinking={processing && !recording}
-  class:complete
-  class:failed={failed || unavailable}
   style:--energy={energy}
   role="img"
   aria-label={unavailable

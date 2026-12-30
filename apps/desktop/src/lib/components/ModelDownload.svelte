@@ -154,7 +154,7 @@
       {/if}
       <button
         type="button"
-        class:primary={!installed}
+        class={{ primary: !installed }}
         onclick={onDownload}
         disabled={!desktop ||
           disabled ||

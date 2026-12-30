@@ -900,10 +900,11 @@
 >
   <div class="dictate-capture" hidden={view !== 'dictate'}>
     <div
-      class="studio-recorder ember-rise"
+      class={[
+        'studio-recorder ember-rise',
+        { 'is-recording': recording, 'is-processing': processing },
+      ]}
       style="--rise-delay: 0.07s;"
-      class:is-recording={recording}
-      class:is-processing={processing}
     >
       <div class="dictate-device">
         <div class="device-field">
@@ -960,7 +961,7 @@
                 settingsBusy ||
                 !settingsLoaded}
             >
-              <span class:spinning={refreshing || rescanning} aria-hidden="true">
+              <span class={{ spinning: refreshing || rescanning }} aria-hidden="true">
                 <Icon name="refresh" />
               </span>
             </button>
@@ -976,14 +977,13 @@
                 <span role="status">{shownStatus.value ?? '\u00a0'}</span>
               </h2>
             </div>
-            <p class="dictate-hint" class:quiet-input={quietInput} aria-live="polite">
+            <p class={['dictate-hint', { 'quiet-input': quietInput }]} aria-live="polite">
               {dictateHint}
             </p>
           </div>
           <div class="capture-actions">
             <button
-              class="primary record-button"
-              class:capturing={recording}
+              class={['primary record-button', { capturing: recording }]}
               type="button"
               onclick={() => (recording ? stop() : record())}
               disabled={recording
@@ -1021,7 +1021,7 @@
         </div>
         <div class="dictate-stage">
           <div class="stage-header">
-            <span class="recording-timer" class:live={recording} aria-label="Recording duration">
+            <span class={['recording-timer', { live: recording }]} aria-label="Recording duration">
               {formatElapsed(recordingElapsedMs)}
             </span>
             {#if maxRecordingSeconds > 0}<span>
@@ -1061,7 +1061,7 @@
       </div>
     </div>
   </div>
-  <div class="runtime-feedback" class:is-active={busy} aria-live="polite">
+  <div class={['runtime-feedback', { 'is-active': busy }]} aria-live="polite">
     {#if desktop && runtime && ((busy && view === 'models') || runtime.stage === 'error' || runtime.stage === 'cancelled')}<p
         class="runtime-stage"
       >
@@ -1093,7 +1093,7 @@
         <h2>Live transcript</h2>
         <span class="note">{liveTranscript.isFinal || !recording ? 'Finalizing' : 'Draft'}</span>
       </div>
-      <p class:provisional={!recording && !liveTranscript.isFinal}>
+      <p class={{ provisional: !recording && !liveTranscript.isFinal }}>
         <span>{liveTranscript.committedText}</span><span class="provisional">
           {liveTranscript.provisionalText}
         </span>
@@ -1114,8 +1114,7 @@
             </span>{/if}
         </div>
         <button
-          class="quiet"
-          class:copy-confirmed={copied}
+          class={['quiet', { 'copy-confirmed': copied }]}
           type="button"
           onclick={copyResult}
           disabled={copying || working || !draft.trim()}

@@ -154,13 +154,21 @@ Python inference/benchmark entrypoints are parsed/linted/formatted without
 executing their downloads or importing optional model runtimes. Python static
 type checking is not claimed; most tooling is unannotated.
 
-Direct development versions are pinned in npm/Python manifests: ESLint 10.12.0,
-typescript-eslint 8.71.1, eslint-plugin-svelte 3.23.1, Prettier 3.9.10 with
-prettier-plugin-svelte 4.1.1, Ruff 0.17.x, ShellCheck 0.11.0 via shellcheck-py
-0.11.0.1, and shfmt 3.14.1 via shfmt-py 4.2.0. Node 24 is used in CI; the lint
+Direct development versions are pinned in npm/Python manifests: ESLint 10.17.0,
+typescript-eslint 8.76.0, eslint-plugin-svelte 3.24.1, Prettier 3.10.3 with
+prettier-plugin-svelte 4.2.0, Ruff 0.17.x, ShellCheck 0.11.0 via shellcheck-py
+0.11.0.1, and shfmt 3.15.0 via shfmt-py 4.3.0. Node 24 is used in CI; the lint
 toolchain requires at least Node 22.13 in the supported 22.x line. ESLint permits
 intentionally unused underscore-prefixed callback arguments; Svelte TypeScript
 names are resolved by `svelte-check` instead of ESLint's JavaScript `no-undef`.
+TypeScript 7.1 checks `.svelte` files only through a content mapper, so
+`apps/desktop/tsconfig.json` lists `@sveltejs/ts-content-mapper` under
+`contentMappers`; without it `svelte-check` cannot resolve Svelte imports.
+`svelte-check --fail-on-warnings` also rejects the template forms Svelte 5.63
+deprecates: components set conditional classes with a `class` object or array,
+attach element behaviour with `{@attach}` (the factories in
+`apps/desktop/src/lib/actions/`), and declare template values with
+`{const name = $derived(...)}` instead of `class:`, `use:` and `{@const}`.
 No baseline of ignored lint findings is used.
 
 Configuration follows the official [Cargo test reference](https://doc.rust-lang.org/cargo/commands/cargo-test.html),
