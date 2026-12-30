@@ -423,7 +423,7 @@
                   .join(' · ')}
               </span>
             {:else}
-              {@const panelOpen = expandedLanguages.has(option.value)}
+              {const panelOpen = $derived(expandedLanguages.has(option.value))}
               <span
                 class={['lang-chip lang-expand', { hit: langFilter !== 'all' }]}
                 role="button"

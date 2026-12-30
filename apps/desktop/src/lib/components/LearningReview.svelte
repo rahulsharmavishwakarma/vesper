@@ -136,7 +136,7 @@
       <summary>Memories used</summary>
       <ul>
         {#each record.personalizationEvidence.applied as application (application.entryId)}
-          {@const entry = profile?.vocabulary.find((e) => e.id === application.entryId)}
+          {const entry = $derived(profile?.vocabulary.find((e) => e.id === application.entryId))}
           <li>
             {entry?.phrase ?? 'Removed memory'} · {application.occurrences} occurrence(s){entry?.project
               ? ` · ${entry.project}`

@@ -433,7 +433,7 @@
             data-calm={calmRows || undefined}
           >
             {#each view === 'recent' ? records.slice(0, 3) : pagination.items as record, index (record.id)}
-              {@const state = recordingState(record)}
+              {const state = $derived(recordingState(record))}
               <li
                 class={{ 'session-expanded': view !== 'recent' && selected?.id === record.id }}
                 style:--row-enter-delay={`${Math.min(index, 5) * 30}ms`}

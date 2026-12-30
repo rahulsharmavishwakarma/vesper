@@ -519,8 +519,8 @@
         <div class="fr-brand"><BrandLogo decorative /></div>
         <ol class="fr-steps">
           {#each FIRST_RUN_STEPS as label, index (label)}
-            {@const done = index < step}
-            {@const current = index === step}
+            {const done = $derived(index < step)}
+            {const current = $derived(index === step)}
             <li class={['fr-step', { done, current }]} aria-current={current ? 'step' : undefined}>
               {#if done}<button
                   type="button"
@@ -618,7 +618,7 @@
               </p>
             </section>
           {:else}
-            {@const copy = STEP_COPY[step]}
+            {const copy = $derived(STEP_COPY[step])}
             <section class="fr-view" aria-labelledby="fr-title">
               <p class="step-count">Step {step + 1} of {FIRST_RUN_STEPS.length}</p>
               <h1 id="fr-title" tabindex="-1">{copy?.title}</h1>
