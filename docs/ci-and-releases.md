@@ -442,6 +442,13 @@ On 25 December 2026 the high-severity `transformers` advisory GHSA-p9cj-vqc4-6qf
 Dependabot could not resolve either: `coreml-convert` pins `transformers` exactly
 (now 5.25.0), and transformers 5.25.0 needs `huggingface-hub` 2.4.0 or later, so
 `mlx-convert`'s hub pin moved from 1.5.0 to 2.8.0 (transformers 5.27.1).
+On 28 December 2026 the weekly Security run failed on `zbus` 5.19.0
+(RUSTSEC-2026-0724, a D-Bus message with an unknown header field can cut a
+program off from the bus). Two later advisories, RUSTSEC-2026-0740 (`zbus`) and
+RUSTSEC-2026-0741 (`zvariant`), followed; `cargo update -p zbus -p zvariant`
+took `zbus` 5.19.2 and `zvariant` 5.15.2, which fix all three. The same run's npm audit reported moderate advisories in
+`semver` 7.8.5 (GHSA-rfgr-cjwv-66j6) and `minimatch` 11.0.10;
+`npm audit fix --package-lock-only` moved them to 7.8.6 and 11.0.31.
 The audit jobs install only contributor tools, not model runtimes or weights.
 All manifests and lockfiles stay versioned, while `.venv` and `.cache` stay ignored.
 
