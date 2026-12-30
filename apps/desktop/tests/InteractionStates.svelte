@@ -7,7 +7,7 @@
   import ModelRemovalDialog from '../src/lib/components/ModelRemovalDialog.svelte';
   import ModelStatus from '../src/lib/components/ModelStatus.svelte';
   import { installPressFeedback } from '../src/lib/actions/pressFeedback';
-  import { selectionHighlight } from '../src/lib/actions/selectionHighlight';
+  import { selectionHighlight } from '../src/lib/actions/selectionHighlight.svelte';
   import { onMount } from 'svelte';
   import type { TranscriptFeedback as Feedback } from '../src/lib/api/dataset';
   import type { ModelCatalogInstallation } from '../src/lib/api/runtime';
@@ -136,7 +136,7 @@
     <h2>Segmented</h2>
     <div
       class="history-filters"
-      use:selectionHighlight={segment}
+      {@attach selectionHighlight(() => segment)}
       role="group"
       aria-label="Preview segments"
     >

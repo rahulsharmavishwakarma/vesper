@@ -1,6 +1,6 @@
 <script lang="ts">
   import Icon from './Icon.svelte';
-  import { selectionHighlight } from '../actions/selectionHighlight';
+  import { selectionHighlight } from '../actions/selectionHighlight.svelte';
   import type { TranscriptFeedback } from '../api/dataset';
   let {
     value = null,
@@ -40,7 +40,7 @@
     <div
       class="feedback-choices"
       class:negative={choice === 'dislike'}
-      use:selectionHighlight={choice}
+      {@attach selectionHighlight(() => choice)}
       role="group"
       aria-label="Transcript feedback"
     >

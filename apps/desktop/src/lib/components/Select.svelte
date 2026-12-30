@@ -5,7 +5,7 @@
   import ModelStatus from './ModelStatus.svelte';
   import type { DownloadOptionStatus } from '../modelDownloads';
   import { filterModelOptions } from '../modelPresets';
-  import { optionHighlight } from '../actions/selectionHighlight';
+  import { optionHighlight } from '../actions/selectionHighlight.svelte';
   import type { OptionGauge } from '../optionResults';
 
   type Option = {
@@ -328,7 +328,7 @@
   <div
     bind:this={popup}
     {@attach portal}
-    use:optionHighlight={active}
+    {@attach optionHighlight(() => active)}
     id={listId}
     class="select-popup"
     class:upward

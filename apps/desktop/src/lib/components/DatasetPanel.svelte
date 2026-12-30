@@ -1,6 +1,6 @@
 <script lang="ts">
   import TranscriptCard from './TranscriptCard.svelte';
-  import { selectionHighlight } from '../actions/selectionHighlight';
+  import { selectionHighlight } from '../actions/selectionHighlight.svelte';
   import { historyReveal, revealAccessibility } from '../actions/historyReveal';
   import Select from './Select.svelte';
   import { onDestroy, onMount, tick, untrack } from 'svelte';
@@ -360,7 +360,7 @@
       </div>
       <div
         class="history-filters"
-        use:selectionHighlight={filter}
+        {@attach selectionHighlight(() => filter)}
         role="group"
         aria-label="Filter recordings"
       >
