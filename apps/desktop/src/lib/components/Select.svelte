@@ -241,7 +241,7 @@
   }
   function portal(node: HTMLDivElement) {
     document.body.appendChild(node);
-    return { destroy: () => node.remove() };
+    return () => node.remove();
   }
   $effect(() => {
     if (disabled || !visibleOptions.some((option) => !option.disabled)) close();
@@ -327,7 +327,7 @@
 {#if open}
   <div
     bind:this={popup}
-    use:portal
+    {@attach portal}
     use:optionHighlight={active}
     id={listId}
     class="select-popup"

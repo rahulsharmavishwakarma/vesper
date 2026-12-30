@@ -165,11 +165,7 @@
         node.dataset.hover = '1';
       }
     }, 80);
-    return {
-      destroy() {
-        clearTimeout(timer);
-      },
-    };
+    return () => clearTimeout(timer);
   }
 
   let generation = 0;
@@ -257,7 +253,7 @@
               title={pill.title}
               aria-label={pill.hoverLabel ? `${pill.label}. ${pill.hoverLabel}` : undefined}
               onclick={pill.action}
-              use:armHover
+              {@attach armHover}
             >
               {@render pillBody(pill)}
             </button>

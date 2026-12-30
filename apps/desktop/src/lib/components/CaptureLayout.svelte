@@ -54,7 +54,7 @@
       onDrag();
     };
     node.addEventListener('mousedown', down);
-    return { destroy: () => node.removeEventListener('mousedown', down) };
+    return () => node.removeEventListener('mousedown', down);
   }
   // Spec states (vesper-floating-capture.html): rec covers the idle shell and
   // live recording; the ring, timer tone and wave motion key off `recording`.
@@ -120,7 +120,7 @@
       class="glass capture capsule"
       class:movable={Boolean(onDrag)}
       class:dragging
-      use:dragSurface
+      {@attach dragSurface}
     >
       {@render brandMark()}
       <div class="capsule-wave capture-wave">{@render waveform()}</div>
@@ -135,7 +135,7 @@
       class="glass capture island"
       class:movable={Boolean(onDrag)}
       class:dragging
-      use:dragSurface
+      {@attach dragSurface}
     >
       <div class="island-top">
         {@render brandMark()}
@@ -154,7 +154,7 @@
         class="glass capture split-card"
         class:movable={Boolean(onDrag)}
         class:dragging
-        use:dragSurface
+        {@attach dragSurface}
       >
         <div class="split-head">
           {@render brandMark()}<b class="split-name">vesper</b>
