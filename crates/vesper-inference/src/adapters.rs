@@ -1,6 +1,7 @@
 //! Task interfaces at request boundaries. No dynamic lookup inside native loops.
 use crate::{
-    lfm, native, nemotron, qwen, resident_sherpa, InferenceError, Result, TranscriptionProgressSink,
+    lfm, native, nemotron, qwen, resident_sherpa, tiny_asr, InferenceError, Result,
+    TranscriptionProgressSink,
 };
 use std::{
     path::{Path, PathBuf},
@@ -16,6 +17,7 @@ pub(crate) enum SpeechKey {
     Nemo(nemotron::RecognizerKey),
     Lfm(lfm::RecognizerKey),
     Sherpa(resident_sherpa::RecognizerKey),
+    Tiny(tiny_asr::RecognizerKey),
     PerJob(AdapterKind, PathBuf, Box<AppConfig>),
 }
 
@@ -31,6 +33,7 @@ pub(crate) fn speech_key(config: &AppConfig, root: &Path) -> Result<SpeechKey> {
             SpeechKey::Nemo(nemotron::key(config, root)?)
         }
         AdapterKind::LfmAudio => SpeechKey::Lfm(lfm::key(config, root)?),
+        AdapterKind::TinyAsr => SpeechKey::Tiny(tiny_asr::key(config, root)?),
         AdapterKind::CohereAsr
         | AdapterKind::Whisper
         | AdapterKind::QwenAsr
@@ -49,12 +52,14 @@ pub(crate) enum SpeechModel {
     Nemo(nemotron::Recognizer),
     Lfm(lfm::Recognizer),
     Sherpa(resident_sherpa::Recognizer),
+    Tiny(Box<tiny_asr::Recognizer>),
     PerJob(AdapterKind),
 }
 
 /// The manager handles PCM and snapshots, never runtime-specific handles.
 pub(crate) enum NativeStream<'a> {
     Nemo(vesper_nemo::Stream<'a>),
+    Tiny(Box<tiny_asr::Live<'a>>),
     #[cfg(feature = "mlx")]
     Mlx(Box<crate::mlx::Live<'a>>),
 }
@@ -70,6 +75,7 @@ impl NativeStream<'_> {
         match self {
             #[cfg(feature = "mlx")]
             Self::Mlx(stream) => stream.push(samples, rate),
+            Self::Tiny(stream) => stream.push(samples, rate),
             Self::Nemo(stream) => stream
                 .push(samples, rate)
                 .map_err(|e| native("live audio", e)),
@@ -83,12 +89,14 @@ impl NativeStream<'_> {
                 Ok(())
             }
             Self::Nemo(stream) => stream.finish().map_err(|e| native("live finalization", e)),
+            Self::Tiny(stream) => stream.finish(),
         }
     }
     pub fn poll_result(&mut self) -> Result<Option<LiveSnapshot>> {
         match self {
             #[cfg(feature = "mlx")]
             Self::Mlx(stream) => stream.poll(),
+            Self::Tiny(stream) => stream.poll(),
             Self::Nemo(stream) => stream
                 .poll_result()
                 .map(|value| {
@@ -105,7 +113,7 @@ impl NativeStream<'_> {
     /// Input a provisional native preview skipped under backlog.
     pub fn dropped_seconds(&self) -> f32 {
         match self {
-            Self::Nemo(_) => 0.0,
+            Self::Nemo(_) | Self::Tiny(_) => 0.0,
             #[cfg(feature = "mlx")]
             Self::Mlx(stream) => stream.dropped_seconds(),
         }
@@ -113,7 +121,7 @@ impl NativeStream<'_> {
 
     pub fn needs_completed_audio(&self) -> bool {
         match self {
-            Self::Nemo(_) => false,
+            Self::Nemo(_) | Self::Tiny(_) => false,
             #[cfg(feature = "mlx")]
             Self::Mlx(_) => true,
         }
@@ -176,6 +184,13 @@ impl SpeechModel {
                     .map_err(|e| native("speech model verification", e))?;
                 Ok(Self::Lfm(lfm::Recognizer::load(config, root, cancelled)?))
             }
+            AdapterKind::TinyAsr => {
+                vesper_models::verify_asr(config, root, cancelled)
+                    .map_err(|e| native("speech model verification", e))?;
+                Ok(Self::Tiny(Box::new(tiny_asr::Recognizer::load(
+                    config, root, cancelled,
+                )?)))
+            }
             kind => Ok(Self::PerJob(kind)),
         }
     }
@@ -206,6 +221,7 @@ impl SpeechModel {
                 )
             }
             Self::Lfm(model) => model.transcribe(audio, cancelled, &**progress),
+            Self::Tiny(model) => model.transcribe(audio, config, cancelled, progress),
             Self::Sherpa(model) => model.transcribe(
                 audio,
                 config,
@@ -244,6 +260,7 @@ impl SpeechModel {
                     )
                     .map(NativeStream::Nemo)
             }
+            Self::Tiny(model) => model.stream(config).map(Box::new).map(NativeStream::Tiny),
             Self::Lfm(_) | Self::Sherpa(_) | Self::PerJob(_) => {
                 Err(InferenceError::UnsupportedAsr(config.models.asr.id()))
             }
@@ -288,6 +305,14 @@ impl SpeechModel {
                 "contextualPhraseCount":decode_hints(config, profile).phrases.len(),
                 "evidence":"verified-resident-sherpa-fresh-segment-streams"});
         }
+        if let Self::Tiny(model) = self {
+            return serde_json::json!({"requestedBackend":config.compute_backend,
+                "initializedProvider":"cpu", "operatorPlacement":"explicit-cpu-only",
+                "nativeGraphThreads":model.threads, "residentWeights":true,
+                "modelLoadUs":model.load_us, "runtimeLanguage":model.language,
+                "contextualPhrasesSupported":false, "contextualPhraseCount":0,
+                "evidence":"verified-resident-pack-fresh-session-per-recording"});
+        }
         if let Self::Lfm(model) = self {
             return serde_json::json!({"requestedBackend":config.compute_backend,
                 "initializedProvider":model.plan.provider, "deviceIndex":model.plan.device,
@@ -308,7 +333,7 @@ impl SpeechModel {
                 | AdapterKind::CohereAsr
                 | AdapterKind::MoonshineAsr,
             ) => Some("cpu"),
-            Self::Lfm(_) | Self::Sherpa(_) | Self::PerJob(_) => None,
+            Self::Lfm(_) | Self::Sherpa(_) | Self::Tiny(_) | Self::PerJob(_) => None,
         };
         let fallback_reason = match self {
             Self::Nemo(m) => m.fallback_reason.as_deref(),
@@ -376,6 +401,12 @@ pub(crate) fn transcribe_once(
         }
         AdapterKind::SherpaTransducer => {
             crate::parakeet::transcribe(audio, config, root, cancelled)
+        }
+        AdapterKind::TinyAsr => {
+            vesper_models::verify_asr(config, root, cancelled)
+                .map_err(|e| native("speech model verification", e))?;
+            tiny_asr::Recognizer::load(config, root, cancelled)?
+                .transcribe(audio, config, cancelled, progress)
         }
         AdapterKind::QwenAsr
         | AdapterKind::CohereAsr
