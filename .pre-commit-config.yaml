@@ -27,12 +27,15 @@ repos:
       - id: check-toml
       - id: check-yaml
       - id: destroyed-symlinks
+      # Vendored third-party source stays byte-for-byte (third_party/*/VENDOR.md).
       - id: end-of-file-fixer
+        exclude: ^third_party/
       - id: mixed-line-ending
         args: [--fix=lf]
+        exclude: ^third_party/
       - id: trailing-whitespace
         # Unified diff context must preserve upstream whitespace exactly.
-        exclude: ^(patches|scripts/native-tests)/.*\.patch$
+        exclude: ^((patches|scripts/native-tests)/.*\.patch|third_party/.*)$
 
   - repo: https://github.com/gitleaks/gitleaks
     rev: 4fb43823ef3d152d239e92d7d5cb04783b548062 # v8.28.0

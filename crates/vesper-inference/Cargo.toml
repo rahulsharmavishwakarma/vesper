@@ -28,6 +28,9 @@ encoding_rs = "0.8"
 unicode-segmentation = "1.13"
 tempfile.workspace = true
 sysinfo = { version = "=0.40.5", default-features = false, features = ["system"] }
+# Telegram TinyASR, vendored unchanged at its Apache-2.0 commit (third_party/tinyasr/VENDOR.md).
+tinyasr = { path = "../../third_party/tinyasr" }
+flate2 = "1"
 
 [build-dependencies]
 serde_json.workspace = true

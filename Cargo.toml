@@ -12,6 +12,8 @@ members = [
     "crates/vesper-eval",
     "crates/vesper-desktop-platform",
 ]
+# Vendored third-party crates build as dependencies, not workspace members.
+exclude = ["third_party/tinyasr"]
 default-members = ["crates/vesper-core", "crates/vesper-audio", "crates/vesper-inference", "crates/vesper-data", "crates/vesper-models"]
 resolver = "2"
 
