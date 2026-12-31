@@ -726,6 +726,16 @@ fn language_name(value: Language) -> &'static str {
         Language::Cantonese => "yue",
         Language::Filipino => "fil",
         Language::NorwegianBokmal => "nb",
+        Language::Bengali => "bn",
+        Language::Gujarati => "gu",
+        Language::Kannada => "kn",
+        Language::Malayalam => "ml",
+        Language::Marathi => "mr",
+        Language::Punjabi => "pa",
+        Language::Tamil => "ta",
+        Language::Telugu => "te",
+        Language::Urdu => "ur",
+        Language::Hinglish => "hinglish",
     }
 }
 
@@ -789,6 +799,8 @@ mod tests {
             Language::Cantonese,
             Language::Filipino,
             Language::NorwegianBokmal,
+            Language::Tamil,
+            Language::Hinglish,
         ] {
             assert_eq!(language_name(language), language.code().unwrap());
         }

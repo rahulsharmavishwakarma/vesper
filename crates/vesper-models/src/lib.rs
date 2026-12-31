@@ -2271,8 +2271,10 @@ mod tinyasr_pack_tests {
 
     #[test]
     fn models_screen_offers_the_saved_languages_pack_or_hindi() {
-        let mut config = AppConfig::default();
-        config.language = Language::Tamil;
+        let mut config = AppConfig {
+            language: Language::Tamil,
+            ..Default::default()
+        };
         let spec = built_in_asr_spec(&config, AsrModel::TinyAsr);
         assert!(spec.support_error.is_none());
         assert!(spec
