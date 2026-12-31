@@ -57,3 +57,4 @@ Start with the guide that matches what you want to do. The
 - [Validation reports](validation/): dated measurements behind shipped models and
   defaults, including the
   [Vesper Quill writer qualification](validation/vesper-quill-writer-2026-12-25.md)
+  and the [TinyASR screen and Hindi check](validation/tinyasr-2026-12-31.md)
