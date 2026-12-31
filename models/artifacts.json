@@ -585,5 +585,84 @@
     "modelId": "moonshine-ai/moonshine-base",
     "quantization": null,
     "license": "MIT (English Moonshine models; files unchanged from the sherpa-onnx package)"
+  },
+  {
+    "name": "hi-mr-ur.tzf.gz",
+    "relativePath": "tinyasr/hi-mr-ur.tzf.gz",
+    "url": "https://huggingface.co/TelegramMessenger/TinyASR/resolve/0b8ad96c026b90e3d47e20fa2b3d7b0c87a68239/models/hi-mr-ur.tzf.gz",
+    "revision": "0b8ad96c026b90e3d47e20fa2b3d7b0c87a68239",
+    "sha256": "e3e961db0dfb0fc7508b70015280a1e7aae97d5a458840ca08b7d475e59a94ed",
+    "sizeBytes": 31845582,
+    "role": "asr",
+    "modelId": "TelegramMessenger/TinyASR",
+    "languages": [
+      "hi",
+      "hinglish",
+      "mr",
+      "ur"
+    ],
+    "quantization": "int4",
+    "license": "Apache-2.0"
+  },
+  {
+    "name": "bn.tzf.gz",
+    "relativePath": "tinyasr/bn.tzf.gz",
+    "url": "https://huggingface.co/TelegramMessenger/TinyASR/resolve/0b8ad96c026b90e3d47e20fa2b3d7b0c87a68239/models/bn.tzf.gz",
+    "revision": "0b8ad96c026b90e3d47e20fa2b3d7b0c87a68239",
+    "sha256": "acf676cdf33b97072f83224a5af7af105f1a4d86d7e448b6a4afc5d387cba791",
+    "sizeBytes": 35834382,
+    "role": "asr",
+    "modelId": "TelegramMessenger/TinyASR",
+    "languages": [
+      "bn"
+    ],
+    "quantization": "int4",
+    "license": "Apache-2.0"
+  },
+  {
+    "name": "ta-te-kn-ml.tzf.gz",
+    "relativePath": "tinyasr/ta-te-kn-ml.tzf.gz",
+    "url": "https://huggingface.co/TelegramMessenger/TinyASR/resolve/0b8ad96c026b90e3d47e20fa2b3d7b0c87a68239/models/ta-te-kn-ml.tzf.gz",
+    "revision": "0b8ad96c026b90e3d47e20fa2b3d7b0c87a68239",
+    "sha256": "650a602c38c3472f0edc7aed79419fa059dc1b8887dc2e49e2333503add04853",
+    "sizeBytes": 38749394,
+    "role": "asr",
+    "modelId": "TelegramMessenger/TinyASR",
+    "languages": [
+      "ta",
+      "te",
+      "kn",
+      "ml"
+    ],
+    "quantization": "int4",
+    "license": "Apache-2.0"
+  },
+  {
+    "name": "gu-bn-pa-si-or-as.tzf.gz",
+    "relativePath": "tinyasr/gu-bn-pa-si-or-as.tzf.gz",
+    "url": "https://huggingface.co/TelegramMessenger/TinyASR/resolve/0b8ad96c026b90e3d47e20fa2b3d7b0c87a68239/models/gu-bn-pa-si-or-as.tzf.gz",
+    "revision": "0b8ad96c026b90e3d47e20fa2b3d7b0c87a68239",
+    "sha256": "5199fb8981ed019731d7baa1b078043607814b9c10ee76f0ef741a4583d9c83d",
+    "sizeBytes": 38290793,
+    "role": "asr",
+    "modelId": "TelegramMessenger/TinyASR",
+    "languages": [
+      "gu",
+      "pa"
+    ],
+    "quantization": "int4",
+    "license": "Apache-2.0"
+  },
+  {
+    "name": "silero_vad.onnx.gz",
+    "relativePath": "tinyasr/silero_vad.onnx.gz",
+    "url": "https://huggingface.co/TelegramMessenger/TinyASR/resolve/0b8ad96c026b90e3d47e20fa2b3d7b0c87a68239/models/silero_vad.onnx.gz",
+    "revision": "0b8ad96c026b90e3d47e20fa2b3d7b0c87a68239",
+    "sha256": "4f4fd094f7d05a852d037c5c190c91fd2c0b87047f4f788da63ad7322e7fbc13",
+    "sizeBytes": 1936861,
+    "role": "asr",
+    "modelId": "TelegramMessenger/TinyASR",
+    "quantization": null,
+    "license": "MIT (Silero VAD, redistributed by TelegramMessenger/TinyASR)"
   }
 ]

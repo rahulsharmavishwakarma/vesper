@@ -17,6 +17,7 @@ fn fixture() -> Artifact {
         backend: None,
         archive: None,
         engine: None,
+        languages: None,
         quantization: None,
         license: "fixture".into(),
     }
