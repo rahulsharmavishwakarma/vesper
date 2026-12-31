@@ -55,12 +55,14 @@ test('failed results rank after untested models and are never relabelled as unte
   assert.equal(cohere.local.why, '25 of 100 recordings failed');
   const states = french.filter((c) => c.state !== 'unavailable').map((c) => c.state);
   assert.ok(states.indexOf('failed') > states.lastIndexOf('passed'));
-  // Hindi: Qwen missed the accuracy gate, so Nemotron is the only passing model.
+  // Hindi: Qwen missed the accuracy gate, so Nemotron is the only passing model;
+  // TinyASR has no app-path run and shows as untested between them.
   const hindi = rankSpeechModels('hi', mac(64));
   assert.deepEqual(
     hindi.filter((c) => c.state !== 'unavailable').map((c) => [c.id, c.state]),
     [
       ['nvidia/nemotron-3.5-asr-streaming-0.6b', 'recommended'],
+      ['TelegramMessenger/TinyASR', 'compatible'],
       ['Qwen/Qwen3-ASR-0.6B', 'failed'],
     ],
   );

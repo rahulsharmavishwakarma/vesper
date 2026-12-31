@@ -130,6 +130,47 @@ Moonshine v2 recognizer (`encoder_model.ort` plus `decoder_model_merged.ort`).
 Held-out FLEURS en-US WER is 10.11% at a median of 86 ms per clip on CPU. See
 the [adapter record](validation/moonshine-base-2026-10-21.md).
 
+## Telegram TinyASR (Indian languages)
+
+TinyASR runs through a `TinyAsr` adapter that calls Telegram's `tinyasr` crate
+in-process on the CPU ([ADR-0027](adrs/0027-tinyasr-speech-engine.md)). The
+crate is vendored unchanged in `third_party/tinyasr` at `c2e03f26`, the first
+Apache-2.0 commit ([VENDOR.md](../third_party/tinyasr/VENDOR.md)).
+
+- **Downloads by language:** each INT4 pack is a separate pinned artifact from
+  `TelegramMessenger/TinyASR` at `0b8ad96`, with the languages it serves. The
+  installer selects only the pack for the configured language, plus the shared
+  Silero voice detector (`silero_vad.onnx.gz`, 1,936,861 bytes):
+
+  | Pack                       |      Bytes | Languages offered                 |
+  | -------------------------- | ---------: | --------------------------------- |
+  | `hi-mr-ur.tzf.gz`          | 31,845,582 | Hindi, Hinglish, Marathi, Urdu    |
+  | `bn.tzf.gz`                | 35,834,382 | Bengali                           |
+  | `ta-te-kn-ml.tzf.gz`       | 38,749,394 | Tamil, Telugu, Kannada, Malayalam |
+  | `gu-bn-pa-si-or-as.tzf.gz` | 38,290,793 | Gujarati, Punjabi                 |
+
+  Files stay as Telegram's hash-checked `.gz` and are unpacked in memory at
+  load. The Models screen counts and removes every TinyASR pack on disk.
+
+- **Lifetime:** the pack stays resident until the model or language changes;
+  every recording gets a fresh streaming session.
+- **Live and completed audio:** live dictation shows committed words plus the
+  current partial and finalizes natively. Completed recordings and imported
+  files feed the same session in 100 ms pieces, with cancellation and progress
+  between them. The crate's whole-file API is not used: it returned empty text
+  on some Hindi clips that the session transcribed.
+- **Languages:** one explicit language per recording; Hinglish runs the Hindi
+  recognizer. There is no automatic detection (`tinylid` is not integrated), and
+  English or European packs are not offered.
+- **Limits:** CPU only; English words inside Hindi come out in Latin script;
+  speech hints are not connected (the crate supports context biasing, which is
+  unevaluated).
+
+Through the application path, held-out FLEURS hi-IN WER is 14.73% (CER 16.02%)
+in both completed and live modes, against Nemotron's 16.59% (10.49%). The other
+languages carry only Telegram's published figures. See the
+[screen and Hindi check](validation/tinyasr-2026-12-31.md).
+
 ## Granite Speech 5.0 TurboCTC (Apple GPU)
 
 Granite runs in Vesper's own Swift port inside the MLX bridge

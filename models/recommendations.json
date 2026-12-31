@@ -973,6 +973,78 @@
         "set": "Average of 8 English test sets, Liquid AI model card",
         "url": "https://huggingface.co/LiquidAI/LFM2.5-Audio-1.5B"
       }
+    },
+    "TelegramMessenger/TinyASR": {
+      "bn": {
+        "metric": "wer",
+        "value": 14.4,
+        "source": "maker",
+        "set": "FLEURS, Telegram model card",
+        "url": "https://huggingface.co/TelegramMessenger/TinyASR"
+      },
+      "gu": {
+        "metric": "wer",
+        "value": 17.6,
+        "source": "maker",
+        "set": "FLEURS, Telegram model card",
+        "url": "https://huggingface.co/TelegramMessenger/TinyASR"
+      },
+      "hi": {
+        "metric": "wer",
+        "value": 10.4,
+        "source": "maker",
+        "set": "FLEURS, Telegram model card",
+        "url": "https://huggingface.co/TelegramMessenger/TinyASR"
+      },
+      "kn": {
+        "metric": "wer",
+        "value": 19.0,
+        "source": "maker",
+        "set": "FLEURS, Telegram model card",
+        "url": "https://huggingface.co/TelegramMessenger/TinyASR"
+      },
+      "ml": {
+        "metric": "wer",
+        "value": 18.7,
+        "source": "maker",
+        "set": "FLEURS, Telegram model card",
+        "url": "https://huggingface.co/TelegramMessenger/TinyASR"
+      },
+      "mr": {
+        "metric": "wer",
+        "value": 18.2,
+        "source": "maker",
+        "set": "FLEURS, Telegram model card",
+        "url": "https://huggingface.co/TelegramMessenger/TinyASR"
+      },
+      "pa": {
+        "metric": "wer",
+        "value": 16.6,
+        "source": "maker",
+        "set": "FLEURS, Telegram model card",
+        "url": "https://huggingface.co/TelegramMessenger/TinyASR"
+      },
+      "ta": {
+        "metric": "wer",
+        "value": 25.0,
+        "source": "maker",
+        "set": "FLEURS, Telegram model card",
+        "url": "https://huggingface.co/TelegramMessenger/TinyASR"
+      },
+      "te": {
+        "metric": "wer",
+        "value": 21.2,
+        "source": "maker",
+        "set": "FLEURS, Telegram model card",
+        "url": "https://huggingface.co/TelegramMessenger/TinyASR"
+      },
+      "ur": {
+        "metric": "wer",
+        "value": 13.1,
+        "source": "maker",
+        "set": "FLEURS, Telegram model card",
+        "url": "https://huggingface.co/TelegramMessenger/TinyASR"
+      }
     }
   },
   "local": {

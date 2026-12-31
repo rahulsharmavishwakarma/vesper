@@ -219,7 +219,19 @@ polishing enabled, it also limits choices to the writer's declared languages.
 Changing models does not silently change your language: resolve the inline
 compatibility message before saving, or turn polishing off to use the speech
 model's choices. **Detect automatically** identifies speech language; it does not
-guarantee mixed-language accuracy. Custom writing presets require an explicit
+guarantee mixed-language accuracy.
+
+Bengali, Gujarati, Kannada, Malayalam, Marathi, Punjabi, Tamil, Telugu and Urdu,
+and **Hinglish** (Hindi with English words), are offered by Telegram TinyASR, a
+small CPU model. Vesper downloads only the language pack your language needs
+(about 32–39 MB, plus a 2 MB voice detector): Hindi, Hinglish, Marathi and Urdu
+share one pack, and Tamil, Telugu, Kannada and Malayalam another. Switching to a
+language from another pack needs that pack's download, which **Models** offers
+like any other missing model file. TinyASR writes English words in Latin script inside Hindi speech. These
+languages are tagged _Not tested by Vesper_ and show Telegram's published
+figure; in Hindi, Vesper's own test found Nemotron and TinyASR equally accurate
+by words, and Nemotron stays the suggestion. See
+[TinyASR](offline-asr.md#telegram-tinyasr-indian-languages). Custom writing presets require an explicit
 language. An older writing profile with no language information remains readable;
 reselect its preset in **Models**, choose the built-in writer, or turn polishing
 off. Until repaired, writing is skipped with a warning and the transcript remains
@@ -261,7 +273,7 @@ runtime retries on CPU and records the reason. An explicitly selected GPU fails
 when unavailable instead of silently switching devices. The first GPU request
 can take longer while native kernels initialize.
 
-GPU support is specific to the model and runtime. On Apple Silicon, Automatic chooses the compatible GPU files for English Parakeet and Qwen ASR when this app includes the verified runtime and detects a usable GPU. Save your selection and use Download; no backend choice is required. Cohere and Whisper Turbo retain their CPU speech paths. Granite Speech 5.0 TurboCTC, Phonon-2 and Parakeet Redux run only on the GPU and never retry on CPU. The writing model makes its own accelerator selection. Whisper models are offered as optional picker entries by owner decision despite failed noise/repetition gates; see the [speech and writing language table](language-support-and-recommendations.md#writing-language-compatibility).
+GPU support is specific to the model and runtime. On Apple Silicon, Automatic chooses the compatible GPU files for English Parakeet and Qwen ASR when this app includes the verified runtime and detects a usable GPU. Save your selection and use Download; no backend choice is required. Cohere, Whisper Turbo and Telegram TinyASR retain their CPU speech paths. Granite Speech 5.0 TurboCTC, Phonon-2 and Parakeet Redux run only on the GPU and never retry on CPU. The writing model makes its own accelerator selection. Whisper models are offered as optional picker entries by owner decision despite failed noise/repetition gates; see the [speech and writing language table](language-support-and-recommendations.md#writing-language-compatibility).
 See [performance evidence](inference-performance.md)
 for tested combinations and remaining limits.
 

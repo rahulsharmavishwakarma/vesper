@@ -414,6 +414,48 @@
       "artifact_notes": "Converted from moondream/parakeet-redux@2bf12860 by scripts/convert-parakeet-redux-mlx.py and hosted at rahulsharmavishwakarma/vesper-parakeet-redux-mlx; exact metadata is in mlx-artifacts.json. See docs/offline-asr.md.",
       "creator": "Moondream",
       "picker_blurb": "25 languages · Apple GPU only · smallest"
+    },
+    {
+      "id": "TelegramMessenger/TinyASR",
+      "name": "Telegram TinyASR",
+      "role": "speech_recognition",
+      "status": "optional",
+      "description": "Smallest model, for Indian languages: Vesper downloads only the pack for your language (about 32–39 MB) plus a 2 MB voice detector, and it uses about 200 MB of memory on the CPU. Hindi, Marathi and Urdu share one pack, Tamil, Telugu, Kannada and Malayalam another; Hinglish uses the Hindi pack. In Vesper's Hindi test it matched Nemotron's word accuracy but wrote some English words in Latin script; the other languages are not yet tested by Vesper.",
+      "source_url": "https://huggingface.co/TelegramMessenger/TinyASR",
+      "license": "Apache-2.0 (code and models; Silero VAD MIT)",
+      "proposed_runtime": "tinyasr Rust crate (pinned git revision c2e03f26442ab2e4b9e14c3919a85eede2f86d84), in-process on the CPU",
+      "runtime_integrated": true,
+      "artifact_revision": "0b8ad96c026b90e3d47e20fa2b3d7b0c87a68239",
+      "artifacts": [
+        {
+          "filename": "models/hi-mr-ur.tzf.gz",
+          "size_bytes": 31845582,
+          "sha256": "e3e961db0dfb0fc7508b70015280a1e7aae97d5a458840ca08b7d475e59a94ed"
+        },
+        {
+          "filename": "models/bn.tzf.gz",
+          "size_bytes": 35834382,
+          "sha256": "acf676cdf33b97072f83224a5af7af105f1a4d86d7e448b6a4afc5d387cba791"
+        },
+        {
+          "filename": "models/ta-te-kn-ml.tzf.gz",
+          "size_bytes": 38749394,
+          "sha256": "650a602c38c3472f0edc7aed79419fa059dc1b8887dc2e49e2333503add04853"
+        },
+        {
+          "filename": "models/gu-bn-pa-si-or-as.tzf.gz",
+          "size_bytes": 38290793,
+          "sha256": "5199fb8981ed019731d7baa1b078043607814b9c10ee76f0ef741a4583d9c83d"
+        },
+        {
+          "filename": "models/silero_vad.onnx.gz",
+          "size_bytes": 1936861,
+          "sha256": "4f4fd094f7d05a852d037c5c190c91fd2c0b87047f4f788da63ad7322e7fbc13"
+        }
+      ],
+      "artifact_notes": "Unmodified gzip files from TelegramMessenger/TinyASR; each pack is one download selected by language. Exact executable metadata is in artifacts.json; see docs/offline-asr.md.",
+      "creator": "Telegram",
+      "picker_blurb": "Indian languages · smallest download"
     }
   ]
 }

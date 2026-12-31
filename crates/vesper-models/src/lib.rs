@@ -77,6 +77,10 @@ pub struct Artifact {
     /// one-file NeMo-Speech.cpp export. Absent means the standard export.
     #[serde(default)]
     pub engine: Option<String>,
+    /// Language-scoped speech files (TinyASR packs): installed only for a
+    /// configured language in this list. Absent means the file always applies.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub languages: Option<Vec<String>>,
     pub quantization: Option<String>,
     pub license: String,
 }
@@ -329,6 +333,12 @@ fn selected_exact(config: &AppConfig) -> Result<Vec<Artifact>> {
                     .platform
                     .as_deref()
                     .is_none_or(|value| Some(value) == platform)
+                && file.languages.as_ref().is_none_or(|languages| {
+                    config
+                        .language
+                        .code()
+                        .is_some_and(|code| languages.iter().any(|value| value == code))
+                })
                 && if config.uses_mlx_speech() {
                     file.backend.as_deref() == Some("metal")
                 } else {
@@ -398,6 +408,10 @@ fn built_in_asr_spec(config: &AppConfig, model: AsrModel) -> ModelInstallSpec {
         AsrModel::CohereTranscribe | AsrModel::Lfm25Audio15b | AsrModel::MoonshineBase
     ) {
         Language::English
+    } else if model == AsrModel::TinyAsr {
+        // One pack per language: show and install the pack for the saved
+        // language, or the Hindi pack when that language has none.
+        tinyasr_pack_language(config.language)
     } else {
         Language::Auto
     };
@@ -435,6 +449,19 @@ fn built_in_asr_spec(config: &AppConfig, model: AsrModel) -> ModelInstallSpec {
         selected: config.models.custom_asr.is_none() && config.models.asr == model,
         artifacts,
         support_error,
+    }
+}
+
+/// The language whose TinyASR pack the Models screen offers for `language`.
+pub fn tinyasr_pack_language(language: Language) -> Language {
+    if vesper_core::adapter(vesper_core::AdapterKind::TinyAsr)
+        .capabilities
+        .languages
+        .contains(&language)
+    {
+        language
+    } else {
+        Language::Hindi
     }
 }
 
@@ -587,6 +614,7 @@ fn profile_artifacts(profile: &HuggingFaceProfile, role: &str) -> Vec<Artifact> 
             backend: None,
             archive: None,
             engine: None,
+            languages: None,
             quantization: None,
             license: profile.license.clone(),
         })
@@ -1810,6 +1838,7 @@ mod tests {
             backend: Some("cpu".into()),
             archive: Some("zip".into()),
             engine: None,
+            languages: None,
             quantization: None,
             license: "fixture".into(),
         };
@@ -1863,6 +1892,7 @@ mod tests {
             backend: Some("cpu".into()),
             archive: Some("tar_gz".into()),
             engine: None,
+            languages: None,
             quantization: None,
             license: "fixture".into(),
         };
@@ -2038,6 +2068,7 @@ mod tests {
                 backend: None,
                 archive: None,
                 engine: None,
+                languages: None,
                 quantization: None,
                 license: String::new(),
             };
@@ -2118,6 +2149,7 @@ mod tests {
             backend: None,
             archive: None,
             engine: None,
+            languages: None,
             quantization: None,
             license: String::new(),
         };
@@ -2164,10 +2196,108 @@ mod tests {
                 backend: None,
                 archive: None,
                 engine: None,
+                languages: None,
                 quantization: None,
                 license: String::new(),
             };
             assert!(validate_reader(&data[..], &artifact, &AtomicBool::new(false)).is_ok());
+        }
+    }
+}
+
+#[cfg(test)]
+mod tinyasr_pack_tests {
+    use super::*;
+
+    fn tinyasr_files(language: Language) -> Vec<String> {
+        let mut config = AppConfig::default();
+        config.models.asr = AsrModel::TinyAsr;
+        config.compute_backend = ComputeBackend::Auto;
+        config.cleanup_enabled = false;
+        config.language = language;
+        let mut names: Vec<_> = selected(&config)
+            .unwrap()
+            .into_iter()
+            .filter(|file| file.role == "asr")
+            .map(|file| file.name)
+            .collect();
+        names.sort();
+        names
+    }
+
+    #[test]
+    fn each_language_downloads_only_its_own_pack_and_the_voice_detector() {
+        for (language, pack) in [
+            (Language::Hindi, "hi-mr-ur.tzf.gz"),
+            (Language::Hinglish, "hi-mr-ur.tzf.gz"),
+            (Language::Marathi, "hi-mr-ur.tzf.gz"),
+            (Language::Urdu, "hi-mr-ur.tzf.gz"),
+            (Language::Bengali, "bn.tzf.gz"),
+            (Language::Tamil, "ta-te-kn-ml.tzf.gz"),
+            (Language::Telugu, "ta-te-kn-ml.tzf.gz"),
+            (Language::Kannada, "ta-te-kn-ml.tzf.gz"),
+            (Language::Malayalam, "ta-te-kn-ml.tzf.gz"),
+            (Language::Gujarati, "gu-bn-pa-si-or-as.tzf.gz"),
+            (Language::Punjabi, "gu-bn-pa-si-or-as.tzf.gz"),
+        ] {
+            let mut expected = vec![pack.to_string(), "silero_vad.onnx.gz".to_string()];
+            expected.sort();
+            assert_eq!(tinyasr_files(language), expected, "{language:?}");
+        }
+    }
+
+    #[test]
+    fn every_offered_language_has_exactly_one_pack() {
+        let packs: Vec<_> = catalog()
+            .into_iter()
+            .filter(|file| file.model_id.as_deref() == Some(AsrModel::TinyAsr.id()))
+            .filter_map(|file| file.languages)
+            .collect();
+        for language in vesper_core::adapter(vesper_core::AdapterKind::TinyAsr)
+            .capabilities
+            .languages
+        {
+            let code = language.code().expect("TinyASR has no automatic mode");
+            assert_eq!(
+                packs
+                    .iter()
+                    .filter(|languages| languages.iter().any(|value| value == code))
+                    .count(),
+                1,
+                "{code}"
+            );
+        }
+    }
+
+    #[test]
+    fn models_screen_offers_the_saved_languages_pack_or_hindi() {
+        let mut config = AppConfig {
+            language: Language::Tamil,
+            ..Default::default()
+        };
+        let spec = built_in_asr_spec(&config, AsrModel::TinyAsr);
+        assert!(spec.support_error.is_none());
+        assert!(spec
+            .artifacts
+            .iter()
+            .any(|file| file.name == "ta-te-kn-ml.tzf.gz"));
+        config.language = Language::English;
+        let spec = built_in_asr_spec(&config, AsrModel::TinyAsr);
+        let names: Vec<_> = spec
+            .artifacts
+            .iter()
+            .map(|file| file.name.as_str())
+            .collect();
+        assert_eq!(names, ["hi-mr-ur.tzf.gz", "silero_vad.onnx.gz"]);
+    }
+
+    #[test]
+    fn languages_outside_tinyasr_are_rejected_instead_of_downloading_a_pack() {
+        let mut config = AppConfig::default();
+        config.models.asr = AsrModel::TinyAsr;
+        for language in [Language::English, Language::Auto, Language::French] {
+            config.language = language;
+            assert!(selected(&config).is_err(), "{language:?}");
         }
     }
 }

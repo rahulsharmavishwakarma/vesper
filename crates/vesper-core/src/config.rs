@@ -135,6 +135,27 @@ pub enum Language {
     Filipino,
     #[serde(rename = "nb")]
     NorwegianBokmal,
+    // Added for TinyASR (#511). Values are only ever added (stored settings).
+    #[serde(rename = "bn")]
+    Bengali,
+    #[serde(rename = "gu")]
+    Gujarati,
+    #[serde(rename = "kn")]
+    Kannada,
+    #[serde(rename = "ml")]
+    Malayalam,
+    #[serde(rename = "mr")]
+    Marathi,
+    #[serde(rename = "pa")]
+    Punjabi,
+    #[serde(rename = "ta")]
+    Tamil,
+    #[serde(rename = "te")]
+    Telugu,
+    #[serde(rename = "ur")]
+    Urdu,
+    #[serde(rename = "hinglish")]
+    Hinglish,
 }
 
 impl Language {
@@ -181,6 +202,16 @@ impl Language {
             Self::Cantonese => Some("yue"),
             Self::Filipino => Some("fil"),
             Self::NorwegianBokmal => Some("nb"),
+            Self::Bengali => Some("bn"),
+            Self::Gujarati => Some("gu"),
+            Self::Kannada => Some("kn"),
+            Self::Malayalam => Some("ml"),
+            Self::Marathi => Some("mr"),
+            Self::Punjabi => Some("pa"),
+            Self::Tamil => Some("ta"),
+            Self::Telugu => Some("te"),
+            Self::Urdu => Some("ur"),
+            Self::Hinglish => Some("hinglish"),
         }
     }
 }

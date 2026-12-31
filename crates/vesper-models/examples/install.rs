@@ -45,6 +45,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                         vesper_core::Language::Auto
                     };
             }
+            "--language" => {
+                let code = args.next().ok_or("--language requires a language code")?;
+                config.language = serde_json::from_value(serde_json::Value::String(code))?;
+            }
             "--backend" => {
                 let id = args.next().ok_or("--backend requires a backend ID")?;
                 config.compute_backend = serde_json::from_value(serde_json::Value::String(id))?;

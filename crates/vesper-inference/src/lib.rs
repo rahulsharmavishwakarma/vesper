@@ -28,6 +28,7 @@ mod qwen;
 mod resident_sherpa;
 mod resources;
 mod segmented_audio;
+mod tiny_asr;
 mod whisper;
 
 use serde::Serialize;
@@ -233,6 +234,9 @@ pub fn model_versions(config: &AppConfig) -> Value {
                 let provider =
                     vesper_models::resolved_nemo_backend(config).unwrap_or("unavailable");
                 json!({"modelId": config.models.asr.id(), "runtime":"NeMo-Speech.cpp", "runtimeVersion":"0.1.0", "interface":"versioned-c-abi", "provider":provider, "languageMode":"prompted-or-automatic", "streamingMode":"native-live-microphone-and-offline-file", "modelLifetime":"resident-until-selection-change-or-exit", "artifactFiles":[nemotron::MODEL_FILENAME]})
+            }
+            AdapterKind::TinyAsr => {
+                json!({"modelId":config.models.asr.id(), "revision":tiny_asr::REVISION, "architecture":"tinyasr_zipformer_int4", "runtime":"tinyasr", "runtimeRevision":vesper_core::TINYASR_REVISION, "interface":"in-process-rust", "provider":"cpu", "languageMode":"explicit-one-language-per-session", "runtimeLanguage":tiny_asr::runtime_language(config).ok(), "streamingMode":"native-live-microphone-and-session-fed-completed-audio", "modelLifetime":"resident-pack-fresh-session-per-recording", "artifacts":vesper_models::selected(config).unwrap_or_default().into_iter().filter(|f| f.role == "asr").collect::<Vec<_>>()})
             }
             AdapterKind::NemoTdt => {
                 let provider =

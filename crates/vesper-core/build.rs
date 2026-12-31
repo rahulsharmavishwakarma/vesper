@@ -54,6 +54,16 @@ const VARIANTS: &[(&str, &str)] = &[
     ("tr", "Turkish"),
     ("uk", "Ukrainian"),
     ("vi", "Vietnamese"),
+    ("bn", "Bengali"),
+    ("gu", "Gujarati"),
+    ("kn", "Kannada"),
+    ("ml", "Malayalam"),
+    ("mr", "Marathi"),
+    ("pa", "Punjabi"),
+    ("ta", "Tamil"),
+    ("te", "Telugu"),
+    ("ur", "Urdu"),
+    ("hinglish", "Hinglish"),
 ];
 
 /// Manifest model id -> generated const. Adding a model wires one line here
@@ -76,6 +86,7 @@ const TABLES: &[(&str, &str)] = &[
     ),
     ("FermionResearch/Phonon-2", "PHONON2_LANGUAGES"),
     ("moondream/parakeet-redux", "REDUX_LANGUAGES"),
+    ("TelegramMessenger/TinyASR", "TINYASR_LANGUAGES"),
 ];
 
 fn variant(code: &str) -> &str {

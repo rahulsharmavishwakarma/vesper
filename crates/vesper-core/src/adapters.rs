@@ -23,6 +23,7 @@ pub enum AdapterKind {
     LfmAudio,
     QwenHybrid,
     LlamaGguf,
+    TinyAsr,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
@@ -175,13 +176,27 @@ const ALL_LANGUAGES: &[Language] = &[
     Language::Cantonese,
     Language::Filipino,
     Language::NorwegianBokmal,
+    Language::Bengali,
+    Language::Gujarati,
+    Language::Kannada,
+    Language::Malayalam,
+    Language::Marathi,
+    Language::Punjabi,
+    Language::Tamil,
+    Language::Telugu,
+    Language::Urdu,
+    Language::Hinglish,
 ];
 /// Adapter language sets generated from models/languages.json (see build.rs).
 /// The manifest is the source of record; nothing here may drift from it.
 use crate::generated::{
     COHERE_LANGUAGES, GRANITE_LANGUAGES, LFM_LANGUAGES, MOONSHINE_LANGUAGES, NEMOTRON_LANGUAGES,
-    PARAKEET_LANGUAGES, PHONON2_LANGUAGES, QWEN_ASR_LANGUAGES, REDUX_LANGUAGES, WHISPER_LANGUAGES,
+    PARAKEET_LANGUAGES, PHONON2_LANGUAGES, QWEN_ASR_LANGUAGES, REDUX_LANGUAGES, TINYASR_LANGUAGES,
+    WHISPER_LANGUAGES,
 };
+/// The pinned tinyasr crate revision (Apache-2.0 since this commit; the
+/// crates.io 0.1.0 release predates the relicence and is GPL-3.0).
+pub const TINYASR_REVISION: &str = "c2e03f26442ab2e4b9e14c3919a85eede2f86d84";
 const SHERPA: &str = "af2d8d81dbfa61c4cea4c568da78f3982edca005";
 const LLAMA: &str = LLAMA_CPP_REVISION;
 /// The locked `llama-cpp-2` build and the llama.cpp commit its
@@ -427,6 +442,21 @@ pub const ADAPTERS: &[AdapterRegistration] = &[
             ..caps(CacheState::Rnnt, &[Language::English], MLX_ONLY_BACKENDS)
         },
     },
+    // Telegram TinyASR: the tinyasr crate in-process on the CPU. Its streaming
+    // session (Silero VAD + INT4 Zipformer) serves live dictation and, fed the
+    // whole recording, completed audio. One language per session.
+    AdapterRegistration {
+        kind: AdapterKind::TinyAsr,
+        task: SPEECH,
+        architecture: "tinyasr_zipformer_int4",
+        runtime: "tinyasr",
+        runtime_revision: TINYASR_REVISION,
+        capabilities: AdapterCapabilities {
+            native_streaming: true,
+            resident_weights: true,
+            ..caps(CacheState::ModelDefined, TINYASR_LANGUAGES, CPU)
+        },
+    },
     AdapterRegistration {
         kind: AdapterKind::LfmAudio,
         task: SPEECH,
@@ -509,6 +539,7 @@ impl AsrModel {
             Self::GraniteSpeech5TurboCtc => AdapterKind::GraniteCtc,
             Self::Phonon2 => AdapterKind::PackedTdt,
             Self::ParakeetRedux => AdapterKind::TernaryTdt,
+            Self::TinyAsr => AdapterKind::TinyAsr,
         }
     }
 }
@@ -606,7 +637,10 @@ mod tests {
             assert_eq!(config.text_adapter().live_mode(), LiveMode::Unavailable);
             assert_eq!(
                 config.speech_adapter().live_mode() == LiveMode::Native,
-                model == AsrModel::Nemotron35AsrStreaming06b
+                matches!(
+                    model,
+                    AsrModel::Nemotron35AsrStreaming06b | AsrModel::TinyAsr
+                )
             );
         }
     }
@@ -699,6 +733,7 @@ mod tests {
                 AsrModel::GraniteSpeech5TurboCtc => AdapterKind::GraniteCtc,
                 AsrModel::Phonon2 => AdapterKind::PackedTdt,
                 AsrModel::ParakeetRedux => AdapterKind::TernaryTdt,
+                AsrModel::TinyAsr => AdapterKind::TinyAsr,
             };
             let offered: std::collections::BTreeSet<&str> = adapter(kind)
                 .capabilities

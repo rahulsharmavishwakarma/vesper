@@ -14,6 +14,9 @@ operation ID and monotonic sequence. A pending native poll is not completion.
 Late drafts cannot change a newer recording or an already finalized result.
 
 Nemotron retains its cache-aware native stream and verified terminal transcript.
+Telegram TinyASR uses its own streaming session on the CPU: committed words plus
+the current partial while speaking, and a native final after Stop with no
+completed-audio pass ([TinyASR](offline-asr.md#telegram-tinyasr-indian-languages)).
 The English/Metal Qwen path uses the pinned MLX runtime's live-input session:
 incremental mel features, cached acoustic windows and repeated decoding of the
 pending window. Its native drafts remain provisional because the upstream live
