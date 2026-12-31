@@ -98,7 +98,17 @@ export type Language =
   | 'th'
   | 'tr'
   | 'uk'
-  | 'vi';
+  | 'vi'
+  | 'bn'
+  | 'gu'
+  | 'hinglish'
+  | 'kn'
+  | 'ml'
+  | 'mr'
+  | 'pa'
+  | 'ta'
+  | 'te'
+  | 'ur';
 export type LanguageOption = { value: Language; label: string; description: string };
 export type CleanupPreset = 'minimal' | 'balanced';
 export type ComputeBackend = 'auto' | 'cpu' | 'metal' | 'cuda' | 'vulkan' | 'rocm';
@@ -237,6 +247,7 @@ export const LANGUAGE_OPTIONS: readonly LanguageOption[] = [
     description: 'Let the speech model identify the spoken language',
   },
   { value: 'ar', label: 'Arabic', description: 'Transcribe supported Arabic speech' },
+  { value: 'bn', label: 'Bengali', description: 'Transcribe supported Bengali speech' },
   { value: 'bg', label: 'Bulgarian', description: 'Transcribe supported Bulgarian speech' },
   { value: 'yue', label: 'Cantonese', description: 'Transcribe supported Cantonese speech' },
   { value: 'zh', label: 'Chinese (Mandarin)', description: 'Transcribe supported Mandarin speech' },
@@ -251,17 +262,26 @@ export const LANGUAGE_OPTIONS: readonly LanguageOption[] = [
   { value: 'fr', label: 'French', description: 'Transcribe supported French speech' },
   { value: 'de', label: 'German', description: 'Transcribe supported German speech' },
   { value: 'el', label: 'Greek', description: 'Transcribe supported Greek speech' },
+  { value: 'gu', label: 'Gujarati', description: 'Transcribe supported Gujarati speech' },
   { value: 'hi', label: 'Hindi', description: 'Transcribe supported Hindi speech' },
+  {
+    value: 'hinglish',
+    label: 'Hinglish',
+    description: 'Transcribe Hindi mixed with English words',
+  },
   { value: 'hu', label: 'Hungarian', description: 'Transcribe supported Hungarian speech' },
   { value: 'id', label: 'Indonesian', description: 'Transcribe supported Indonesian speech' },
   { value: 'it', label: 'Italian', description: 'Transcribe supported Italian speech' },
   { value: 'ja', label: 'Japanese', description: 'Transcribe supported Japanese speech' },
+  { value: 'kn', label: 'Kannada', description: 'Transcribe supported Kannada speech' },
   { value: 'ko', label: 'Korean', description: 'Transcribe supported Korean speech' },
   { value: 'lv', label: 'Latvian', description: 'Transcribe supported Latvian speech' },
   { value: 'lt', label: 'Lithuanian', description: 'Transcribe supported Lithuanian speech' },
   { value: 'mk', label: 'Macedonian', description: 'Transcribe supported Macedonian speech' },
   { value: 'ms', label: 'Malay', description: 'Transcribe supported Malay speech' },
+  { value: 'ml', label: 'Malayalam', description: 'Transcribe supported Malayalam speech' },
   { value: 'mt', label: 'Maltese', description: 'Transcribe supported Maltese speech' },
+  { value: 'mr', label: 'Marathi', description: 'Transcribe supported Marathi speech' },
   {
     value: 'nb',
     label: 'Norwegian (Bokmål)',
@@ -270,15 +290,19 @@ export const LANGUAGE_OPTIONS: readonly LanguageOption[] = [
   { value: 'fa', label: 'Persian', description: 'Transcribe supported Persian speech' },
   { value: 'pl', label: 'Polish', description: 'Transcribe supported Polish speech' },
   { value: 'pt', label: 'Portuguese', description: 'Transcribe supported Portuguese speech' },
+  { value: 'pa', label: 'Punjabi', description: 'Transcribe supported Punjabi speech' },
   { value: 'ro', label: 'Romanian', description: 'Transcribe supported Romanian speech' },
   { value: 'ru', label: 'Russian', description: 'Transcribe supported Russian speech' },
   { value: 'sk', label: 'Slovak', description: 'Transcribe supported Slovak speech' },
   { value: 'sl', label: 'Slovenian', description: 'Transcribe supported Slovenian speech' },
   { value: 'es', label: 'Spanish', description: 'Transcribe supported Spanish speech' },
   { value: 'sv', label: 'Swedish', description: 'Transcribe supported Swedish speech' },
+  { value: 'ta', label: 'Tamil', description: 'Transcribe supported Tamil speech' },
+  { value: 'te', label: 'Telugu', description: 'Transcribe supported Telugu speech' },
   { value: 'th', label: 'Thai', description: 'Transcribe supported Thai speech' },
   { value: 'tr', label: 'Turkish', description: 'Transcribe supported Turkish speech' },
   { value: 'uk', label: 'Ukrainian', description: 'Transcribe supported Ukrainian speech' },
+  { value: 'ur', label: 'Urdu', description: 'Transcribe supported Urdu speech' },
   { value: 'vi', label: 'Vietnamese', description: 'Transcribe supported Vietnamese speech' },
 ];
 

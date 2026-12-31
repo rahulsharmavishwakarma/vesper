@@ -256,6 +256,27 @@
     "autoDetect": true,
     "source": "vendor"
   },
+  "TelegramMessenger/TinyASR": {
+    "languages": ["hi", "hinglish", "mr", "ur", "bn", "ta", "te", "kn", "ml", "gu", "pa"],
+    "autoDetect": false,
+    "source": "owner-scope",
+    "scopeNote": "Owner-approved scope (#511): Indian-language packs only. The vendor ships 38 packs for 75 languages; English and European packs are not offered because Vesper's qualified models are clearly more accurate there. Hinglish uses the Hindi pack. One language per recording; automatic detection (tinylid) is deferred.",
+    "runtimeCodes": {
+      "tinyasr": {
+        "hi": "hi",
+        "hinglish": "hi",
+        "mr": "mr",
+        "ur": "ur",
+        "bn": "bn",
+        "ta": "ta",
+        "te": "te",
+        "kn": "kn",
+        "ml": "ml",
+        "gu": "gu",
+        "pa": "pa"
+      }
+    }
+  },
   "openai/whisper-small": {
     "languages": ["en", "fr"],
     "autoDetect": true,

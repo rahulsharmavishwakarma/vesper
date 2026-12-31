@@ -25,10 +25,13 @@ pub enum AsrModel {
     Phonon2,
     #[serde(rename = "moondream/parakeet-redux")]
     ParakeetRedux,
+    /// Telegram's INT4 Zipformer packs for Indian languages (#511).
+    #[serde(rename = "TelegramMessenger/TinyASR")]
+    TinyAsr,
 }
 
 impl AsrModel {
-    pub const ALL: [Self; 11] = [
+    pub const ALL: [Self; 12] = [
         Self::ParakeetTdt06bV3,
         Self::Nemotron35AsrStreaming06b,
         Self::Qwen3Asr06b,
@@ -40,6 +43,7 @@ impl AsrModel {
         Self::GraniteSpeech5TurboCtc,
         Self::Phonon2,
         Self::ParakeetRedux,
+        Self::TinyAsr,
     ];
 
     pub const fn id(self) -> &'static str {
@@ -55,6 +59,7 @@ impl AsrModel {
             Self::GraniteSpeech5TurboCtc => "ibm-granite/granite-speech-5.0-470m-turboctc",
             Self::Phonon2 => "FermionResearch/Phonon-2",
             Self::ParakeetRedux => "moondream/parakeet-redux",
+            Self::TinyAsr => "TelegramMessenger/TinyASR",
         }
     }
 
@@ -71,6 +76,7 @@ impl AsrModel {
             Self::GraniteSpeech5TurboCtc => "IBM Granite Speech 5.0 TurboCTC",
             Self::Phonon2 => "Fermion Phonon-2 (English)",
             Self::ParakeetRedux => "Moondream Parakeet Redux",
+            Self::TinyAsr => "Telegram TinyASR",
         }
     }
 
