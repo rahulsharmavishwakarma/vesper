@@ -43,11 +43,12 @@ every capability of an upstream architecture or checkpoint.
 | IBM Granite Speech 5.0 TurboCTC                                   | Yes                  | Buffered drafts; Apple GPU only; completed-audio final in parts of at most 30 s               |
 | Fermion Phonon-2 (English)                                        | Yes                  | Buffered drafts; Apple GPU only; English; completed-audio final in parts of at most 30 s      |
 | Moondream Parakeet Redux                                          | Yes                  | Buffered drafts; Apple GPU only; 25 languages; completed-audio final in parts of at most 30 s |
+| Telegram TinyASR                                                  | Yes                  | Native streaming session on CPU; Indian languages and Hinglish; one pack per language         |
 | Imported custom ASR profiles                                      | Yes                  | Buffered drafts for compatible validated transducer profiles                                  |
 
 The common live interface selects native sessions or buffered previews after
-resolving the actual backend. Only Nemotron and the qualified Qwen MLX path
-advertise native input streaming. Other speech adapters retain their offline
+resolving the actual backend. Only Nemotron, TinyASR and the qualified Qwen MLX
+path advertise native input streaming. Other speech adapters retain their offline
 model contract behind bounded live previews. Every draft remains revisable;
 writing and insertion operate on the final result. Update frequency depends on
 model speed and device resources, and very short recordings may finish before a
