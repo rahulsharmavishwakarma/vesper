@@ -14,6 +14,7 @@ See [preset files, compatibility evidence, and validation limits](../docs/model-
 | Cohere Transcribe (default)            | Patched sherpa-onnx 2.0.1, CPU   | Four pinned files, 2,888,052,036 bytes; long audio processed in segments; select English/French           |
 | Liquid LFM2.5 Audio 1.5B               | llama-cpp-2/mtmd 0.1.156, CPU    | Q4 backbone and projector, 915,262,016 bytes; English-only completed audio; resident weights              |
 | Telegram TinyASR                       | tinyasr c2e03f26 (vendored), CPU | One INT4 pack per language (30–39 MB) plus 1.9 MB Silero VAD; only the selected language's pack downloads |
+| Vesper Quill 0.8B cleanup (default)    | llama-cpp-2 0.1.156              | Q4_0 502 MB by default; Q8_0 812 MB selectable                                                            |
 | Qwen3.5-0.8B cleanup                   | llama-cpp-2 0.1.156              | Q4_0 563 MB by default; Q8_0 834 MB selectable                                                            |
 
 Nemotron repository: [nvidia/nemotron-3.5-asr-streaming-0.6b](https://huggingface.co/nvidia/nemotron-3.5-asr-streaming-0.6b), pinned revision `ea30d66debe3740a08b573244286791d423d6b3e`, OpenMDW-1.1. Its Q8 GGUF is loaded by NVIDIA's [NeMo-Speech.cpp](https://github.com/NVIDIA/NeMo-Speech.cpp) release 0.1.0. The current app uses the versioned C ABI with a resident recognizer, fresh per-recording streams for live captions, and an offline path for imported files.
