@@ -30,6 +30,9 @@
     writingLanguageError,
     writerLanguageNote,
     validateSettings,
+    CLEANUP_MODELS,
+    catalogModel,
+    resolvedRewriteQuantization,
     type AppConfig,
   } from './lib/config';
   import {
@@ -45,7 +48,11 @@
   import ConfiguredModels from './lib/components/ConfiguredModels.svelte';
   import ModelDownload from './lib/components/ModelDownload.svelte';
   import ModelRemovalDialog from './lib/components/ModelRemovalDialog.svelte';
+  import WriterSuggestion from './lib/components/WriterSuggestion.svelte';
+  import { writerSuggestion } from './lib/writerSuggestion';
   import {
+    downloadBytes,
+    matchingDownload,
     downloadTarget,
     downloadOptionStatus,
     knownDownloadSelection,
@@ -539,7 +546,48 @@
   async function downloadSelection(role: ModelProfileRole) {
     await downloadPackage(downloadTarget(draft, role));
   }
-  async function downloadPackage(target: DownloadTarget) {
+  // The previous default writer's users are offered the current one once (#475).
+  // Saved settings only: an unsaved edit in progress hides the offer.
+  const suggestedWriter = $derived(
+    environment === 'desktop' && loaded && !dirty && engineSettings
+      ? writerSuggestion(engineSettings)
+      : null,
+  );
+  let switchingWriter = $state(false);
+  const suggestedWriterTarget = $derived(
+    suggestedWriter
+      ? downloadTarget(
+          { ...draft, models: selectModel(draft.models, 'rewriter', suggestedWriter) },
+          'rewriter',
+        )
+      : null,
+  );
+  const suggestedWriterDownloaded = $derived(
+    suggestedWriterTarget
+      ? Boolean(matchingDownload(downloads.catalog, suggestedWriterTarget)?.artifactsInstalled)
+      : false,
+  );
+  async function acceptWriterSuggestion() {
+    if (!suggestedWriter || !suggestedWriterTarget || switchingWriter) return;
+    const models = selectModel(draft.models, 'rewriter', suggestedWriter);
+    switchingWriter = true;
+    try {
+      // Switch only once the files are verified, so polishing never falls
+      // back to raw text while the new writer downloads.
+      const ready = suggestedWriterDownloaded || (await downloadPackage(suggestedWriterTarget));
+      if (!ready) return;
+      draft.models = models;
+      markEdited();
+    } finally {
+      switchingWriter = false;
+    }
+  }
+  function dismissWriterSuggestion() {
+    if (!suggestedWriter) return;
+    draft.dismissedWriterSuggestion = suggestedWriter;
+    markEdited();
+  }
+  async function downloadPackage(target: DownloadTarget): Promise<boolean> {
     if (
       environment !== 'desktop' ||
       pending ||
@@ -549,7 +597,7 @@
       validationErrors.length ||
       !transcriptionPanel
     )
-      return;
+      return false;
     downloadRequest = target.modelId;
     downloadRequestRole =
       target.role === 'speech_recognition'
@@ -559,9 +607,9 @@
           : null;
     transcriptionPanel.clearDownloadFeedback();
     try {
-      if (dirty && !(await settingsSaver.flush())) return;
+      if (dirty && !(await settingsSaver.flush())) return false;
       await tick();
-      await transcriptionPanel.downloadModel(target);
+      return await transcriptionPanel.downloadModel(target);
     } finally {
       downloadRequest = null;
       downloadRequestRole = null;
@@ -1129,6 +1177,21 @@
                       <p class="note">Polishes the transcript while preserving its meaning.</p>
                     </div>
                   </div>
+                  {#if suggestedWriter && suggestedWriterTarget}<WriterSuggestion
+                      name={catalogModel(suggestedWriter)?.name ?? suggestedWriter}
+                      size={downloadBytes(
+                        CLEANUP_MODELS[suggestedWriter as keyof typeof CLEANUP_MODELS].sizeBytes[
+                          resolvedRewriteQuantization(draft.rewriteQuantization)
+                        ],
+                      )}
+                      downloaded={suggestedWriterDownloaded}
+                      busy={switchingWriter}
+                      disabled={writerChoicesLocked || validationErrors.length > 0}
+                      onAccept={() => {
+                        void acceptWriterSuggestion();
+                      }}
+                      onDismiss={dismissWriterSuggestion}
+                    />{/if}
                   <div class="field">
                     <label class="visually-hidden" for="models-cleanup-model">
                       {MODEL_ROLE_LABELS.rewriter}
