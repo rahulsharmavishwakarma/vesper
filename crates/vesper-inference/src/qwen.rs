@@ -1179,6 +1179,11 @@ mod tests {
     #[test]
     fn quill_builds_its_training_prompt_and_keeps_the_prefix_cache() {
         let mut config = AppConfig::default();
+        assert!(
+            trained_prompt(&config),
+            "Vesper Quill is the default writer (#475)"
+        );
+        config.models.rewriter = vesper_core::RewriteModel::Qwen35_08b;
         assert!(!trained_prompt(&config));
         config.models.rewriter = vesper_core::RewriteModel::VesperQuill08b;
         assert!(trained_prompt(&config));
