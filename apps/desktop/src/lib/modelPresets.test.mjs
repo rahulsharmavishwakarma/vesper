@@ -136,9 +136,10 @@ test('creator identity follows original catalog provenance, not community packag
     'Hugging Face',
   );
   assert.equal(
-    writing.find((option) => option.value === models.rewriter).creator,
+    writing.find((option) => option.value === 'Qwen/Qwen3.5-0.8B').creator,
     'Qwen · Alibaba',
   );
+  assert.equal(writing.find((option) => option.value === models.rewriter).creator, 'Vesper');
   assert.ok(
     [...speech, ...writing].every(
       (option) => option.creator && option.creator !== 'Creator not specified',

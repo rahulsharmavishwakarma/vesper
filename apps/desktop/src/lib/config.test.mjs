@@ -45,6 +45,7 @@ test('older settings gain nullable profiles without losing existing preferences'
   delete stored.floatingBarEnabled;
   delete stored.captureDesign;
   delete stored.notificationsEnabled;
+  delete stored.dismissedWriterSuggestion;
   stored.maxRecordingSeconds = 300;
   stored.customCleanupInstruction = 'Preserve product names.';
   const restored = parseStoredSettings(stored);
@@ -64,6 +65,7 @@ test('older settings gain nullable profiles without losing existing preferences'
   assert.equal(restored.dictationOutput, 'app');
   assert.equal(restored.floatingBarEnabled, true);
   assert.equal(restored.notificationsEnabled, false);
+  assert.equal(restored.dismissedWriterSuggestion, null);
   assert.equal(Object.hasOwn(restored, 'speakerDiarization'), false);
   assert.throws(() => parseStoredSettings({ ...stored, models: null }));
 });
@@ -83,7 +85,8 @@ test('automatic speaker analysis retires old settings without changing other pre
 test('new settings remain formatting-only and stored context correction is preserved', () => {
   const defaults = defaultSettings();
   assert.equal(defaults.models.asr, 'CohereLabs/cohere-transcribe-03-2026');
-  assert.equal(defaults.models.rewriter, 'Qwen/Qwen3.5-0.8B');
+  assert.equal(defaults.models.rewriter, 'rahulsharmavishwakarma/vesper-quill-0.8b');
+  assert.equal(defaults.dismissedWriterSuggestion, null);
   assert.equal(defaults.cleanupEnabled, true);
   assert.equal(defaults.language, 'en');
   assert.deepEqual(validateSettings(defaults), []);

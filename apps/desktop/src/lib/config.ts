@@ -238,6 +238,8 @@ export interface AppConfig {
   notificationsEnabled: boolean;
   collectTrainingData: boolean;
   improvementMode: ImprovementMode;
+  /** The writer whose "download and switch" suggestion the user declined. */
+  dismissedWriterSuggestion: string | null;
 }
 
 export const LANGUAGE_OPTIONS: readonly LanguageOption[] = [
@@ -479,7 +481,7 @@ export function defaultSettings(): AppConfig {
     models: {
       asr: 'CohereLabs/cohere-transcribe-03-2026',
       asrEngine: 'automatic',
-      rewriter: 'Qwen/Qwen3.5-0.8B',
+      rewriter: 'rahulsharmavishwakarma/vesper-quill-0.8b',
       customAsr: null,
       customRewriter: null,
     },
@@ -501,6 +503,7 @@ export function defaultSettings(): AppConfig {
     notificationsEnabled: false,
     collectTrainingData: true,
     improvementMode: 'review_required',
+    dismissedWriterSuggestion: null,
   };
 }
 
@@ -798,6 +801,12 @@ export function validateSettings(value: unknown, checkWriterLanguage = true): st
     errors.push('Choose whether training data is collected.');
   if (!isOneOf(value.improvementMode, ['review_required', 'automatic']))
     errors.push('Select an improvement policy.');
+  if (
+    value.dismissedWriterSuggestion !== null &&
+    (typeof value.dismissedWriterSuggestion !== 'string' ||
+      value.dismissedWriterSuggestion.length > 128)
+  )
+    errors.push('The declined writing-model suggestion must be a model ID.');
   return errors;
 }
 
