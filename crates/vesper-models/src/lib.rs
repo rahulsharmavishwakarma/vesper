@@ -1781,6 +1781,8 @@ mod tests {
             .collect();
         assert_eq!(writer.len(), 1);
         assert_eq!(writer[0].quantization.as_deref(), Some("q4_0"));
+        // The default writer is Vesper Quill (#475).
+        assert_eq!(writer[0].name, "vesper-quill-0.8b-Q4_0.gguf");
         let selected_specs: Vec<_> = model_install_specs(&config)
             .into_iter()
             .filter(|spec| spec.selected && spec.role == ModelRole::TextReconstruction)

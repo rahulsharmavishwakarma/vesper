@@ -205,6 +205,62 @@ mod tests {
     }
 
     #[test]
+    fn quill_is_the_new_default_and_a_saved_qwen_choice_is_kept() {
+        use vesper_core::RewriteModel;
+        let temp = tempfile::tempdir().unwrap();
+        let store = SettingsStore::new(temp.path().join("settings.json"));
+        assert_eq!(
+            store.load().unwrap().models.rewriter,
+            RewriteModel::VesperQuill08b
+        );
+        // Settings written before #475 name Qwen explicitly; they stay on Qwen.
+        let mut saved = AppConfig::default();
+        saved.models.rewriter = RewriteModel::Qwen35_08b;
+        store.save(&saved).unwrap();
+        let loaded = store.load().unwrap();
+        assert_eq!(loaded.models.rewriter, RewriteModel::Qwen35_08b);
+        assert_eq!(loaded.dismissed_writer_suggestion, None);
+        // Declining the suggestion is remembered.
+        saved.dismissed_writer_suggestion = Some(RewriteModel::VesperQuill08b.id().into());
+        store.save(&saved).unwrap();
+        assert_eq!(
+            store.load().unwrap().dismissed_writer_suggestion.as_deref(),
+            Some("rahulsharmavishwakarma/vesper-quill-0.8b")
+        );
+    }
+
+    #[test]
+    fn a_build_without_quill_reads_quill_settings_as_its_own_default() {
+        // v0.1.3's shape: one writer, decoded through stored::decode.
+        #[derive(Debug, Default, PartialEq, serde::Deserialize)]
+        enum OldWriter {
+            #[default]
+            #[serde(rename = "Qwen/Qwen3.5-0.8B")]
+            Qwen,
+        }
+        #[derive(Debug, Default, serde::Deserialize)]
+        #[serde(default, rename_all = "camelCase")]
+        struct OldModels {
+            rewriter: OldWriter,
+        }
+        #[derive(Debug, Default, serde::Deserialize)]
+        #[serde(default, rename_all = "camelCase")]
+        struct OldConfig {
+            models: OldModels,
+            global_shortcut: String,
+        }
+        let saved = serde_json::to_string(&AppConfig {
+            dismissed_writer_suggestion: Some("rahulsharmavishwakarma/vesper-quill-0.8b".into()),
+            global_shortcut: "Alt+Space".into(),
+            ..AppConfig::default()
+        })
+        .unwrap();
+        let old: OldConfig = vesper_data::stored::decode(&saved).unwrap();
+        assert_eq!(old.models.rewriter, OldWriter::Qwen);
+        assert_eq!(old.global_shortcut, "Alt+Space");
+    }
+
+    #[test]
     fn startup_uses_valid_custom_shortcut() {
         let temp = tempfile::tempdir().unwrap();
         let store = SettingsStore::new(temp.path().join("settings.json"));

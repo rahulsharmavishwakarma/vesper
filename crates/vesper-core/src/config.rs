@@ -401,6 +401,8 @@ pub struct AppConfig {
     pub notifications_enabled: bool,
     pub collect_training_data: bool,
     pub improvement_mode: ImprovementMode,
+    /// The writer whose "download and switch" suggestion the user declined.
+    pub dismissed_writer_suggestion: Option<String>,
 }
 
 impl Default for AppConfig {
@@ -427,6 +429,7 @@ impl Default for AppConfig {
             notifications_enabled: false,
             collect_training_data: true,
             improvement_mode: ImprovementMode::default(),
+            dismissed_writer_suggestion: None,
         }
     }
 }
@@ -498,6 +501,16 @@ impl AppConfig {
             return Err(Error::InvalidConfig {
                 field: "schemaVersion",
                 message: format!("expected configuration schema {CONFIG_SCHEMA_VERSION}"),
+            });
+        }
+        if self
+            .dismissed_writer_suggestion
+            .as_ref()
+            .is_some_and(|id| id.len() > 128 || id.chars().any(char::is_control))
+        {
+            return Err(Error::InvalidConfig {
+                field: "dismissedWriterSuggestion",
+                message: "must be a model ID up to 128 bytes".into(),
             });
         }
         for (profile, expected) in [

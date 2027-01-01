@@ -98,10 +98,11 @@ impl AsrModel {
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub enum RewriteModel {
-    #[default]
     #[serde(rename = "Qwen/Qwen3.5-0.8B")]
     Qwen35_08b,
-    /// Full fine-tune of Qwen3.5-0.8B for dictation punctuation (#472).
+    /// Full fine-tune of Qwen3.5-0.8B for dictation punctuation (#472); the
+    /// default since #475. Builds without this variant read it as their default.
+    #[default]
     #[serde(rename = "rahulsharmavishwakarma/vesper-quill-0.8b")]
     VesperQuill08b,
 }
