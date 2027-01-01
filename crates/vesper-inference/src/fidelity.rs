@@ -16,6 +16,15 @@ pub(crate) fn validate(raw: &str, output: &str, preset: CleanupPreset) -> Result
     if negations(&original) != negations(&edited) {
         return Err(InferenceError::Fidelity("negation changed"));
     }
+    if split_negations(output) > split_negations(raw) {
+        return Err(InferenceError::Fidelity("punctuation split a negation"));
+    }
+    if identifiers(raw)
+        .iter()
+        .any(|identifier| occurrences(output, identifier) < occurrences(raw, identifier))
+    {
+        return Err(InferenceError::Fidelity("identifier changed"));
+    }
     if preset == CleanupPreset::Minimal {
         return if original == edited {
             Ok(())
@@ -275,6 +284,77 @@ fn negations(words: &[String]) -> Vec<&str> {
         .collect()
 }
 
+/// Dictated code and names that must survive exactly, with case: tokens with
+/// `_` or `::`, camelCase (a lowercase letter then an uppercase one), command
+/// flags, rooted paths and dotted names such as `README.md` or `np.zeros`.
+fn identifiers(text: &str) -> Vec<&str> {
+    let mut found: Vec<&str> = text
+        .split_whitespace()
+        .map(|token| {
+            token
+                .trim_start_matches(['(', '[', '"', '\'', '`', '‘', '“'])
+                .trim_end_matches([
+                    '.', ',', ';', ':', '!', '?', ')', ']', '"', '\'', '`', '’', '”',
+                ])
+        })
+        // Code is ASCII; this also keeps unspaced scripts (Japanese, Thai) whole.
+        .filter(|token| {
+            token.is_ascii() && token.chars().any(char::is_alphabetic) && identifier_like(token)
+        })
+        .collect();
+    found.sort_unstable();
+    found.dedup();
+    found
+}
+
+fn identifier_like(token: &str) -> bool {
+    let chars: Vec<char> = token.chars().collect();
+    let camel = chars
+        .windows(2)
+        .any(|pair| pair[0].is_lowercase() && pair[1].is_uppercase());
+    let flag =
+        token.starts_with('-') && chars.get(1).is_some_and(|c| *c == '-' || c.is_alphabetic());
+    let dotted = token.split('.').count() > 1
+        && token.split('.').all(|part| !part.is_empty())
+        && token.split('.').any(|part| part.chars().count() >= 2)
+        && token
+            .split('.')
+            .filter(|part| part.chars().count() >= 2)
+            .count()
+            >= 2;
+    token.contains('_') || token.contains("::") || camel || flag || token.starts_with('/') || dotted
+}
+
+/// Case-sensitive occurrences not glued to another identifier character.
+fn occurrences(text: &str, needle: &str) -> usize {
+    let glued = |c: Option<char>| c.is_some_and(|c| c.is_alphanumeric() || c == '_');
+    text.match_indices(needle)
+        .filter(|(start, _)| {
+            !glued(text[..*start].chars().next_back())
+                && !glued(text[start + needle.len()..].chars().next())
+        })
+        .count()
+}
+
+/// Hindi and Urdu negation particles preceded by a comma, danda or semicolon.
+/// "भेजना मत" (don't send) split as "भेजना, मत" reads as a separate "no".
+fn split_negations(text: &str) -> usize {
+    let mut count = 0;
+    let mut previous = None;
+    for segment in text.split_word_bounds() {
+        if segment.trim().is_empty() {
+            continue;
+        }
+        if matches!(segment, "मत" | "नहीं" | "ना" | "न")
+            && matches!(previous, Some("," | "،" | "।" | ";"))
+        {
+            count += 1;
+        }
+        previous = Some(segment);
+    }
+    count
+}
+
 fn without_fillers(words: Vec<String>) -> Vec<String> {
     let mut words: Vec<String> = words
         .into_iter()
@@ -367,6 +447,85 @@ mod tests {
             "can you edit this readmixt file in the repository please",
             "Can you edit this README.txt file in the repository, please?",
             CleanupPreset::Balanced
+        )
+        .is_ok());
+    }
+    #[test]
+    fn changed_identifiers_are_rejected_in_every_preset() {
+        for (raw, edited) in [
+            (
+                "check the customerID field and the user_id field",
+                "Check the customerId field and the userId field.",
+            ),
+            (
+                "rename fetch_data to fetchData everywhere",
+                "Rename fetchData to fetchData everywhere.",
+            ),
+            ("use Vec::with_capacity here", "Use Vec with capacity here."),
+            ("the flag is --dry-run", "The flag is --dryrun."),
+            ("open README.md now", "Open readme.md now."),
+            ("call /api/v2/users today", "Call api/v2/users today."),
+        ] {
+            for preset in [CleanupPreset::Minimal, CleanupPreset::Balanced] {
+                assert_eq!(
+                    validate(raw, edited, preset).unwrap_err().to_string(),
+                    InferenceError::Fidelity("identifier changed").to_string(),
+                    "{raw}"
+                );
+            }
+        }
+        for (raw, edited) in [
+            (
+                "rename fetch_data to fetchData everywhere",
+                "Rename fetch_data to fetchData everywhere.",
+            ),
+            ("open README.md", "Open README.md."),
+            ("call np.zeros(3) now", "Call np.zeros(3) now."),
+            ("see e.g. the docs", "See e.g. the docs."),
+            ("the user_id, then", "The user_id; then."),
+            (
+                "使えましたWiFiが切れてしまった",
+                "使えました。WiFiが切れてしまった。",
+            ),
+        ] {
+            assert!(
+                validate(raw, edited, CleanupPreset::Minimal).is_ok(),
+                "{raw}"
+            );
+        }
+    }
+    #[test]
+    fn punctuation_that_splits_a_hindi_negation_is_rejected() {
+        assert_eq!(
+            validate(
+                "कल रिपोर्ट भेजना मत",
+                "कल रिपोर्ट भेजना, मत।",
+                CleanupPreset::Balanced
+            )
+            .unwrap_err()
+            .to_string(),
+            InferenceError::Fidelity("punctuation split a negation").to_string()
+        );
+        assert!(validate(
+            "कल रिपोर्ट भेजना मत",
+            "कल रिपोर्ट भेजना मत।",
+            CleanupPreset::Minimal
+        )
+        .is_ok());
+        assert!(validate("नहीं, मैं कल आऊंगा", "नहीं, मैं कल आऊंगा।", CleanupPreset::Minimal).is_ok());
+        assert!(validate(
+            "मैं आऊंगा, नहीं आऊंगा",
+            "मैं आऊंगा, नहीं आऊंगा।",
+            CleanupPreset::Minimal
+        )
+        .is_ok());
+    }
+    #[test]
+    fn a_word_that_starts_like_a_negation_particle_is_not_one() {
+        assert!(validate(
+            "सिस्टमचा वापर निरंकुशपणाकडून",
+            "सिस्टमचा वापर, निरंकुशपणाकडून.",
+            CleanupPreset::Minimal
         )
         .is_ok());
     }
