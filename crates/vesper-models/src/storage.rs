@@ -216,7 +216,7 @@ mod tests {
         let root = tempfile::tempdir().unwrap();
         let config = AppConfig::default();
         let before = config.clone();
-        let model = RewriteModel::Qwen35_08b;
+        let model = config.models.rewriter;
         let q4 = built_in_rewriter_spec(&config, model, RewriteQuantization::Q4_0);
         let q8 = built_in_rewriter_spec(&config, model, RewriteQuantization::Q8_0);
         let small = write_weight(root.path(), &q4.artifacts[0].relative_path, b"q4");

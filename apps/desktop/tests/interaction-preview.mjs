@@ -52,6 +52,11 @@ if (states) {
   mockWindows('main');
   let settings = defaultSettings();
   if (new URLSearchParams(location.search).get('paste') === '1') settings.dictationOutput = 'paste';
+  // ?writer=qwen: settings saved before Vesper Quill became the default (#475);
+  // ?quill=missing also leaves Quill's default file undownloaded.
+  const previousWriter = new URLSearchParams(location.search).get('writer') === 'qwen';
+  const quillMissing = new URLSearchParams(location.search).get('quill') === 'missing';
+  if (previousWriter) settings.models.rewriter = 'Qwen/Qwen3.5-0.8B';
   const catalog = [
     ...Object.entries(ASR_MODELS).map(([modelId, name]) => ({
       modelId,
@@ -70,7 +75,10 @@ if (states) {
     ...target,
     ready: index !== 2,
     supported: true,
-    artifactsInstalled: index !== 2 && target.quantization !== 'q8_0',
+    artifactsInstalled:
+      index !== 2 &&
+      target.quantization !== 'q8_0' &&
+      !(quillMissing && target.modelId === 'rahulsharmavishwakarma/vesper-quill-0.8b'),
     runtimeReady: true,
     selected: target.modelId === settings.models.asr || target.modelId === settings.models.rewriter,
     files: [],

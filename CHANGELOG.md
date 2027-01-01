@@ -12,6 +12,10 @@ Nightly builds are not listed.
 ### Changed
 
 - Vesper now runs on Tauri 2.13, with the 2.9 dialog plugin.
+- Vesper Quill 0.8B is the default writing model for new settings. If your
+  settings use Qwen3.5 0.8B, **Models** offers a one-time **Download and
+  switch**; the writer changes only after the download is verified, and
+  **Not now** keeps Qwen.
 
 ### Fixed
 

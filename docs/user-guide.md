@@ -188,8 +188,18 @@ on first launch.
    expands to the full list. Both writing models show Many languages and work
    with automatic language detection: Qwen3.5 0.8B publishes no per-language
    list, and Vesper Quill 0.8B, a punctuation model trained for dictation in 21
-   languages, is built on it. The Needs row at the top of an
-   open picker narrows both lists to models covering English, French or Hindi.
+   languages, is built on it. Vesper Quill 0.8B is the default writer. The
+   Needs row at the top of an open picker narrows both lists to models
+   covering English, French or Hindi.
+
+   If your settings were saved while Qwen3.5 0.8B was the default, **Models**
+   shows a one-time notice offering Vesper Quill 0.8B. **Download and switch**
+   downloads it (about 500 MB) and changes the writer only once the files are
+   verified, so polishing keeps working meanwhile; if Quill is already
+   downloaded the button switches at once. **Not now** hides the notice for
+   good, and you can still pick either writer from the list. The notice does
+   not appear for an imported writer or when you chose the Q8 precision.
+
 2. Download the selected files. Downloading first flushes any pending selection
    and saves it, then downloads it; changing a selection alone only saves it
    and does not download speech or writing
