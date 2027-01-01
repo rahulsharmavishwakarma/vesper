@@ -7,8 +7,14 @@
 //!   [--quantization q4_0|q8_0] [--backend cpu|auto] [--limit N]
 //!
 //! PROMPTS.jsonl rows need `id`, `preset` (minimal|balanced) and `input`.
-//! OUTPUT.jsonl gets one row per prompt: `id`, `output`, `error`, `ms` and the
-//! first pass's timings. An existing OUTPUT is resumed: finished ids are skipped.
+//! Optional personalization per row: `intent` (verbatim|note|message|technical),
+//! `automaticWriting` (bool) and `vocabulary` ([{phrase, aliases?, context?}]).
+//! Optional checks on the final text (case-insensitive substrings): `mustContain`
+//! (each item a string or a list of acceptable alternatives) and `mustNotContain`.
+//! OUTPUT.jsonl gets one row per prompt: `id`, `output` (the writer's text),
+//! `final` (after the app's exact spelling replacement), `missing`, `unwanted`,
+//! `error`, `ms` and the first pass's timings. An existing OUTPUT is resumed:
+//! finished ids are skipped.
 //! Run it under `/usr/bin/time -l` for peak resident memory.
 
 use serde_json::{json, Value};
@@ -20,8 +26,8 @@ use std::sync::atomic::AtomicBool;
 use std::sync::Arc;
 use std::time::Instant;
 use vesper_core::{
-    AppConfig, AsrModel, CleanupPreset, ComputeBackend, Language, PersonalizationProfile,
-    RewriteModel, RewriteQuantization,
+    AppConfig, AsrModel, CleanupPreset, ComputeBackend, Language, OutputIntent,
+    PersonalizationProfile, RewriteModel, RewriteQuantization, VocabularyEntry,
 };
 use vesper_inference::InferenceManager;
 
@@ -79,7 +85,6 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         .unwrap_or_default();
     let mut out = OpenOptions::new().create(true).append(true).open(&output)?;
     let manager = InferenceManager::new()?;
-    let profile = PersonalizationProfile::default();
     let started = Instant::now();
     let (mut ran, mut rejected) = (0usize, 0usize);
     for (index, line) in BufReader::new(File::open(&prompts)?).lines().enumerate() {
@@ -96,6 +101,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             Some("balanced") => CleanupPreset::Balanced,
             _ => CleanupPreset::Minimal,
         };
+        let profile = profile_for(&row)?;
         let operation = format!("writer-eval-{index}");
         let call = Instant::now();
         let result = manager.rewrite_personalized(
@@ -117,9 +123,15 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 (input.to_owned(), Some(error.to_string()))
             }
         };
+        // The app applies saved spellings to the writer's text afterwards.
+        let final_text = profile.personalize(&text, config.language).text;
+        let (missing, unwanted) = checks(&row, &final_text);
         let record = json!({
             "id": id,
             "output": text,
+            "final": final_text,
+            "missing": missing,
+            "unwanted": unwanted,
             "error": error,
             "ms": ms,
             "passes": passes.len(),
@@ -145,4 +157,70 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                "backend": config.compute_backend, "evidence": manager.latest_execution_evidence()["rewriter"]["initializedProvider"]})
     );
     Ok(())
+}
+
+/// The row's personalization: an explicit output form, automatic writing and
+/// spellings. An empty row gives the default profile used by the #474 runs.
+fn profile_for(row: &Value) -> Result<PersonalizationProfile, Box<dyn std::error::Error>> {
+    let mut profile = PersonalizationProfile::default();
+    if let Some(intent) = row.get("intent") {
+        profile.output_intent = serde_json::from_value::<OutputIntent>(intent.clone())?;
+    }
+    profile.automatic_writing = row["automaticWriting"].as_bool().unwrap_or(false);
+    for (index, word) in row["vocabulary"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .enumerate()
+    {
+        profile.vocabulary.push(VocabularyEntry {
+            id: format!("v{index}"),
+            phrase: word["phrase"]
+                .as_str()
+                .ok_or("vocabulary without phrase")?
+                .into(),
+            language: Language::Auto,
+            context: word["context"].as_str().unwrap_or_default().into(),
+            enabled: true,
+            aliases: word["aliases"]
+                .as_array()
+                .into_iter()
+                .flatten()
+                .filter_map(|alias| alias.as_str().map(str::to_owned))
+                .collect(),
+            confirmed: true,
+            ..Default::default()
+        });
+    }
+    profile.validate()?;
+    Ok(profile)
+}
+
+/// Case-insensitive substring checks: required items (any alternative in a
+/// list counts) that are missing, and forbidden strings that appear.
+fn checks(row: &Value, text: &str) -> (Vec<Value>, Vec<Value>) {
+    let text = text.to_lowercase();
+    let has = |needle: &Value| {
+        needle
+            .as_str()
+            .is_some_and(|needle| text.contains(&needle.to_lowercase()))
+    };
+    let missing = row["mustContain"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter(|item| match item.as_array() {
+            Some(any) => !any.iter().any(has),
+            None => !has(item),
+        })
+        .cloned()
+        .collect();
+    let unwanted = row["mustNotContain"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter(|item| has(item))
+        .cloned()
+        .collect();
+    (missing, unwanted)
 }
