@@ -540,7 +540,7 @@ await test('Shortcut and output preferences save together and permission reads d
     },
   });
   await until(
-    () => target.querySelector('.configured-models')?.textContent.includes('Qwen'),
+    () => target.querySelector('.configured-models')?.textContent.includes('Vesper Quill'),
     'App not ready',
   );
   [...target.querySelectorAll('nav button')]
@@ -1484,7 +1484,7 @@ await test('View transcript navigates from Settings and refreshes the latest res
     intercept: (command) => (command === 'get_latest_result' ? Promise.resolve(latest) : undefined),
   });
   await until(
-    () => target.querySelector('.configured-models')?.textContent.includes('Qwen3.5'),
+    () => target.querySelector('.configured-models')?.textContent.includes('Vesper Quill'),
     'Main app did not load',
   );
   [...target.querySelectorAll('nav button')]
@@ -2508,10 +2508,11 @@ await test('Saved model summaries stay synchronized and navigate to the model se
   }
   await until(
     () =>
-      label()?.textContent.includes('Qwen3.5 0.8B') && label().textContent.includes(initialSpeech),
+      label()?.textContent.includes('Vesper Quill 0.8B') &&
+      label().textContent.includes(initialSpeech),
     'Both saved model names must appear in recorder',
   );
-  await checkEveryScreen(initialSpeech, 'Qwen3.5 0.8B', false);
+  await checkEveryScreen(initialSpeech, 'Vesper Quill 0.8B', false);
   assert(
     label().textContent.includes('Speech model') && label().textContent.includes('Writing model'),
     'Friendly role labels missing',
@@ -2550,13 +2551,13 @@ await test('Saved model summaries stay synchronized and navigate to the model se
   button('Dictate').click();
   await tick();
   assert(
-    label().textContent.includes('Qwen3.5 0.8B') &&
+    label().textContent.includes('Vesper Quill 0.8B') &&
       label().textContent.includes(initialSpeech) &&
       !label().textContent.includes(preset.profile.name) &&
       !label().textContent.includes(speechPreset.profile.name),
     'Unsaved models were shown as configured',
   );
-  await checkEveryScreen(initialSpeech, 'Qwen3.5 0.8B', false);
+  await checkEveryScreen(initialSpeech, 'Vesper Quill 0.8B', false);
   label().querySelector('button').click();
   await tick();
   await until(
@@ -2612,7 +2613,7 @@ await test('Saved model summaries stay synchronized and navigate to the model se
     () => saved.models.customRewriter === null && saved.cleanupEnabled,
     'Defaults did not restore',
   );
-  await checkEveryScreen(initialSpeech, 'Qwen3.5 0.8B', false);
+  await checkEveryScreen(initialSpeech, 'Vesper Quill 0.8B', false);
   assert(!state.counts.start_recording, 'Label interaction started recording');
 });
 
@@ -3408,7 +3409,7 @@ await test('Quiet model choices retain creator identity through selection and ke
   const writing = target.querySelector('#models-cleanup-model');
   assert(speech.querySelector('.creator-name')?.textContent === 'Cohere', 'Speech creator missing');
   assert(
-    writing.querySelector('.creator-name')?.textContent === 'Qwen · Alibaba',
+    writing.querySelector('.creator-name')?.textContent === 'Vesper',
     'Writing creator missing',
   );
   assert(
