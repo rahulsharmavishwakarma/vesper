@@ -293,7 +293,7 @@ flowchart TB
   prefill1 --> prefill2
   prefill2 --> gen[Greedy generation, one token per decode]
   gen --> lim{Limits}
-  lim -->|EOG or formatting complete| fid[fidelity::validate:<br/>words, numbers, negation]
+  lim -->|EOG or formatting complete| fid[fidelity::validate:<br/>words, numbers, negation, identifiers]
   lim -->|output tokens or 5 s + 50 ms/token| keepraw[Keep raw transcript + message]
   fid -->|pass| polished[Polished text]
   fid -->|fail; Minimal may retry once| keepraw

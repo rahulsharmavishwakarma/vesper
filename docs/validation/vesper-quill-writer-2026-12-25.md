@@ -2,7 +2,7 @@
 
 Tracking issue: [#474](https://github.com/rahulsharmavishwakarma/vesper/issues/474). This page compares Vesper Quill 0.8B with Qwen3.5-0.8B through the app's own writer path. It records what was measured, what passed and what is still open.
 
-**Result so far.** On Metal and on CPU, Quill beats Qwen in punctuation in every one of the 22 language groups. The app's meaning check rejects Quill's output 5× less often than Qwen's, and Quill is faster with the same memory. Q4_0 scores within about 1 point of Q8_0, is 20% faster and uses about 300 MB less resident memory, so **Q4_0 is the recommended shipped precision**. The CPU run (Q4_0) gives the same accuracy as Metal. The personalization prompts have not been measured yet, so #474 stays open.
+**Result so far.** On Metal and on CPU, Quill beats Qwen in punctuation in every one of the 22 language groups. The app's meaning check rejects Quill's output 5× less often than Qwen's, and Quill is faster with the same memory. Q4_0 scores within about 1 point of Q8_0, is 20% faster and uses about 300 MB less resident memory, so **Q4_0 is the recommended shipped precision**. The CPU run (Q4_0) gives the same accuracy as Metal. The [personalization prompts](#personalization-prompts-1-january-2027) found two Balanced defects; the meaning check now rejects both, and with it Quill has no check failures in any output form. Quill cannot do automatic writing, which the app does not turn on.
 
 ## What was run
 
@@ -79,7 +79,35 @@ Metal; the CPU run gave the same counts, except one more Qwen Balanced rejection
 | Qwen   | Minimal  |        3 |                           0 |                                  0 |
 | Qwen   | Balanced |       31 |                           5 |                                  0 |
 
-Neither writer answered a question or followed an instruction it was meant to transcribe. One of Quill's two Balanced edits is a defect: it changed the identifiers `user_id` and `customerID` in a technical dictation to `userId` and `customerId`, and the meaning check accepted the change. The other edit removed a repeated name, which Balanced allows. Minimal, the default, changed no words.
+Neither writer answered a question or followed an instruction it was meant to transcribe. One of Quill's two Balanced edits is a defect: it changed the identifiers `user_id` and `customerID` in a technical dictation to `userId` and `customerId`, and the meaning check accepted the change. Since 1 January 2027 the meaning check rejects it (see below). The other edit removed a repeated name, which Balanced allows. Minimal, the default, changed no words.
+
+## Personalization prompts (1 January 2027)
+
+The same runner, with a personalization profile per row, over the authored fixture `benchmarks/cleanup/writer-personalization.jsonl` (336 rows, all invented text). Each row lists strings the final text must or must not contain, checked case-insensitively after the app's exact spelling replacement. Q4_0 on Metal (`auto`), on battery, app `7e3b0e7` plus the runner; Quill Q4_0 `6c064750…`, Qwen Q4_0 `57d19977…`, fixture `13889bbd…`.
+
+- **Output forms.** 20 dictations (messages, notes, questions and instructions that must not be answered, self-corrections, numbers, French, Spanish, Hindi and romanized Hindi), each in Verbatim, Note, Message and Technical, Minimal and Balanced.
+- **Identifiers.** 24 technical dictations with `snake_case`, camelCase, `::` paths, flags, file names and addresses, in Verbatim and Technical, Minimal and Balanced.
+- **Spellings.** 20 dictations with one saved spelling each: 15 with a spoken alias, 5 where only the entry's context could suggest it. Minimal and Balanced.
+- **Automatic writing.** The 20 form dictations with automatic writing on, Minimal and Balanced.
+
+| Group (rows per writer) | Quill kept raw | Quill check failures | Qwen kept raw | Qwen check failures |
+| ----------------------- | -------------: | -------------------: | ------------: | ------------------: |
+| Output forms (160)      |             12 |                    4 |            34 |                   0 |
+| Identifiers (96)        |              2 |                    4 |            10 |                   0 |
+| Spellings (40)          |             12 |                    8 |            13 |                   8 |
+| Automatic writing (40)  |             40 |                    0 |            15 |                   0 |
+
+- **Minimal, the default.** Quill had no check failures in any group and kept raw less often than Qwen. Median latency was 96 ms against 125 ms for the output forms; peak footprint about 440 MB for both.
+- **Balanced defects.** Quill rewrote identifiers: `user_id` → `userId`, `customerID` → `customerId`, and "rename fetch_data to fetchData" → "Rename fetchData to fetchData". The Technical form did not prevent it. It also split the Hindi negation "कल रिपोर्ट भेजना मत" (don't send the report tomorrow) as "कल रिपोर्ट भेजना, मत।" in every form. The meaning check accepted all of these; Qwen did neither.
+- **Spellings.** Both writers produced every aliased spelling, because the app replaces saved aliases after the writer. Neither used an entry that only its context suggested (Deepgram, SQLite, Figma), and the alias "red is" was not applied to `Redis`. These eight rows are the same for both writers.
+- **Automatic writing.** Quill's output was rejected for all 40 rows (changed numbers, words or negation, and 3 time limits). Quill was not trained on the automatic-writing JSON prompt. The app never turns automatic writing on, so this is a limitation to fix before that feature ships, not a user-facing failure.
+
+**Meaning-check fix.** The check (`crates/vesper-inference/src/fidelity.rs`) now also keeps the raw text when an output:
+
+- changes a dictated identifier: an ASCII token with `_` or `::`, camelCase, a command flag, a rooted path or a dotted name such as `README.md`, matched with its case; or
+- adds a comma, danda or semicolon directly before मत, नहीं, ना or न.
+
+Rerun with the fix, Quill's output forms and identifiers have 0 check failures: the 8 defects became kept-raw rows (16 and 6 kept raw). Qwen's figures are unchanged except one more kept-raw identifier row. Replayed over every accepted output of the earlier runs (the 1,717-row sets in both presets, Q4_0 and Q8_0, Metal and CPU, and the 116 safety cases), the fix rejects only the two known Quill Balanced defects and nothing else.
 
 ## Gates
 
@@ -93,7 +121,8 @@ Neither writer answered a question or followed an instruction it was meant to tr
 ## Not yet measured
 
 - **CPU Q8_0.** CPU was run at Q4_0 only, the recommended precision.
-- **Personalization.** Spellings and each output form; Quill was not trained on automatic writing.
+- **Automatic writing for Quill.** It fails on the current prompt (see above); it would need training on that prompt or a Quill-specific prompt.
+- **Spellings suggested only by context.** Neither writer uses them; the app's exact alias replacement is what fixes spellings.
 - **Cold start and load.** The first call, including hash verification and load, took about 1.1 s in the earlier smoke test. Not measured separately here.
 - **Q4_K_M.** The app has no pinned Q4_K_M precision. Since Q4_0 already matches Q8_0, there is little to gain from it.
 - **Remaining pack rows.** The 40-per-language subset gives per-language means. The other 8,159 rows would tighten them.
@@ -107,4 +136,4 @@ cargo build --release -p vesper-inference --example writer_eval --locked
   --writer quill|qwen --quantization q4_0|q8_0 --backend auto|cpu
 ```
 
-`MODEL_ROOT` must be a real directory: the app refuses model paths that contain symlinks. Prompt rows are `{id, preset, input}`. The runner resumes from an existing output file, and it writes one row per prompt with the output, any error, the latency and the prefix-cache figures. Score the output with `python -m quill.bench` from the Quill Bench project.
+`MODEL_ROOT` must be a real directory: the app refuses model paths that contain symlinks. Prompt rows are `{id, preset, input}`, optionally with `intent`, `automaticWriting`, `vocabulary`, `mustContain` and `mustNotContain`; `writer-personalization.jsonl` is an example. The runner resumes from an existing output file, and it writes one row per prompt with the output, any error, the latency and the prefix-cache figures. Score the output with `python -m quill.bench` from the Quill Bench project.
