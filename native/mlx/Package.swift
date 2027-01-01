@@ -13,7 +13,6 @@ let package = Package(
       url: "https://github.com/Blaizzy/mlx-audio-swift.git",
       revision: "d302a5c6080d2bb97bae38c7418f82abb76013b6"),
     .package(url: "https://github.com/ml-explore/mlx-swift.git", exact: "0.31.4"),
-    .package(url: "https://github.com/ml-explore/mlx-swift-lm.git", exact: "3.31.4"),
   ],
   targets: [
     .testTarget(

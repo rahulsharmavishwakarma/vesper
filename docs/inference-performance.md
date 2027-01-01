@@ -291,7 +291,9 @@ for Cohere, Whisper, Qwen3-ASR and Parakeet. MLX-Audio-Swift is pinned to
 `d302a5c6080d2bb97bae38c7418f82abb76013b6`, MLX Swift to 0.31.4
 (`dc43e62d7055353c7f99fa071a4e71d29dfddc44`) and MLX Swift LM to 3.31.4
 (`bd4b7434e6bdb588c7ef55706ff8904cb7fd4c57`), with the full transitive lockfile
-in `native/mlx/Package.resolved`.
+in `native/mlx/Package.resolved`. MLX Swift LM is only a dependency of
+MLX-Audio-Swift, so the manifest does not declare it; the lockfile pins it, and
+the build resolves with `--force-resolved-versions`.
 
 Build with `node scripts/mlx-runtime.mjs` using Xcode and its Metal compiler
 component. The script verifies the source revision, applies the narrow
