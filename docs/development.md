@@ -555,6 +555,24 @@ native runtime), set `CARGO_TARGET_DIR=target-<name>`. Git ignores `/target-*/`;
 delete the folder when the work merges, because Cargo caches grow to tens of
 thousands of files.
 
+### Svelte component syntax
+
+The desktop UI uses Svelte 5 runes. `make check-web` fails on any Svelte warning,
+including deprecated syntax, so components use the forms Svelte 5.63 recommends:
+
+| Need                   | Write                                                       | Not        |
+| ---------------------- | ----------------------------------------------------------- | ---------- |
+| Conditional classes    | `class={['base', { active: isActive, 'has-error': err }]}`  | `class:`   |
+| Element behaviour      | `{@attach dragSurface}` or `{@attach factory(() => state)}` | `use:`     |
+| A value inside a block | `{const done = $derived(index < step)}`                     | `{@const}` |
+
+Attachments live in `apps/desktop/src/lib/actions/`. One that must react to state
+without being rebuilt takes a getter and reads it inside its own `$effect`; the
+shared selection highlights in `selectionHighlight.svelte.ts` work this way, so the
+module needs the `.svelte.ts` suffix for runes. Pass a getter (`() => range`), not
+the value. TypeScript 7.1 needs `@sveltejs/ts-content-mapper` to read `.svelte`
+files; see [frontend tooling](ci-and-releases.md#language-coverage).
+
 The npm build creates frontend assets; it does not package a desktop installer. CI runs Rust checks and desktop linking on macOS, with portable tooling checks on Ubuntu. Tests exercise audio decoding/resampling, capture-buffer behavior without opening a microphone, configuration, model manifests, and dataset invariants. They do not download model weights or measure model accuracy. Synthetic compressed fixtures are checked in, so tests do not invoke FFmpeg. Report any checks skipped because a toolchain or dependency is unavailable.
 
 ## Configuration and models
