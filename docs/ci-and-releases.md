@@ -818,6 +818,17 @@ update feed (`latest.json` or `beta.json`). The app shows the feed notes as
 before cutting a release; feeds published before this change carry the
 generated list, which the app strips of authors, links and pull-request URLs.
 
+The project site publishes the whole file at
+[`/vesper/changelog/`](https://rahulsharmavishwakarma.github.io/vesper/changelog/)
+([issue #519](https://github.com/rahulsharmavishwakarma/vesper/issues/519)).
+`scripts/build-site.mjs` fills `site/changelog/index.html` from `CHANGELOG.md` and
+takes the tokens, base styles and bird from `site/index.html`, so neither the notes
+nor the design has a second copy. Each version has a permanent anchor, such as
+`#v0-1-3`; entries not yet in a stable release are under `#unreleased`. The page
+supports the Markdown the changelog uses: version and `###` headings, paragraphs,
+single-level `-` lists with two-space continuation lines, bold, code spans and
+links. Any other block syntax fails the build and `make test-tools`, naming the line.
+
 ```mermaid
 sequenceDiagram
     actor Maintainer
@@ -1015,16 +1026,16 @@ expiring artifact only" policy (2026-10-20) and chose download-only first.
   Grotesque font and licence from `apps/desktop/src/assets/`, and writes
   `benchmarks.json` from `models/recommendations.json`: only Vesper's own
   explicit-language results that met the quality bar, plus Open ASR Leaderboard
-  English averages labelled as published figures, never as Vesper's. The page
-  reads its version and release date from the stable `latest.json` feed, so a
+  English averages labelled as published figures, never as Vesper's. The landing
+  page reads its version and release date from the stable `latest.json` feed, so a
   release needs no page edit; without the feed it shows version-free wording,
   and without `benchmarks.json` it says the results did not load. The workflow
   then adds the newest nightly feed, the newest pre-release's `beta.json` and the
   newest stable release's `latest.json` (see the updater contract below),
   validates every JSON file, and deploys with GitHub's `upload-pages-artifact`
   and `deploy-pages` actions (no branch push, no ruleset bypass). It runs when
-  `site/`, the build script, the benchmark evidence, the catalog or the font
-  changes, and after each release. Preview locally with
+  `site/`, the build script, `CHANGELOG.md`, the benchmark evidence, the catalog
+  or the font changes, and after each release. Preview locally with
   `node scripts/build-site.mjs --out=_site` and any static server in `_site/`
   (the page fetches its data, so `file://` shows the no-data fallback). A
   separate versions page stays deferred

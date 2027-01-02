@@ -3,7 +3,13 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
-import { buildSite, landingBenchmarks } from './build-site.mjs';
+import {
+  buildSite,
+  changelogAnchor,
+  changelogHtml,
+  landingBenchmarks,
+  parseChangelog,
+} from './build-site.mjs';
 
 const catalog = {
   models: [
@@ -108,6 +114,91 @@ test('the assembled site has the page, the font and benchmarks from the real evi
     // The site must never claim the release feeds; pages.yml adds those.
     for (const feed of ['latest.json', 'beta.json', 'nightly.json'])
       assert.ok(!fs.existsSync(path.join(out, feed)));
+  } finally {
+    fs.rmSync(out, { recursive: true, force: true });
+  }
+});
+
+const changelog = `# Changelog
+
+Introduction, not published.
+
+## [Unreleased]
+
+## [0.2.0] - 2026-02-03
+
+Two lines of
+summary.
+
+### Added
+
+- **Bold** and \`code **kept** <b>\` in an entry that
+  wraps, with [a guide](docs/guide.md) and [a site](https://example.com/a).
+
+- After a blank line, <script> is text.
+
+## [0.1.0] - 2026-01-02
+
+### Fixed
+
+- One fix.
+
+[0.2.0]: https://example.com/0.2.0
+`;
+
+test('changelog versions keep their order, dates and stable anchors', () => {
+  const releases = parseChangelog(changelog);
+  assert.deepEqual(
+    releases.map((r) => [changelogAnchor(r.version), r.date]),
+    [
+      ['v0-2-0', '2026-02-03'],
+      ['v0-1-0', '2026-01-02'],
+    ],
+  );
+  assert.equal(changelogAnchor('Unreleased'), 'unreleased');
+  const html = changelogHtml(releases);
+  assert.match(html, /id="v0-2-0"/);
+  assert.match(html, /<time datetime="2026-02-03">3 February 2026<\/time>/);
+  assert.doesNotMatch(html, /Introduction|example\.com\/0\.2\.0/);
+});
+
+test('changelog entries render inline Markdown, join wrapped lines and escape HTML', () => {
+  const html = changelogHtml(parseChangelog(changelog));
+  assert.match(html, /<p>Two lines of summary\.<\/p>/);
+  assert.match(
+    html,
+    /<strong>Bold<\/strong> and <code>code \*\*kept\*\* &lt;b&gt;<\/code> in an entry that wraps/,
+  );
+  assert.match(html, /href="https:\/\/github\.com\/[^"]+\/blob\/main\/docs\/guide\.md"/);
+  assert.match(html, /href="https:\/\/example\.com\/a"/);
+  assert.match(html, /&lt;script&gt; is text/);
+  assert.equal(html.match(/<ul>/g).length, 2);
+});
+
+test('unsupported changelog Markdown fails the build instead of being dropped', () => {
+  for (const line of ['  - nested', '1. numbered', '> quote', '```', '| a | b |', '#### deep'])
+    assert.throws(
+      () => parseChangelog(`## [0.1.0] - 2026-01-02\n\n- item\n${line}\n`),
+      /line 4 is not supported/,
+      line,
+    );
+  assert.throws(() => parseChangelog('## 0.1.0\n'), /line 1 is not supported/);
+});
+
+test('the built changelog page lists every released version with no empty slots', () => {
+  const out = fs.mkdtempSync(path.join(os.tmpdir(), 'vesper-changelog-'));
+  try {
+    buildSite(out);
+    const html = fs.readFileSync(path.join(out, 'changelog/index.html'), 'utf8');
+    const versions = [...fs.readFileSync('CHANGELOG.md', 'utf8').matchAll(/^## \[(\d[^\]]*)\]/gm)];
+    assert.ok(versions.length >= 4);
+    for (const [, version] of versions)
+      assert.ok(html.includes(`id="${changelogAnchor(version)}"`), version);
+    assert.doesNotMatch(html, /\{\{\w+\}\}/);
+    assert.match(html, /url\("\.\.\/assets\/bricolage-grotesque\.ttf"\)/);
+    assert.match(html, /class="bird"/);
+    const landing = fs.readFileSync(path.join(out, 'index.html'), 'utf8');
+    assert.match(landing, /href="\.\/changelog\/">Changelog</);
   } finally {
     fs.rmSync(out, { recursive: true, force: true });
   }
