@@ -452,7 +452,10 @@ On 28 December 2026 the weekly Security run failed on `zbus` 5.19.0
 (RUSTSEC-2026-0724, a D-Bus message with an unknown header field can cut a
 program off from the bus). Two later advisories, RUSTSEC-2026-0740 (`zbus`) and
 RUSTSEC-2026-0741 (`zvariant`), followed; `cargo update -p zbus -p zvariant`
-took `zbus` 5.19.2 and `zvariant` 5.15.2, which fix all three. The same run's npm audit reported moderate advisories in
+took `zbus` 5.19.2 and `zvariant` 5.15.2, which fix all three. On 2 January
+2027 RUSTSEC-2026-0752 (a deadlock can stop a D-Bus service from answering
+calls) failed the Security run on `zbus` 5.19.2; `cargo update -p zbus` took
+5.19.3. The same run's npm audit reported moderate advisories in
 `semver` 7.8.5 (GHSA-rfgr-cjwv-66j6) and `minimatch` 11.0.10;
 `npm audit fix --package-lock-only` moved them to 7.8.6 and 11.0.31.
 The audit jobs install only contributor tools, not model runtimes or weights.
